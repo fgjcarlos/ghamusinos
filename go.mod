@@ -12,7 +12,7 @@ require (
 	github.com/riverqueue/river v0.51.2
 	github.com/riverqueue/river/riverdriver/riverpgxv5 v0.51.2
 	github.com/riverqueue/river/rivertype v0.51.2
-	github.com/sethvargo/go-retry v0.5.0
+	github.com/sethvargo/go-retry v0.7.0
 	github.com/stretchr/testify v1.12.1
 	github.com/twpayne/go-gpx v1.5.0
 	golang.org/x/sync v0.25.0
