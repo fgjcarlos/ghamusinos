@@ -27,6 +27,7 @@ import (
 
 	"github.com/fgjcarlos/ghamusinos/internal/auth"
 	"github.com/fgjcarlos/ghamusinos/internal/db/sqlc"
+	"github.com/fgjcarlos/ghamusinos/internal/profile"
 )
 
 // GetPreferences returns the authenticated user's preferences.
@@ -49,21 +50,12 @@ func GetPreferences(q sqlc.Querier) http.Handler {
 			return
 		}
 
-		row, err := q.GetUserPreferencesByID(r.Context(), pgtype.UUID{Bytes: userID, Valid: true})
+		resp, err := profile.NewStore(q).Get(r.Context(), userID)
 		if err != nil {
 			requestID := middleware.GetReqID(r.Context())
 			problem := NewInternalError("failed to fetch preferences", requestID)
 			WriteProblem(w, problem)
 			return
-		}
-
-		resp := map[string]interface{}{
-			"hr_max":     pgIntToNullableNumber(row.HrMax),
-			"lthr":       pgIntToNullableNumber(row.Lthr),
-			"ftp":        pgIntToNullableNumber(row.Ftp),
-			"level":      pgTextToNullable(row.Level),
-			"timezone":   row.Timezone,
-			"ai_enabled": row.AiEnabled,
 		}
 
 		w.Header().Set("Content-Type", "application/json")

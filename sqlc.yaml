@@ -25,3 +25,6 @@ sql:
           - column: "invites.token_hash"
             go_type: "string"
             go_struct_tag: 'json:"-"'
+          # personal_access_tokens.token_hash → nunca en JSON
+          - column: "personal_access_tokens.token_hash"
+            go_struct_tag: 'json:"-"'

@@ -19,6 +19,13 @@ vi.mock('../../lib/api/profile', () => ({
   patchPreferences: vi.fn(),
 }));
 
+// The MCP tokens card has its own tests; here it only needs to load.
+vi.mock('../../lib/api/tokens', () => ({
+  listTokens: vi.fn().mockResolvedValue([]),
+  createToken: vi.fn(),
+  revokeToken: vi.fn(),
+}));
+
 import * as profileApi from '../../lib/api/profile';
 
 const mockedGetPreferences = vi.mocked(profileApi.getPreferences);

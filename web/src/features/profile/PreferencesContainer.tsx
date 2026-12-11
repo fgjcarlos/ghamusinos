@@ -9,6 +9,7 @@ import { ApiError } from '../../lib/api/types';
 import { PreferencesForm, type PreferencesFormValues } from './PreferencesForm';
 import { HRZonePreview } from './HRZonePreview';
 import { ConnectionCard, type StravaConnectionState } from './ConnectionCard';
+import { McpTokensCard } from './McpTokensCard';
 import styles from './PreferencesContainer.module.css';
 
 export interface PreferencesContainerProps {
@@ -126,6 +127,8 @@ export function PreferencesContainer({ strava, stravaBusy }: PreferencesContaine
         <HRZonePreview hr_max={values.hr_max} />
         <ConnectionCard state={strava} busy={stravaBusy} />
       </div>
+
+      <McpTokensCard />
     </section>
   );
 }

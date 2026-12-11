@@ -23,9 +23,13 @@ import (
 	"github.com/fgjcarlos/ghamusinos/internal/gpx"
 	apphttp "github.com/fgjcarlos/ghamusinos/internal/http"
 	"github.com/fgjcarlos/ghamusinos/internal/jobs"
+	"github.com/fgjcarlos/ghamusinos/internal/mcp"
+	"github.com/fgjcarlos/ghamusinos/internal/pat"
+	"github.com/fgjcarlos/ghamusinos/internal/profile"
 	"github.com/fgjcarlos/ghamusinos/internal/races"
 	"github.com/fgjcarlos/ghamusinos/internal/reports"
 	"github.com/fgjcarlos/ghamusinos/internal/strava"
+	"github.com/fgjcarlos/ghamusinos/internal/tools"
 	"github.com/fgjcarlos/ghamusinos/internal/workouts"
 )
 
@@ -235,6 +239,15 @@ func buildRouter(cfg *config.Config, pool *pgxpool.Pool, queries sqlc.Querier, s
 	server.WithRaces(races.NewStore(queries))
 	server.WithBlocks(blocks.NewStore(pool))
 	server.WithReports(reports.NewStore(queries))
+
+	// MCP server and its personal access tokens (ADR 0005, issue #372).
+	tokens := pat.NewStore(queries)
+	server.WithTokens(tokens)
+	server.WithMCP(mcp.Handler(
+		tools.Default(tools.Deps{Profile: profile.NewStore(queries)}),
+		tokens,
+		mcp.Options{},
+	))
 
 	if cfg.Strava != nil {
 		stravaClient, err := strava.NewClient(strava.Config{
