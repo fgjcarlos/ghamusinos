@@ -8,11 +8,11 @@ require (
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/joho/godotenv v1.5.1
 	github.com/lestrrat-go/jwx/v2 v2.1.7
-	github.com/pressly/goose/v3 v3.30.1
+	github.com/pressly/goose/v3 v3.30.2
 	github.com/riverqueue/river v0.51.2
 	github.com/riverqueue/river/riverdriver/riverpgxv5 v0.51.2
 	github.com/riverqueue/river/rivertype v0.51.2
-	github.com/sethvargo/go-retry v0.5.0
+	github.com/sethvargo/go-retry v0.7.0
 	github.com/stretchr/testify v1.12.1
 	github.com/twpayne/go-gpx v1.5.0
 	golang.org/x/sync v0.25.0
