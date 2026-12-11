@@ -49,6 +49,7 @@ Healthcheck: `curl http://localhost:8080/healthz` → `{"status":"ok"}`.
 | `make web-build` | Compila el frontend a `internal/frontend/dist` |
 | `make web-dev` | Servidor de desarrollo de Vite con HMR (puerto 5173) |
 | `make web-lint` | Linter y typecheck del frontend |
+| `make web-e2e` | Tests e2e del frontend con Playwright (ver [Tests e2e](#tests-e2e-del-frontend)) |
 | `make db-up` / `make db-down` | Levanta / apaga PostgreSQL |
 | `make migrate` | Aplica migraciones pendientes (`up`) |
 | `make migrate-down` | Revierte la última migración (requiere `--allow-destructive`, ver #27) |
@@ -88,7 +89,7 @@ Ver `.env.example`. Las principales:
 
 ## CI
 
-`backend` job corre, en este orden: `gofmt`, `golangci-lint`, `govulncheck`, `go test -race -coverprofile`, `go build`, smoke de migraciones contra un servicio Postgres. `frontend` job corre `typecheck` + `build`. Todas las acciones externas (`actions/checkout`, `actions/setup-go`, `actions/setup-node`, `pnpm/action-setup`, `actions/upload-artifact`) están pineadas por SHA con comentario de versión. Dependabot cubre `gomod`, `npm` y `github-actions` semanalmente.
+`backend` job corre, en este orden: `gofmt`, `golangci-lint`, `govulncheck`, `go test -race -coverprofile`, `go build`, smoke de migraciones contra un servicio Postgres. `frontend` job corre `typecheck`, `lint`, los tests de Vitest, `format:check` y `build`. `e2e` job corre los tests de Playwright (ver abajo). Todas las acciones externas (`actions/checkout`, `actions/setup-go`, `actions/setup-node`, `pnpm/action-setup`, `actions/upload-artifact`) están pineadas por SHA con comentario de versión. Dependabot cubre `gomod`, `npm` y `github-actions` semanalmente.
 
 `govulncheck` (issue #23) corre con la base de datos oficial de vulnerabilidades de Go (`vuln.go.dev`); rompe la CI si alguna dep transitiva tiene un CVE conocido con fix disponible.
 
@@ -102,6 +103,23 @@ Existe un tercer job, `release`, que depende de `backend` y `frontend`. En un mi
 4. Sube `bin/ghamusinos` como artefacto `ghamusinos-linux-amd64` (retención 14 días).
 
 Para probarlo sin clonar el repo: abrir la página de la run del job `release` en GitHub Actions y bajar el artefacto. Es el mismo binario que la SPA embebida y, por tanto, el que se desplegaría. Sin firma ni SBOM todavía — eso entra cuando haya releases que publicar.
+
+## Tests e2e del frontend
+
+Los tests unitarios (Vitest + jsdom) sustituyen MapLibre por un doble porque jsdom no tiene WebGL. Lo que solo se ve con un mapa real (resaltado y encuadre de subidas, clic en el tramo, orden de la tarjeta y el mapa en móvil) se prueba con Playwright en `web/e2e/` (issue #393).
+
+```bash
+cd web
+pnpm install
+pnpm exec playwright install chromium   # una vez; en Linux sin dependencias del sistema: --with-deps
+pnpm e2e                                # o `make web-e2e` desde la raíz
+pnpm e2e --ui                           # modo interactivo para depurar
+```
+
+- **Sin backend ni base de datos.** `playwright.config.ts` arranca el servidor de Vite en el puerto 5180 y cada test responde a `/api/v1/**` con `page.route`. Las teselas de OpenStreetMap se sirven como un PNG en blanco, así que no salen peticiones a la red.
+- **Acceso al mapa.** El servidor e2e define `VITE_E2E=1`, y con esa variable `MapView` guarda la instancia de MapLibre en su contenedor (`el.__map`). Los tests la leen con `locator.evaluate` (`getFilter`, `getBounds`, `project`). En los builds de producción esa rama desaparece.
+- **Ficheros.** Los tests son `web/e2e/*.e2e.ts`, que Vitest no recoge. Su typecheck va en `tsconfig.e2e.json` dentro de `pnpm typecheck`.
+- **Si falla en CI**, el job `e2e` sube el informe y las trazas como artefacto `playwright-report`. Se abren con `pnpm exec playwright show-trace <trace.zip>`.
 
 ## Sistema de diseño (frontend)
 

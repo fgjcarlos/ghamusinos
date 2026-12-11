@@ -1,7 +1,7 @@
 BINARY := bin/ghamusinos
 
 .PHONY: help build run test tidy fmt vet check lint \
-        web-install web-build web-dev web-lint \
+        web-install web-build web-dev web-lint web-e2e \
         db-up db-down migrate migrate-down migrate-status generate dev
 
 help: ## Muestra esta ayuda
@@ -22,6 +22,9 @@ web-dev: ## Servidor de desarrollo de Vite con HMR (puerto 5173)
 web-lint: ## Linter y typecheck del frontend (requiere web-install)
 	pnpm -C web lint
 	pnpm -C web typecheck
+
+web-e2e: ## Tests e2e del frontend con Playwright (API simulada, sin backend)
+	pnpm -C web e2e
 
 # ─── Build ───────────────────────────────────────────────────────────────────
 

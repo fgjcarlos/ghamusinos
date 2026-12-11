@@ -119,6 +119,12 @@ export function MapView({
     });
     mapRef.current = map;
     framedRef.current = null;
+    // End-to-end tests (#393) read the map's state from its container.
+    // VITE_E2E is only set by the Playwright dev server, so production
+    // builds drop this branch.
+    if (import.meta.env.VITE_E2E) {
+      (containerRef.current as HTMLDivElement & { __map?: maplibregl.Map }).__map = map;
+    }
 
     const onLoad = () => {
       // Drop the previous polyline + markers if a re-load happens.

@@ -18,7 +18,8 @@ Principio rector: **V1 analiza, V2 planifica, V3 conecta y entrena**. La IA es o
 |---|---|
 | 1.1 → 1.6, 2.1 → 2.4 | Hechas (salvo #306, login con Clerk en el frontend, que pasa a la 3.2). La 2.4 se entregó en #355 |
 | 2.5 | Absorbida por la 3.4 (#305 → #380) |
-| 3.x | Pendientes (epics #367, #370, #375, #380, #384, #387, #388) |
+| 3.1 | Hecha (#390, #391, e2e del mapa en #393) |
+| 3.2 → 3.7 | Pendientes (epics #370, #375, #380, #384, #387, #388) |
 
 ## V1 — Análisis
 
@@ -94,7 +95,7 @@ Lectura del bloque de entrenamiento, explicación de riesgos de fatiga, sugerenc
 ### Fase 3.1 — Subidas clave en entrenos (#367)
 **Objetivo:** en cada actividad, las 3 subidas con más D+.
 
-Entregables: adaptador streams → `gpx.Track` reutilizando `ClimbService`, `GET /api/v1/activities/{id}/climbs` (#365), tarjeta de subidas clave sincronizada con perfil y mapa (#366).
+Entregables: adaptador streams → `gpx.Track` reutilizando `ClimbService`, `GET /api/v1/activities/{id}/climbs` (#365), tarjeta de subidas clave sincronizada con perfil y mapa (#366), test e2e del mapa con Playwright (#393).
 
 Criterio de cierre: abrir una actividad con altitud muestra sus 3 subidas principales.
 
