@@ -70,7 +70,9 @@ describe('AppRoutes', () => {
         <AppRoutes />
       </MemoryRouter>,
     );
-    expect(await screen.findByRole('heading', { name: 'Calendario' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Calendario' }, LAZY_TIMEOUT),
+    ).toBeInTheDocument();
     expect(
       screen.getByTestId('bottom-nav').querySelector('a[href="/calendario"]'),
     ).toHaveTextContent('Calendario');
