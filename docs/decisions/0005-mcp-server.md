@@ -1,6 +1,6 @@
 # ADR 0005 — Servidor MCP
 
-- **Estado:** propuesto
+- **Estado:** aceptado
 - **Fecha:** 2026-12-11
 - **Contexto:** V3, fase 3.3 (#375). Issue #371. Prepara #372 (servidor y
   tokens), #373 (herramientas de lectura) y #374 (herramientas de escritura), y
@@ -51,7 +51,8 @@ Lo que ya existe y condiciona la decisión:
   `activities.go`), mezclando consultas SQLC y llamadas a `internal/metrics` /
   `internal/gpx`.
 - **Despliegue.** Un binario detrás de `tailscale serve`, que hace de proxy
-  hacia `127.0.0.1:8780`. Solo es accesible desde el tailnet.
+  hacia `127.0.0.1:8780`. Hoy solo es accesible desde el tailnet; el dominio
+  `ghamusinos.es` está disponible para el acceso público.
 - **Privacidad.** El consentimiento de IA (`docs/architecture/ai-consent.md`)
   excluye coordenadas GPS y *streams* crudos de lo que se envía a un
   proveedor de IA.
@@ -228,24 +229,35 @@ Dos recursos de solo lectura para clientes que los usan como contexto:
 `get_profile` y `list_races` a propósito, porque no todos los clientes
 exponen los recursos al modelo. No hay *prompts* en esta fase.
 
-### Acceso desde fuera del tailnet
-
-Claude Code se ejecuta en el dispositivo del usuario y llega a `/mcp` por el
-tailnet:
-
-```sh
-claude mcp add --transport http ghamusinos https://<host>.ts.net:8449/mcp \
-  --header "Authorization: Bearer ghm_…"
-```
+### Punto de entrada público
 
 Los conectores remotos de claude.ai, Claude Desktop y la app móvil de Claude
-los invoca la infraestructura de Anthropic, no el dispositivo, así que no
-llegan a un servicio que solo existe en el tailnet (#372 lo confirmará en
-cuanto haya un `/mcp` que probar). Para usarlos hay que publicar **solo
-`/mcp`** en Internet, por ejemplo con Tailscale Funnel en un puerto dedicado
-que solo enrute esa ruta. La web y `/api` siguen dentro del tailnet. Se decide
-al desplegar #372: no cambia el diseño, solo el punto de entrada, y el PAT, el
-rate limit y la revocación están pensados para ese escenario.
+los invoca la infraestructura de Anthropic, no el dispositivo, así que
+necesitan un `/mcp` accesible desde Internet. El punto de entrada es el dominio
+del proyecto:
+
+```text
+https://ghamusinos.es/mcp
+```
+
+- **Caddy** en el VPS termina TLS (certificado automático de Let's Encrypt) y
+  hace de proxy hacia el binario en `127.0.0.1`. El binario no cambia: sigue
+  escuchando en local y no sabe si la petición vino por el dominio o por el
+  tailnet.
+- Caddy escucha en la IP pública del VPS, no en todas las interfaces, porque
+  `tailscale serve` ya ocupa el 443 del tailnet.
+- **Qué más se publica** se decide al desplegar #372: solo `/mcp`, o también
+  la web y `/api`, que ya exigen sesión de Clerk e invitación. Publicar la web
+  permitiría además pasar Clerk a una instancia de producción con el dominio
+  propio. En cualquier caso, `/mcp` está pensado para ser público: PAT en cada
+  petición, rate limit por token, revocación inmediata y ninguna herramienta
+  de borrado.
+- Claude Code puede usar el dominio o el tailnet indistintamente:
+
+```sh
+claude mcp add --transport http ghamusinos https://ghamusinos.es/mcp \
+  --header "Authorization: Bearer ghm_…"
+```
 
 ## Consecuencias
 
