@@ -173,7 +173,7 @@ func TestTopActivityClimbs_TruncatesMismatchedStreams(t *testing.T) {
 func TestTopActivityClimbs_ParityWithGPXAnalysis(t *testing.T) {
 	file, err := os.Open("testdata/climb.gpx")
 	require.NoError(t, err)
-	defer file.Close()
+	t.Cleanup(func() { require.NoError(t, file.Close()) })
 	track, err := Parser{}.Parse(file)
 	require.NoError(t, err)
 
