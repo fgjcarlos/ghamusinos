@@ -65,6 +65,10 @@ type Server struct {
 	raceStore        *races.Store
 	blockStore       *blocks.Store
 	reportStore      *reports.Store
+	// tokenStore backs /api/v1/me/tokens and mcpHandler serves /mcp
+	// (ADR 0005, issue #372). Both are optional.
+	tokenStore handlers.TokenStore
+	mcpHandler http.Handler
 	// riverInserter is the River subset needed by POST /dashboard/recalc
 	// (DA-004, issue #16 PR3). Nil-safe: when nil the recalc handler
 	// returns 503 with a clear message instead of panicking (dev stack
@@ -141,6 +145,19 @@ func (s *Server) WithRiverInserter(inserter jobs.RiverJobInserter) *Server {
 // WithRaces wires race goals to the authenticated API.
 func (s *Server) WithRaces(store *races.Store) *Server {
 	s.raceStore = store
+	return s
+}
+
+// WithTokens wires the personal access token endpoints.
+func (s *Server) WithTokens(store handlers.TokenStore) *Server {
+	s.tokenStore = store
+	return s
+}
+
+// WithMCP mounts the MCP server at /mcp. The handler authenticates every
+// request with a personal access token, never with the Clerk session.
+func (s *Server) WithMCP(h http.Handler) *Server {
+	s.mcpHandler = h
 	return s
 }
 
@@ -234,6 +251,14 @@ func (s *Server) Router() http.Handler {
 	}
 	r.Get("/api/config", handlers.AppConfig(s.cfg.AuthDisabled, s.cfg.ClerkPublishableKey).ServeHTTP)
 
+	// MCP server (ADR 0005, issue #372): outside /api so the Clerk middleware
+	// never sees it, and /api never accepts a personal access token. The
+	// server is stateless, so only POST is mounted: GET (server-initiated
+	// stream) and DELETE (session end) get 405, which clients expect.
+	if s.mcpHandler != nil {
+		r.Post("/mcp", s.mcpHandler.ServeHTTP)
+	}
+
 	// Grupo de API. TODAS las rutas /api/* están protegidas por autenticación.
 	// Las rutas específicas de cada versión (v1, v2, etc.) se definen dentro.
 	r.Route("/api", func(r chi.Router) {
@@ -262,6 +287,9 @@ func (s *Server) Router() http.Handler {
 			}
 			if s.blockStore != nil {
 				handlers.MountBlocks(r, s.blockStore)
+			}
+			if s.tokenStore != nil {
+				handlers.MountTokens(r, s.tokenStore)
 			}
 			if s.reportStore != nil {
 				handlers.MountReports(r, s.reportStore, s.riverInserter)

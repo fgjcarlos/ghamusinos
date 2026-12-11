@@ -16,6 +16,7 @@ type Querier interface {
 	// respuesta validada. Sólo el dueño de la fila (user_id) puede
 	// actualizarla.
 	CompleteAIAnalysis(ctx context.Context, arg CompleteAIAnalysisParams) (AiAnalysis, error)
+	CountActivePersonalAccessTokens(ctx context.Context, userID pgtype.UUID) (int64, error)
 	// Two blocks share a day when each one starts on or before the other's end
 	// and ends on or after the other's start. exclude_id is the block being
 	// updated, or a zero UUID when creating.
@@ -41,6 +42,7 @@ type Querier interface {
 	// frontend. NULL d+/d- con elevation_coverage conocido es el contrato.
 	CreateGPXTrack(ctx context.Context, arg CreateGPXTrackParams) (GpxTrack, error)
 	CreateInvite(ctx context.Context, arg CreateInviteParams) (Invite, error)
+	CreatePersonalAccessToken(ctx context.Context, arg CreatePersonalAccessTokenParams) (CreatePersonalAccessTokenRow, error)
 	// Crea una sesion planificada para el usuario. El `user_id` viene del
 	// token, nunca del cuerpo de la peticion.
 	CreatePlannedSession(ctx context.Context, arg CreatePlannedSessionParams) (PlannedSession, error)
@@ -111,6 +113,8 @@ type Querier interface {
 	GetInviteByTokenHash(ctx context.Context, tokenHash string) (Invite, error)
 	// Obtiene la sesión de sincronización más reciente del usuario.
 	GetLatestSyncSession(ctx context.Context, userID pgtype.UUID) (SyncSession, error)
+	// Verification lookup: the token and the state of its owner in one query.
+	GetPersonalAccessTokenByHash(ctx context.Context, tokenHash []byte) (GetPersonalAccessTokenByHashRow, error)
 	// Devuelve una sesion del usuario. El filtro por user_id es la frontera
 	// de aislamiento: la sesion de otro usuario no existe para esta consulta
 	// (pgx.ErrNoRows).
@@ -193,6 +197,7 @@ type Querier interface {
 	// Lista los eventos pendientes (processed_at IS NULL) para alimentar un
 	// job de procesamiento. LIMIT defensivo para evitar scans descontrolados.
 	ListPendingActivityEvents(ctx context.Context, limit int32) ([]ActivityEvent, error)
+	ListPersonalAccessTokens(ctx context.Context, userID pgtype.UUID) ([]ListPersonalAccessTokensRow, error)
 	// Lista las sesiones del usuario en una ventana de fechas (inclusiva).
 	//
 	// COUNT(*) OVER() da el total real de filas que cumplen el WHERE (no el
@@ -229,6 +234,7 @@ type Querier interface {
 	// Marca un evento como procesado una vez consumido por el job.
 	MarkActivityEventProcessed(ctx context.Context, id pgtype.UUID) error
 	MarkInviteAccepted(ctx context.Context, id pgtype.UUID) error
+	RevokePersonalAccessToken(ctx context.Context, arg RevokePersonalAccessTokenParams) (int64, error)
 	// Suma `elapsed_seconds` y cuenta actividades del usuario en un rango
 	// (sin filtrar por `hr_zones`). DA-003 fallback: cuando no hay zonas
 	// precomputadas, repartimos `avg_hr × elapsed` por zonas usando
@@ -248,6 +254,8 @@ type Querier interface {
 	// (decisión de usuario 2026-10-01) por simplicidad y porque ya está
 	// alineada con la arquitectura actual.
 	SumHRZonesInRange(ctx context.Context, arg SumHRZonesInRangeParams) (SumHRZonesInRangeRow, error)
+	// At most one write per minute per token.
+	TouchPersonalAccessToken(ctx context.Context, id pgtype.UUID) error
 	// Desvincula la actividad de una sesion del usuario: activity_id a NULL
 	// sin tocar el estado. 0 filas (pgx.ErrNoRows) si la sesion no existe o
 	// es de otro usuario. La actividad nunca se borra aqui.

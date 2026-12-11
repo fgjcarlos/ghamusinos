@@ -121,3 +121,19 @@ test('the calendar opens on the week view on a phone', async ({ page }) => {
     'true',
   );
 });
+
+test('a new MCP token and its command fit the phone', async ({ page }) => {
+  await openSettled(page, '/perfil');
+  await page.getByLabel('Nombre', { exact: true }).fill('Móvil');
+  await page.getByRole('button', { name: 'Crear token' }).click();
+  const secret = page.getByTestId('mcp-token-secret');
+  await expect(secret).toContainText(`ghm_${'x'.repeat(43)}`);
+  await expect(secret).toContainText('claude mcp add --transport http ghamusinos');
+  if (process.env.MOBILE_SHOTS) {
+    await secret.screenshot({ path: `${process.env.MOBILE_SHOTS}/perfil_token.png` });
+  }
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow, 'horizontal scroll (px)').toBe(0);
+});

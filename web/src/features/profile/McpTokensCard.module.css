@@ -1,0 +1,248 @@
+/* McpTokensCard. Issue 372. Colours from tokens.css. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gh-s-4);
+  padding: var(--gh-s-4);
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-line);
+  border-radius: var(--gh-r-card);
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gh-s-2);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--gh-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gh-text);
+}
+
+.lede,
+.empty,
+.hint {
+  margin: 0;
+  font-family: var(--gh-font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--gh-text-2);
+  max-width: 65ch;
+}
+
+.hint {
+  font-size: 13px;
+}
+
+.endpoint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--gh-s-2);
+  margin: 0;
+  font-family: var(--gh-font-body);
+  font-size: 13px;
+  color: var(--gh-text-3);
+}
+
+.endpoint code,
+.meta code,
+.hint code {
+  font-family: var(--gh-font-mono);
+  color: var(--gh-text);
+  overflow-wrap: anywhere;
+}
+
+.endpointLabel {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 12px;
+}
+
+/* The one-time secret: the only accent-bordered block, so it cannot be missed. */
+.secretBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gh-s-3);
+  padding: var(--gh-s-4);
+  background: var(--gh-bg-2);
+  border: 1px solid var(--gh-accent);
+  border-radius: var(--gh-r-card);
+}
+
+.secretWarn {
+  margin: 0;
+  font-family: var(--gh-font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gh-warn);
+}
+
+.secretRow {
+  display: flex;
+  align-items: center;
+  gap: var(--gh-s-2);
+  min-width: 0;
+}
+
+.secret,
+.command {
+  flex: 1;
+  min-width: 0;
+  padding: var(--gh-s-2) var(--gh-s-3);
+  font-family: var(--gh-font-mono);
+  font-size: 13px;
+  color: var(--gh-text);
+  background: var(--gh-bg);
+  border: 1px solid var(--gh-line);
+  border-radius: var(--gh-r-control);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.command {
+  color: var(--gh-text-2);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gh-s-2);
+}
+
+.fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--gh-s-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gh-s-1);
+  min-width: 0;
+}
+
+.field label {
+  font-family: var(--gh-font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gh-text-2);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.field input,
+.field select {
+  min-height: 44px;
+  font-family: var(--gh-font-body);
+  font-size: 16px; /* ≥16px: iOS does not zoom on focus */
+  color: var(--gh-text);
+  background: var(--gh-bg);
+  border: 1px solid var(--gh-line);
+  border-radius: var(--gh-r-control);
+  padding: var(--gh-s-2) var(--gh-s-3);
+}
+
+.field input::placeholder {
+  color: var(--gh-text-3);
+}
+
+.field input:focus,
+.field select:focus {
+  outline: 2px solid var(--gh-accent);
+  outline-offset: -1px;
+}
+
+.error {
+  margin: 0;
+  font-family: var(--gh-font-body);
+  font-size: 13px;
+  color: var(--gh-risk);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--gh-line);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gh-s-3);
+  padding: var(--gh-s-3) 0;
+  border-bottom: 1px solid var(--gh-line);
+}
+
+.inactive .itemName,
+.inactive .meta code {
+  color: var(--gh-text-3);
+}
+
+.itemMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gh-s-1);
+  min-width: 0;
+}
+
+.itemName {
+  font-family: var(--gh-font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gh-text);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gh-s-2);
+  font-family: var(--gh-font-body);
+  font-size: 13px;
+  color: var(--gh-text-3);
+}
+
+.actions {
+  display: flex;
+  gap: var(--gh-s-2);
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .fieldset {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .fieldset .field:first-child,
+  .submit {
+    grid-column: 1 / -1;
+  }
+
+  .item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .secretRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

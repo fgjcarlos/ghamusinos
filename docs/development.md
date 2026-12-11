@@ -150,6 +150,10 @@ pnpm e2e --ui                           # modo interactivo para depurar
 - **Ficheros.** Los tests son `web/e2e/*.e2e.ts`, que Vitest no recoge. Su typecheck va en `tsconfig.e2e.json` dentro de `pnpm typecheck`.
 - **Si falla en CI**, el job `e2e` sube el informe y las trazas como artefacto `playwright-report`. Se abren con `pnpm exec playwright show-trace <trace.zip>`.
 
+## Servidor MCP
+
+El binario sirve un servidor MCP en `/mcp`, autenticado con tokens personales que cada usuario crea en Perfil. Cómo conectar Claude Code, Claude Desktop o claude.ai, y qué devuelve cada herramienta: [docs/api/mcp.md](api/mcp.md). Diseño: [ADR 0005](decisions/0005-mcp-server.md).
+
 ## Sistema de diseño (frontend)
 
 El frontend mantiene una única capa de design tokens en `web/src/styles/tokens.css`. Cubre fondos, bordes, texto, acento verde, señales, tipografía, radios y espaciado. El prefijo `--gh-` evita colisiones con tokens que inyectan MapLibre o ECharts.
