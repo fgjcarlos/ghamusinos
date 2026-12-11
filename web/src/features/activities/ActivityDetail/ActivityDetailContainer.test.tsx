@@ -1,7 +1,7 @@
 // Data layer of /actividades/:id (issue #366).
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ApiError, type Activity } from '../../../lib/api/types';
 import * as lab from '../../../lib/api/lab';
@@ -93,6 +93,38 @@ describe('ActivityDetailContainer', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tirada larga');
   });
 
+  it('drops an in-flight import when the user opens another activity', async () => {
+    vi.mocked(lab.fetchActivityStreams).mockRejectedValueOnce(new ApiError(409, 'missing'));
+    let resolveRefresh: (
+      v: Awaited<ReturnType<typeof lab.refreshActivityStreams>>,
+    ) => void = () => {};
+    vi.mocked(lab.refreshActivityStreams).mockImplementation(
+      () => new Promise((resolve) => (resolveRefresh = resolve)),
+    );
+    const setTimeoutSpy = vi.spyOn(window, 'setTimeout');
+    const { rerender } = renderContainer();
+    fireEvent.click(await screen.findByRole('button', { name: 'Importar recorrido desde Strava' }));
+    const signal = vi.mocked(lab.refreshActivityStreams).mock.calls[0]?.[2];
+    rerender(
+      <MemoryRouter>
+        <ActivityDetailContainer activityId="456" />
+      </MemoryRouter>,
+    );
+    expect(signal?.aborted).toBe(true);
+    resolveRefresh({} as Awaited<ReturnType<typeof lab.refreshActivityStreams>>);
+    expect(await screen.findByTestId('map-view')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(lab.fetchActivityStreams).toHaveBeenLastCalledWith(
+        'tok',
+        '456',
+        expect.any(AbortSignal),
+      ),
+    );
+    expect(screen.queryByText(/Importación en curso/)).not.toBeInTheDocument();
+    expect(setTimeoutSpy.mock.calls.some(([, ms]) => ms === 5000)).toBe(false);
+    setTimeoutSpy.mockRestore();
+  });
+
   it('isolates a climbs failure to the card', async () => {
     vi.mocked(lab.fetchActivityClimbs).mockRejectedValue(new ApiError(500, 'boom'));
     renderContainer();
@@ -124,6 +156,13 @@ describe('toTrackState', () => {
     expect(state.kind).toBe('ready');
     if (state.kind !== 'ready') return;
     expect(state.track.points.every((p) => p.elevation_m === null)).toBe(true);
+  });
+
+  it('rejects a track with invalid points instead of shifting climb indices', () => {
+    const latlng = [[42, -8], null, [42.002, -8]];
+    expect(toTrackState({ ...STREAMS, streams: { ...STREAMS.streams, latlng } }).kind).toBe(
+      'needs-refresh',
+    );
   });
 
   it('asks to import when there is no GPS track', () => {

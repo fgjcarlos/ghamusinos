@@ -3,7 +3,7 @@
 // parallel. Only the activity is required: missing streams or a failed climbs
 // request degrade their own section, never the page.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   fetchActivityClimbs,
   fetchActivityStreams,
@@ -42,6 +42,21 @@ export function ActivityDetailContainer({ activityId }: ActivityDetailContainerP
   const [track, setTrack] = useState<TrackState>({ kind: 'loading' });
   const [climbs, setClimbs] = useState<ClimbsState>({ kind: 'loading' });
   const [reloadKey, setReloadKey] = useState(0);
+  // In-flight "Importar recorrido" request and its delayed reload. Both are
+  // tied to the current activity and dropped when the id changes or the page
+  // unmounts, so a late answer never lands on another activity.
+  const refreshRef = useRef<{ controller: AbortController; timer?: number } | null>(null);
+
+  useEffect(
+    () => () => {
+      const pending = refreshRef.current;
+      refreshRef.current = null;
+      if (!pending) return;
+      pending.controller.abort();
+      if (pending.timer !== undefined) window.clearTimeout(pending.timer);
+    },
+    [activityId],
+  );
 
   useEffect(() => {
     if (!token) {
@@ -101,16 +116,26 @@ export function ActivityDetailContainer({ activityId }: ActivityDetailContainerP
   }, [token, activityId, reloadKey]);
 
   const refreshStreams = useCallback(async () => {
+    refreshRef.current?.controller.abort();
+    const pending: { controller: AbortController; timer?: number } = {
+      controller: new AbortController(),
+    };
+    refreshRef.current = pending;
     setTrack({ kind: 'loading' });
     try {
-      await refreshActivityStreams(token, activityId);
+      await refreshActivityStreams(token, activityId, pending.controller.signal);
+      if (pending.controller.signal.aborted) return;
       setTrack({
         kind: 'needs-refresh',
         message: 'Importación en curso. Vuelve a cargar en unos segundos.',
       });
       // Give the import job a moment, then reload streams and climbs.
-      window.setTimeout(() => setReloadKey((k) => k + 1), 5000);
+      pending.timer = window.setTimeout(() => {
+        if (refreshRef.current === pending) refreshRef.current = null;
+        setReloadKey((k) => k + 1);
+      }, 5000);
     } catch (err: unknown) {
+      if (pending.controller.signal.aborted) return;
       setTrack({ kind: 'error', message: errorMessage(err, 'No se pudo importar el recorrido.') });
     }
   }, [token, activityId]);
@@ -166,9 +191,11 @@ function toSummary(a: Activity): ActivitySummary {
 
 /** Turns raw Strava streams into map coordinates and profile points. */
 export function toTrackState(resp: ActivityStreamsResponse): TrackState {
-  const latlng = Array.isArray(resp.streams.latlng)
-    ? (resp.streams.latlng as unknown[]).filter(isLatLng)
-    : [];
+  // Climb indices from the backend point into the raw streams, so samples
+  // must keep their positions: a stream with any invalid point is treated as
+  // missing (the backend does the same) instead of being filtered.
+  const rawLatLng = Array.isArray(resp.streams.latlng) ? (resp.streams.latlng as unknown[]) : [];
+  const latlng = rawLatLng.every(isLatLng) ? rawLatLng : [];
   const altitude = Array.isArray(resp.streams.altitude) ? (resp.streams.altitude as unknown[]) : [];
   if (latlng.length < 2) {
     return { kind: 'needs-refresh', message: 'Esta actividad no tiene recorrido GPS.' };

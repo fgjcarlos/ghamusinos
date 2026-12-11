@@ -4,6 +4,7 @@
 // hover/focus previews it on the map and the profile, click pins it.
 // Pure presentational; the container owns fetching and selection state.
 
+import { useId } from 'react';
 import type { ActivityClimb, ActivityClimbsReason } from '../../../lib/api/lab';
 import { Button } from '../../../ui/Button';
 import { formatDuration } from '../format';
@@ -41,6 +42,7 @@ export function ActivityClimbs({
   onSelect,
   onRefreshStreams,
 }: ActivityClimbsProps) {
+  const idPrefix = useId();
   const maxGain = Math.max(1, ...climbs.map((c) => c.gain_m));
 
   return (
@@ -83,6 +85,7 @@ export function ActivityClimbs({
                   className={styles.item}
                   data-active={active || undefined}
                   aria-pressed={selected}
+                  aria-describedby={`${idPrefix}-stats-${i}`}
                   aria-label={`Subida ${c.rank}: ${Math.round(c.gain_m)} metros de desnivel positivo, del kilómetro ${c.start_km.toFixed(1)} al ${c.end_km.toFixed(1)}`}
                   onMouseEnter={() => onHover?.(i)}
                   onMouseLeave={() => onHover?.(null)}
@@ -106,7 +109,7 @@ export function ActivityClimbs({
                         style={{ width: `${(c.gain_m / maxGain) * 100}%` }}
                       />
                     </span>
-                    <dl className={styles.stats}>
+                    <span className={styles.stats} id={`${idPrefix}-stats-${i}`}>
                       <Stat label="Distancia" value={`${(c.distance_m / 1000).toFixed(2)} km`} />
                       <Stat label="Pend. media" value={`${c.avg_slope_pct.toFixed(1)} %`} />
                       <Stat label="Pend. máx." value={`${c.max_slope_pct.toFixed(1)} %`} />
@@ -123,7 +126,7 @@ export function ActivityClimbs({
                             : `${Math.round(c.avg_hr)}${c.max_hr === null ? '' : ` · ${Math.round(c.max_hr)}`}`
                         }
                       />
-                    </dl>
+                    </span>
                   </span>
                 </button>
               </li>
@@ -135,11 +138,15 @@ export function ActivityClimbs({
   );
 }
 
+// Spans, not <dl>: a button may only hold phrasing content. Each stat is
+// read as "label: value" through the button's aria-describedby.
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div>
-      <dt>{label}</dt>
-      <dd>{value}</dd>
-    </div>
+    <span className={styles.stat}>
+      <span className={styles.statLabel}>{label}</span>
+      <span className={styles.visuallyHidden}>: </span>
+      <span className={styles.statValue}>{value}</span>
+      <span className={styles.visuallyHidden}>. </span>
+    </span>
   );
 }

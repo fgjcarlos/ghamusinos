@@ -155,10 +155,11 @@ export async function fetchActivityStreams(
 export async function refreshActivityStreams(
   token: string,
   activityExternalId: string,
+  signal?: AbortSignal,
 ): Promise<ActivityStreamsRefreshResponse> {
   const response = await fetch(
     `${BASE_URL}/activities/${encodeURIComponent(activityExternalId)}/streams/refresh`,
-    { method: 'POST', headers: makeAuthHeader(token) },
+    { method: 'POST', headers: makeAuthHeader(token), ...(signal ? { signal } : {}) },
   );
   return jsonResponse<ActivityStreamsRefreshResponse>(response);
 }

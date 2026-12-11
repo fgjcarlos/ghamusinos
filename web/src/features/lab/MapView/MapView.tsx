@@ -93,6 +93,10 @@ export function MapView({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const loadedRef = useRef(false);
+  // Highlight the camera last framed (null = whole track, as on creation).
+  // The camera only moves when the focus itself changes, so a new highlights
+  // array (e.g. climbs arriving late) never undoes the user's pan or zoom.
+  const framedRef = useRef<number | null>(null);
   // Latest highlight props, read by the load handler without re-creating
   // the map every time the selection changes.
   const highlightsRef = useRef(highlights);
@@ -114,6 +118,7 @@ export function MapView({
       fitBoundsOptions: { padding: 40 },
     });
     mapRef.current = map;
+    framedRef.current = null;
 
     const onLoad = () => {
       // Drop the previous polyline + markers if a re-load happens.
@@ -223,8 +228,11 @@ export function MapView({
     const map = mapRef.current;
     if (!map || !loadedRef.current || coordinates.length < 2) return;
     const focused = focusHighlight === null ? undefined : highlights[focusHighlight];
-    const target = focused && focused.length >= 2 ? focused : coordinates;
-    map.fitBounds(boundsOf(target), { padding: 60, maxZoom: 16 });
+    const valid = focused !== undefined && focused.length >= 2;
+    const key = valid ? focusHighlight : null;
+    if (key === framedRef.current) return;
+    framedRef.current = key;
+    map.fitBounds(boundsOf(valid ? focused : coordinates), { padding: 60, maxZoom: 16 });
   }, [focusHighlight, highlights, coordinates]);
 
   return (

@@ -49,6 +49,18 @@ describe('ActivityClimbs', () => {
     expect(items[2]).toHaveTextContent('+120 m');
   });
 
+  it('describes each climb button with its stats', () => {
+    render(<ActivityClimbs climbs={THREE} />);
+    const [first] = screen.getAllByRole('button', { pressed: false });
+    const describedBy = first?.getAttribute('aria-describedby') ?? '';
+    const stats = document.getElementById(describedBy);
+    expect(stats).not.toBeNull();
+    expect(first).toContainElement(stats);
+    expect(stats).toHaveTextContent(/Distancia: .* Pend\. media: .* VAM: /);
+    // A button only holds phrasing content: no <dl> or <div> inside.
+    expect(first?.querySelector('dl, div')).toBeNull();
+  });
+
   it('renders a single climb', () => {
     render(<ActivityClimbs climbs={[climb()]} />);
     expect(screen.getAllByRole('button')).toHaveLength(1);
@@ -62,8 +74,8 @@ describe('ActivityClimbs', () => {
     );
     const item = screen.getByRole('button');
     expect(item).not.toHaveTextContent('m/h');
-    expect(item.querySelectorAll('dd')[3]).toHaveTextContent('—');
-    expect(item.querySelectorAll('dd')[5]).toHaveTextContent('—');
+    expect(item).toHaveTextContent(/Tiempo: —/);
+    expect(item).toHaveTextContent(/FC media: —/);
   });
 
   it.each([
