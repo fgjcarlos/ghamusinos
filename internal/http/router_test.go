@@ -518,3 +518,34 @@ func TestRouterCSPClerkSoloConAuth(t *testing.T) {
 		})
 	}
 }
+
+// TestRouterMCPOnlyAcceptsPost: /mcp is stateless, so GET (event stream) and
+// DELETE (session end) must answer 405, never fall through to the SPA.
+func TestRouterMCPOnlyAcceptsPost(t *testing.T) {
+	cfg := &config.Config{ClerkJWKSURL: "https://clerk.example.com/.well-known/jwks.json", ClerkAudience: "test"}
+	reached := false
+	mcp := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { reached = true })
+	srv := httptest.NewServer(NewServer(nil, &mockQuerier{}, cfg).WithMCP(mcp).Router())
+	t.Cleanup(srv.Close)
+
+	for _, method := range []string{http.MethodGet, http.MethodDelete} {
+		req, _ := http.NewRequestWithContext(context.Background(), method, srv.URL+"/mcp", nil)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = resp.Body.Close()
+		if resp.StatusCode != http.StatusMethodNotAllowed || resp.Header.Get("Allow") != http.MethodPost {
+			t.Errorf("%s /mcp: %d Allow=%q", method, resp.StatusCode, resp.Header.Get("Allow"))
+		}
+	}
+	req, _ := http.NewRequestWithContext(context.Background(), http.MethodPost, srv.URL+"/mcp", nil)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if !reached {
+		t.Fatal("POST /mcp did not reach the MCP handler")
+	}
+}
