@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { WorkoutsContainer } from './WorkoutsContainer';
 import type { Workout } from '../../lib/api/workout-types';
@@ -36,7 +36,18 @@ const input = (name: string) =>
     `[name="${name}"]`,
   )!;
 
+// The screen only accepts dates from today on (getWorkoutWindow), so the
+// fixed fixture dates need a fixed "today". Only Date is faked: real
+// timers keep findBy*/waitFor working. Issue #392.
+const TODAY = new Date(2026, 10, 20, 10, 0, 0);
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(TODAY);
   vi.clearAllMocks();
   vi.mocked(api.listWorkouts)
     .mockReset()
