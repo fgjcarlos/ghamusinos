@@ -37,14 +37,14 @@ El razonamiento detrás de cada decisión está en [`docs/architecture/technolog
 | [`docs/product/ghamusinos-prd.md`](docs/product/ghamusinos-prd.md) | PRD: visión, alcance V1/V2, métricas y riesgos |
 | [`docs/architecture/technology-stack.md`](docs/architecture/technology-stack.md) | Stack, tradeoffs y alternativas descartadas |
 | [`docs/architecture/feature-inventory.md`](docs/architecture/feature-inventory.md) | Inventario consolidado de funcionalidades → módulos |
-| [`docs/roadmap/roadmap.md`](docs/roadmap/roadmap.md) | Plan por fases (V1 1.1→1.6, V2 2.1→2.5) |
+| [`docs/roadmap/roadmap.md`](docs/roadmap/roadmap.md) | Plan por fases (V1 1.1→1.6, V2 2.1→2.4, V3 3.1→3.7) |
 | [`docs/roadmap/v1-phase-1-plan.md`](docs/roadmap/v1-phase-1-plan.md) | Plan detallado de la fase 1.1 |
 | [`docs/decisions/`](docs/decisions/) | ADRs (decisiones de arquitectura) |
 | [`docs/development.md`](docs/development.md) | Guía de desarrollo local (setup, comandos, CI) |
 
 ## Principios de producto
 
-- **V1 analiza; V2 planifica.**
+- **V1 analiza; V2 planifica; V3 conecta y entrena** (MCP, agente entrenador, móvil, clubs).
 - **Strava alimenta el sistema, pero no define el producto.**
 - **Las métricas se calculan con fórmulas conocidas y transparentes.**
 - **La IA interpreta datos; no inventa métricas. El producto funciona sin IA.**
