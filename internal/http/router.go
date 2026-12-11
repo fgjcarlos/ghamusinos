@@ -257,6 +257,14 @@ func (s *Server) Router() http.Handler {
 	// stream) and DELETE (session end) get 405, which clients expect.
 	if s.mcpHandler != nil {
 		r.Post("/mcp", s.mcpHandler.ServeHTTP)
+		// Without these, GET /mcp would fall through to the SPA and answer
+		// 200 with HTML, which a client opening the event stream misreads.
+		mcpOnlyPost := func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Allow", http.MethodPost)
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		}
+		r.Get("/mcp", mcpOnlyPost)
+		r.Delete("/mcp", mcpOnlyPost)
 	}
 
 	// Grupo de API. TODAS las rutas /api/* están protegidas por autenticación.
