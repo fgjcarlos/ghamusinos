@@ -16,8 +16,7 @@ Principio rector: **V1 analiza, V2 planifica, V3 conecta y entrena**. La IA es o
 
 | Fases | Estado |
 |---|---|
-| 1.1 → 1.6, 2.1 → 2.3 | Hechas (salvo #306, login con Clerk en el frontend, que pasa a la 3.2) |
-| 2.4 | Pendiente (#304) |
+| 1.1 → 1.6, 2.1 → 2.4 | Hechas (salvo #306, login con Clerk en el frontend, que pasa a la 3.2). La 2.4 se entregó en #355 |
 | 2.5 | Absorbida por la 3.4 (#305 → #380) |
 | 3.x | Pendientes (epics #367, #370, #375, #380, #384, #387, #388) |
 
