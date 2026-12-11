@@ -1,4 +1,5 @@
-/* ActivityRow. Issue 158. Colours from tokens.css. 7-column grid. */
+/* ActivityRow. Issue 158. Colours from tokens.css. 7-column grid on wide
+ * screens; a card below 768 px (#369) so the name is never cut away. */
 
 .row {
   display: grid;
@@ -51,7 +52,7 @@
 .sport {
   font-family: var(--gh-font-body);
   font-size: 12px;
-  color: var(--gh-text-3);
+  color: var(--gh-text-2);
   letter-spacing: 0.02em;
 }
 
@@ -59,4 +60,60 @@
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
+}
+
+@media (max-width: 767px) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name name name'
+      'date sport zones'
+      'distance duration elevation';
+    gap: var(--gh-s-2) var(--gh-s-3);
+    padding: var(--gh-s-4);
+  }
+
+  .name {
+    grid-area: name;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  .date {
+    grid-area: date;
+  }
+
+  .sport {
+    grid-area: sport;
+  }
+
+  .zones {
+    grid-area: zones;
+  }
+
+  .distance {
+    grid-area: distance;
+  }
+
+  .duration {
+    grid-area: duration;
+    justify-self: center;
+  }
+
+  .elevation {
+    grid-area: elevation;
+    justify-self: end;
+  }
+
+  .distance,
+  .duration,
+  .elevation {
+    color: var(--gh-text);
+    font-size: 14px;
+  }
 }

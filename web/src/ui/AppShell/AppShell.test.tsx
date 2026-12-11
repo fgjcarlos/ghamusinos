@@ -71,7 +71,7 @@ describe('AppShell', () => {
     expect(screen.getByText('activities content')).toBeInTheDocument();
   });
 
-  it('links the Rendimiento entry of the bottom nav to the dashboard', () => {
+  it('reaches Rendimiento and Entrenos through the "Más" sheet of the bottom nav', () => {
     render(
       <MemoryRouter initialEntries={['/dashboard']}>
         <Routes>
@@ -81,25 +81,9 @@ describe('AppShell', () => {
         </Routes>
       </MemoryRouter>,
     );
-    const nav = screen.getByTestId('bottom-nav');
-    const link = nav.querySelector('a[href="/dashboard"]');
-    expect(link).not.toBeNull();
-    expect(link).toHaveTextContent('Rendimiento');
-  });
-
-  it('links Entrenos from the mobile bottom navigation', () => {
-    render(
-      <MemoryRouter initialEntries={['/entrenos']}>
-        <Routes>
-          <Route element={<AppShell lastSync={null} />}>
-            <Route path="/entrenos" element={<p>entrenos content</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
-    expect(screen.getByTestId('bottom-nav').querySelector('a[href="/entrenos"]')).toHaveTextContent(
-      'Entrenos',
-    );
+    const sheet = document.querySelector('dialog');
+    expect(sheet?.querySelector('a[href="/dashboard"]')).toHaveTextContent('Rendimiento');
+    expect(sheet?.querySelector('a[href="/entrenos"]')).toHaveTextContent('Entrenos');
   });
 
   it('links Calendario from the mobile bottom navigation', () => {

@@ -53,9 +53,17 @@
   border-bottom: 1px solid var(--gh-line);
 }
 .rows > li > a {
-  display: inline-block;
-  padding-block: var(--gh-s-2);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 600;
+}
+/* Standalone links (back, "Ir a entrenos") are touch targets too (#369). */
+.page > a,
+.page section > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .form {
   display: grid;

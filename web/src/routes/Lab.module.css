@@ -1,0 +1,283 @@
+/* GPX lab list (#124, mobile layout #369). Colours from tokens.css.
+ * A table on wide screens, a list of cards below 768 px. */
+
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--gh-s-4) 0;
+  color: var(--gh-text);
+  font-family: var(--gh-font-body);
+}
+
+.title {
+  margin: 0 0 var(--gh-s-5);
+  font-family: var(--gh-font-display);
+  font-size: clamp(28px, 8vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.upload {
+  margin-bottom: var(--gh-s-6);
+}
+
+.upload :global(.upload-zone) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 96px;
+  padding: var(--gh-s-4);
+  border: 1px dashed var(--gh-line-2);
+  border-radius: var(--gh-r-panel);
+  background: var(--gh-bg-2);
+  color: var(--gh-text-2);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.upload :global(.upload-zone) p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.upload :global(.upload-zone) strong {
+  color: var(--gh-text);
+}
+
+.upload :global(.upload-zone:hover),
+.upload :global(.upload-zone.active) {
+  border-color: var(--gh-accent);
+  background: var(--gh-surface);
+}
+
+.upload :global(.upload-zone:focus-visible) {
+  outline: 2px solid var(--gh-accent);
+  outline-offset: 2px;
+}
+
+.upload :global(.upload-zone.disabled) {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.upload :global(.upload-zone .error) {
+  margin-top: var(--gh-s-2);
+  color: var(--gh-risk);
+}
+
+.status {
+  color: var(--gh-text-2);
+}
+
+.error {
+  margin-bottom: var(--gh-s-4);
+  padding: var(--gh-s-3) var(--gh-s-4);
+  border: 1px solid color-mix(in srgb, var(--gh-risk) 45%, transparent);
+  border-radius: var(--gh-r-card);
+  background: color-mix(in srgb, var(--gh-risk) 12%, transparent);
+  color: var(--gh-risk);
+}
+
+.compare {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: var(--gh-s-4);
+  padding: 0 var(--gh-s-4);
+  border-radius: var(--gh-r-control);
+  background: var(--gh-accent);
+  color: var(--gh-accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.compare:focus-visible {
+  outline: 2px solid var(--gh-accent);
+  outline-offset: 2px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: var(--gh-s-2) var(--gh-s-3);
+  border-bottom: 1px solid var(--gh-line-2);
+  color: var(--gh-text-2);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.table td {
+  padding: var(--gh-s-2) var(--gh-s-3);
+  border-bottom: 1px solid var(--gh-line);
+  vertical-align: middle;
+}
+
+.num {
+  font-family: var(--gh-font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.selectCell {
+  width: 44px;
+}
+
+/* The checkbox keeps its native look; the label around it is the target. */
+.check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--gh-accent);
+  cursor: pointer;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--gh-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--gh-line-2);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.name:hover {
+  color: var(--gh-accent);
+  text-decoration-color: currentColor;
+}
+
+.delete {
+  min-height: 44px;
+  padding: 0 var(--gh-s-3);
+  border: 1px solid var(--gh-line-2);
+  border-radius: var(--gh-r-control);
+  background: none;
+  color: var(--gh-text-2);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.delete:hover {
+  border-color: var(--gh-risk);
+  color: var(--gh-risk);
+}
+
+.delete:focus-visible,
+.pager button:focus-visible,
+.name:focus-visible {
+  outline: 2px solid var(--gh-accent);
+  outline-offset: 2px;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gh-s-2);
+  margin-top: var(--gh-s-4);
+}
+
+.pager button {
+  min-height: 44px;
+  padding: 0 var(--gh-s-4);
+  border: 1px solid var(--gh-line-2);
+  border-radius: var(--gh-r-control);
+  background: var(--gh-surface);
+  color: var(--gh-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pager button:disabled {
+  color: var(--gh-text-3);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (max-width: 767px) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'select name delete'
+      '. facts facts';
+    align-items: center;
+    column-gap: var(--gh-s-2);
+    padding: var(--gh-s-2) 0 var(--gh-s-3);
+    border-bottom: 1px solid var(--gh-line);
+  }
+
+  .table td {
+    padding: 0;
+    border: none;
+  }
+
+  .selectCell {
+    grid-area: select;
+  }
+
+  .nameCell {
+    grid-area: name;
+  }
+
+  .actionCell {
+    grid-area: delete;
+  }
+}
+
+.factsMobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .factsMobile {
+    display: block;
+    grid-area: facts;
+    color: var(--gh-text-2);
+    font-size: 14px;
+  }
+
+  .table td.fact {
+    display: none;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

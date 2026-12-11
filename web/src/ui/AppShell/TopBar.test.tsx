@@ -8,43 +8,47 @@ import { MemoryRouter } from 'react-router-dom';
 import { TopBar } from './TopBar';
 
 describe('TopBar', () => {
-  it('renders the brand link that points to /rutas', () => {
+  it('renders the brand link that points to Hoy, the home screen', () => {
     render(
       <MemoryRouter>
         <TopBar lastSync={null} />
       </MemoryRouter>,
     );
-    const brand = screen.getByRole('link', { name: /rutas/i });
-    expect(brand).toHaveAttribute('href', '/rutas');
+    const brand = screen.getByRole('link', { name: /Ghamusinos/i });
+    expect(brand).toHaveAttribute('href', '/hoy');
   });
 
-  it('renders three navigation links to the documented sections', () => {
+  it('links every main section, the same ones as the mobile navigation', () => {
     render(
       <MemoryRouter>
         <TopBar lastSync={null} />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('link', { name: /Laboratorio/i })).toHaveAttribute('href', '/rutas');
-    expect(screen.getByRole('link', { name: /Actividades/i })).toHaveAttribute(
-      'href',
+    const nav = screen.getByRole('navigation', { name: 'Principal' });
+    const hrefs = [...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual([
+      '/hoy',
+      '/rutas',
       '/actividades',
-    );
+      '/entrenos',
+      '/carreras',
+      '/calendario',
+      '/dashboard',
+      '/reportes',
+    ]);
     expect(screen.getByRole('link', { name: /Rendimiento/i })).toHaveAttribute(
       'href',
-      '/rendimiento',
+      '/dashboard',
     );
   });
 
-  it('renders Rendimiento with a "Llega en la fase 1.4" placeholder hint', () => {
+  it('links the avatar to the profile', () => {
     render(
       <MemoryRouter>
-        <TopBar lastSync={null} />
+        <TopBar lastSync={null} avatarInitials="FG" />
       </MemoryRouter>,
     );
-    const rendimiento = screen.getByRole('link', { name: /Rendimiento/i });
-    expect(rendimiento).toHaveAttribute('href', '/rendimiento');
-    // The "Llega en la fase 1.4" hint sits next to the link.
-    expect(screen.getByText(/Llega en la fase 1\.4/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Tu perfil' })).toHaveAttribute('href', '/perfil');
   });
 
   it('links to planned workouts without a page reload', () => {

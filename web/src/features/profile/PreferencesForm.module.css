@@ -61,6 +61,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--gh-s-2);
+  min-height: 44px;
+  cursor: pointer;
   font-family: var(--gh-font-body);
   font-size: 14px;
   color: var(--gh-text);

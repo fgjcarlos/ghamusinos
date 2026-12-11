@@ -29,7 +29,7 @@
   /* Text. */
   --gh-text: #e6f0e8; /* primary (on dark backgrounds) */
   --gh-text-2: #a8b8ad; /* secondary (subtitles, labels) */
-  --gh-text-3: #6a7a70; /* tertiary (metadata, captions) */
+  --gh-text-3: #808f86; /* tertiary (metadata, captions); ≥4.5:1 on every surface (WCAG AA, #369) */
 
   /* Accent (brand green). Action and positive elevation. Nothing else. */
   --gh-accent: #7fc689;

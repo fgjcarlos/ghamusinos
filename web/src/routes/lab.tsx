@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { deleteGpxTrack, listGpxTracks, uploadGpx } from '../lib/api/gpx';
 import { ApiError, GpxTrackSummary } from '../lib/api/types';
 import { FileUploadZone } from '../features/lab/FileUploadZone';
+import styles from './Lab.module.css';
 
 const PAGE_SIZE = 20;
 
@@ -62,7 +63,7 @@ export default function Lab() {
 
   const onDelete = useCallback(
     async (id: string) => {
-      if (!window.confirm('Delete this track?')) return;
+      if (!window.confirm('¿Borrar esta ruta? No se puede deshacer.')) return;
       try {
         await deleteGpxTrack(id);
         await refresh(offset);
@@ -83,72 +84,85 @@ export default function Lab() {
   };
 
   return (
-    <div style={{ padding: '20px', maxWidth: '900px', margin: '0 auto' }}>
-      <h1>GPX Lab</h1>
+    <div className={styles.page}>
+      <h1 className={styles.title}>Laboratorio GPX</h1>
 
-      <section style={{ marginBottom: '24px' }}>
+      <section className={styles.upload}>
         <FileUploadZone onUpload={onUpload} disabled={uploading} />
-        {uploading && <p>Uploading…</p>}
       </section>
 
-      {error && <div style={errorBox}>{error}</div>}
+      {error && (
+        <div className={styles.error} role="alert">
+          {error}
+        </div>
+      )}
 
       <section>
         {selected.size >= 2 && (
-          <div style={{ marginBottom: '12px' }}>
-            <Link
-              to={`/lab/compare?ids=${Array.from(selected).join(',')}`}
-              style={{
-                padding: '8px 16px',
-                background: '#0ea5e9',
-                color: 'white',
-                borderRadius: '4px',
-                textDecoration: 'none',
-              }}
-            >
-              Compare {selected.size} tracks
-            </Link>
-          </div>
+          <Link
+            to={`/lab/compare?ids=${Array.from(selected).join(',')}`}
+            className={styles.compare}
+          >
+            Comparar {selected.size} rutas
+          </Link>
         )}
 
         {loading ? (
-          <p>Loading tracks…</p>
+          <p className={styles.status}>Cargando rutas…</p>
         ) : tracks.length === 0 ? (
-          <p>No tracks yet. Upload your first .gpx file above.</p>
+          <p className={styles.status}>Aún no hay rutas. Sube tu primer archivo .gpx.</p>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table className={styles.table}>
             <thead>
               <tr>
-                <th></th>
-                <th style={th}>Name</th>
-                <th style={th}>Distance</th>
-                <th style={th}>D+</th>
-                <th style={th}>Difficulty</th>
-                <th style={th}>Actions</th>
+                <th className={styles.selectCell}>
+                  <span className={styles.srOnly}>Comparar</span>
+                </th>
+                <th>Nombre</th>
+                <th>Distancia</th>
+                <th>D+</th>
+                <th>Dificultad</th>
+                <th>
+                  <span className={styles.srOnly}>Acciones</span>
+                </th>
               </tr>
             </thead>
             <tbody>
               {tracks.map((t) => {
                 const id = t.track.id.bytes;
+                const km = `${(t.analysis.distance_m / 1000).toFixed(1)} km`;
+                const dPlus = `${Math.round(t.analysis.d_plus_m)} m`;
                 return (
                   <tr key={id}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        checked={selected.has(id)}
-                        onChange={() => toggleSelected(id)}
-                        aria-label={`Select ${t.track.name}`}
-                      />
+                    <td className={styles.selectCell}>
+                      <label className={styles.check}>
+                        <input
+                          type="checkbox"
+                          checked={selected.has(id)}
+                          onChange={() => toggleSelected(id)}
+                          aria-label={`Seleccionar ${t.track.name} para comparar`}
+                        />
+                      </label>
                     </td>
-                    <td style={td}>
-                      <Link to={`/lab/${id}`}>{t.track.name}</Link>
+                    <td className={styles.nameCell}>
+                      <Link to={`/lab/${id}`} className={styles.name}>
+                        {t.track.name}
+                      </Link>
                     </td>
-                    <td style={td}>{(t.analysis.distance_m / 1000).toFixed(1)} km</td>
-                    <td style={td}>{Math.round(t.analysis.d_plus_m)} m</td>
-                    <td style={td}>{t.analysis.difficulty_label}</td>
-                    <td style={td}>
-                      <button type="button" onClick={() => onDelete(id)}>
-                        Delete
+                    <td className={`${styles.fact} ${styles.num}`}>{km}</td>
+                    <td className={`${styles.fact} ${styles.num}`}>{dPlus}</td>
+                    <td className={styles.fact}>{t.analysis.difficulty_label}</td>
+                    <td className={styles.factsMobile} aria-hidden="true">
+                      {km} · D+ {dPlus} · {t.analysis.difficulty_label}
+                    </td>
+                    <td className={styles.actionCell}>
+                      <button
+                        type="button"
+                        className={styles.delete}
+                        onClick={() => onDelete(id)}
+                        aria-label={`Borrar ${t.track.name}`}
+                      >
+                        Borrar
                       </button>
                     </td>
                   </tr>
@@ -158,33 +172,15 @@ export default function Lab() {
           </table>
         )}
 
-        <div style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>
+        <nav className={styles.pager} aria-label="Paginación">
           <button type="button" disabled={offset === 0} onClick={() => refresh(offset - PAGE_SIZE)}>
-            ← Prev
+            ← Anterior
           </button>
           <button type="button" disabled={!hasNext} onClick={() => refresh(offset + PAGE_SIZE)}>
-            Next →
+            Siguiente →
           </button>
-        </div>
+        </nav>
       </section>
     </div>
   );
 }
-
-const th: React.CSSProperties = {
-  textAlign: 'left',
-  padding: '8px',
-  borderBottom: '1px solid #e5e7eb',
-};
-const td: React.CSSProperties = {
-  padding: '8px',
-  borderBottom: '1px solid #f3f4f6',
-};
-const errorBox: React.CSSProperties = {
-  padding: '12px',
-  background: '#fee2e2',
-  border: '1px solid #fecaca',
-  borderRadius: '6px',
-  color: '#991b1b',
-  marginBottom: '12px',
-};

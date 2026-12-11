@@ -34,7 +34,9 @@ export function FileUploadZone({
     (file: File) => {
       setError(null);
       if (file.size > maxBytes) {
-        setError(`File exceeds ${(maxBytes / (1024 * 1024)).toFixed(1)} MB limit`);
+        setError(
+          `El archivo supera el límite de ${Math.round(maxBytes / (1024 * 1024))} MB. Elige uno más pequeño.`,
+        );
         return;
       }
       onUpload(file);
@@ -73,6 +75,12 @@ export function FileUploadZone({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       className={
         disabled ? 'upload-zone disabled' : isDragging ? 'upload-zone active' : 'upload-zone'
       }
@@ -90,12 +98,12 @@ export function FileUploadZone({
         style={{ display: 'none' }}
       />
       {disabled ? (
-        <p>Uploading…</p>
+        <p>Subiendo…</p>
       ) : (
         <p>
-          <strong>Drop a .gpx file</strong> or click to choose
+          <strong>Arrastra un archivo .gpx</strong> o toca para elegirlo
           <br />
-          <small>Max {Math.round(maxBytes / (1024 * 1024))} MB</small>
+          <small>Máximo {Math.round(maxBytes / (1024 * 1024))} MB</small>
         </p>
       )}
       {error && <p className="error">{error}</p>}

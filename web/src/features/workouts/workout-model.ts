@@ -89,3 +89,16 @@ export function workoutValuesFromForm(form: HTMLFormElement): WorkoutValues {
     ].map((key) => [key, String(data.get(key) ?? '')]),
   ) as unknown as WorkoutValues;
 }
+
+/** Spanish label of each workout type (list, calendar, "Hoy"). */
+export const WORKOUT_TYPE_LABELS: Record<Workout['workout_type'], string> = {
+  rodaje: 'Rodaje',
+  tirada_larga: 'Tirada larga',
+  series: 'Series',
+  cuestas: 'Cuestas',
+  tempo: 'Tempo',
+  fartlek: 'Fartlek',
+  fuerza: 'Fuerza',
+  recuperacion: 'Recuperación',
+  otro: 'Otro',
+};

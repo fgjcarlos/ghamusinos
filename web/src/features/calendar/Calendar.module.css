@@ -1,7 +1,7 @@
-/* Calendar (#313, T3). Colours and spacing from tokens.css. The grid
-   keeps a 96px column minimum and scrolls horizontally below it: on a
-   phone the week/month comparison stays readable instead of
-   collapsing the columns. */
+/* Calendar (#313, T3). Colours and spacing from tokens.css. The month
+   grid keeps a 96px column minimum and scrolls horizontally inside its
+   frame below it. On a phone the week renders as a day-by-day agenda
+   instead (#369), and it is the default view there. */
 
 .page {
   width: min(100%, 1080px);
@@ -31,7 +31,7 @@
   background: var(--gh-bg-2);
 }
 .toggle {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--gh-s-3);
   border: 0;
   border-radius: var(--gh-r-chip);
@@ -113,11 +113,11 @@
 }
 .trayEmpty {
   margin: 0;
-  color: var(--gh-text-3);
+  color: var(--gh-text-2);
 }
 .hint {
   margin: var(--gh-s-2) 0 0;
-  color: var(--gh-text-3);
+  color: var(--gh-text-2);
   font-size: 0.85rem;
 }
 .gridWrap {
@@ -177,8 +177,8 @@
   font-weight: 700;
 }
 .add {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--gh-line);
   border-radius: var(--gh-r-chip);
   background: transparent;
@@ -232,15 +232,15 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  color: var(--gh-text-3);
+  color: var(--gh-text-2);
   font-size: 0.8rem;
 }
 .control select,
 .control input {
   width: 100%;
   min-width: 0;
-  min-height: 36px;
-  padding: var(--gh-s-1);
+  min-height: 44px;
+  padding: var(--gh-s-1) var(--gh-s-2);
   border: 1px solid var(--gh-line);
   border-radius: var(--gh-r-chip);
   background: var(--gh-bg);
@@ -256,7 +256,7 @@
   font-size: 0.85rem;
 }
 .unlink {
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 var(--gh-s-2);
   border: 1px solid var(--gh-line);
   border-radius: var(--gh-r-chip);
@@ -326,7 +326,69 @@
 }
 @media (max-width: 600px) {
   .page {
+    padding: var(--gh-s-3) 0;
+  }
+}
+
+.weekdayName {
+  display: none;
+}
+
+/* Phone week: an agenda, one day per row, today's date highlighted. */
+@media (max-width: 767px) {
+  .gridWrap[data-view='week'] {
+    overflow-x: visible;
+  }
+
+  .gridWrap[data-view='week'] .weekdays {
+    display: none;
+  }
+
+  .gridWrap[data-view='week'] .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gridWrap[data-view='week'] .cell {
+    min-height: 0;
+    padding: var(--gh-s-2) var(--gh-s-3) var(--gh-s-3);
+    border-left: none;
+  }
+
+  .gridWrap[data-view='week'] .cell:first-child {
+    border-top: none;
+  }
+
+  .gridWrap[data-view='week'] .cellHead {
+    justify-content: flex-start;
+    gap: var(--gh-s-2);
+  }
+
+  .gridWrap[data-view='week'] .weekdayName {
+    display: inline;
+    color: var(--gh-text);
+    font-weight: 600;
+  }
+
+  .gridWrap[data-view='week'] .weekdayName::first-letter {
+    text-transform: uppercase;
+  }
+
+  .gridWrap[data-view='week'] .add {
+    margin-left: auto;
+  }
+
+  .gridWrap[data-view='week'] .card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gh-s-2);
     padding: var(--gh-s-3);
+  }
+
+  .gridWrap[data-view='week'] .card > :not(.control) {
+    grid-column: 1 / -1;
+  }
+
+  .trayList {
+    flex-direction: column;
   }
 }
 
