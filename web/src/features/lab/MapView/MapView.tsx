@@ -17,6 +17,13 @@ export interface MapViewProps {
   height?: number;
   startLabel?: string;
   endLabel?: string;
+  /** Sections of the track drawn on top of it (e.g. an activity's climbs). */
+  highlights?: LngLat[][];
+  /** Index in `highlights` drawn emphasised (hovered or selected). */
+  activeHighlight?: number | null;
+  /** Index in `highlights` the map zooms to; `null` fits the whole track. */
+  focusHighlight?: number | null;
+  onHighlightClick?: (index: number) => void;
 }
 
 // Maplibre paints via its own JS style object — CSS variables from
@@ -24,6 +31,32 @@ export interface MapViewProps {
 // web/src/styles/tokens.css; if the token changes, update both.
 const ACCENT_COLOR = '#7fc689'; // --gh-accent
 const RISK_COLOR = '#f0735a'; // --gh-risk
+const WARN_COLOR = '#f5c451'; // --gh-warn
+
+const EMPTY_HIGHLIGHTS: LngLat[][] = [];
+const NO_ACTIVE = -1;
+
+function highlightsData(highlights: LngLat[][]) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: highlights
+      .map((coords, idx) => ({
+        type: 'Feature' as const,
+        properties: { idx },
+        geometry: { type: 'LineString' as const, coordinates: coords },
+      }))
+      .filter((f) => f.geometry.coordinates.length >= 2),
+  };
+}
+
+function boundsOf(coords: LngLat[]): LngLatBoundsLike {
+  const lons = coords.map(([lng]) => lng);
+  const lats = coords.map(([, lat]) => lat);
+  return [
+    [Math.min(...lons), Math.min(...lats)],
+    [Math.max(...lons), Math.max(...lats)],
+  ];
+}
 
 const OSM_RASTER_STYLE: StyleSpecification = {
   version: 8,
@@ -51,20 +84,32 @@ export function MapView({
   height = 360,
   startLabel = 'Inicio',
   endLabel = 'Fin',
+  highlights = EMPTY_HIGHLIGHTS,
+  activeHighlight = null,
+  focusHighlight = null,
+  onHighlightClick,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const loadedRef = useRef(false);
+  // Highlight the camera last framed (null = whole track, as on creation).
+  // The camera only moves when the focus itself changes, so a new highlights
+  // array (e.g. climbs arriving late) never undoes the user's pan or zoom.
+  const framedRef = useRef<number | null>(null);
+  // Latest highlight props, read by the load handler without re-creating
+  // the map every time the selection changes.
+  const highlightsRef = useRef(highlights);
+  const activeRef = useRef(activeHighlight);
+  const clickRef = useRef(onHighlightClick);
+  highlightsRef.current = highlights;
+  activeRef.current = activeHighlight;
+  clickRef.current = onHighlightClick;
 
   useEffect(() => {
     if (!containerRef.current || coordinates.length < 2) return;
 
-    const lons = coordinates.map(([lng]) => lng);
-    const lats = coordinates.map(([, lat]) => lat);
-    const bounds: LngLatBoundsLike = [
-      [Math.min(...lons), Math.min(...lats)],
-      [Math.max(...lons), Math.max(...lats)],
-    ];
+    const bounds = boundsOf(coordinates);
 
     const map = new maplibregl.Map({
       container: containerRef.current,
@@ -73,6 +118,7 @@ export function MapView({
       fitBoundsOptions: { padding: 40 },
     });
     mapRef.current = map;
+    framedRef.current = null;
 
     const onLoad = () => {
       // Drop the previous polyline + markers if a re-load happens.
@@ -103,6 +149,37 @@ export function MapView({
         },
       });
 
+      map.addSource('highlights', {
+        type: 'geojson',
+        data: highlightsData(highlightsRef.current),
+      });
+      map.addLayer({
+        id: 'highlights-line',
+        type: 'line',
+        source: 'highlights',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': WARN_COLOR, 'line-width': 5, 'line-opacity': 0.75 },
+      });
+      map.addLayer({
+        id: 'highlights-active',
+        type: 'line',
+        source: 'highlights',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': WARN_COLOR, 'line-width': 8 },
+        filter: ['==', ['get', 'idx'], activeRef.current ?? NO_ACTIVE],
+      });
+      map.on('click', 'highlights-line', (e) => {
+        const idx = e.features?.[0]?.properties?.idx;
+        if (typeof idx === 'number') clickRef.current?.(idx);
+      });
+      map.on('mouseenter', 'highlights-line', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', 'highlights-line', () => {
+        map.getCanvas().style.cursor = '';
+      });
+      loadedRef.current = true;
+
       const start = coordinates[0];
       const end = coordinates[coordinates.length - 1];
       if (start) {
@@ -124,6 +201,7 @@ export function MapView({
     map.on('load', onLoad);
 
     return () => {
+      loadedRef.current = false;
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
       map.off('load', onLoad);
@@ -131,6 +209,31 @@ export function MapView({
       mapRef.current = null;
     };
   }, [coordinates, startLabel, endLabel]);
+
+  // Keep the highlight source in step with the prop once the map is ready.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    const source = map.getSource('highlights') as maplibregl.GeoJSONSource | undefined;
+    source?.setData(highlightsData(highlights));
+  }, [highlights]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    map.setFilter('highlights-active', ['==', ['get', 'idx'], activeHighlight ?? NO_ACTIVE]);
+  }, [activeHighlight]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current || coordinates.length < 2) return;
+    const focused = focusHighlight === null ? undefined : highlights[focusHighlight];
+    const valid = focused !== undefined && focused.length >= 2;
+    const key = valid ? focusHighlight : null;
+    if (key === framedRef.current) return;
+    framedRef.current = key;
+    map.fitBounds(boundsOf(valid ? focused : coordinates), { padding: 60, maxZoom: 16 });
+  }, [focusHighlight, highlights, coordinates]);
 
   return (
     <div

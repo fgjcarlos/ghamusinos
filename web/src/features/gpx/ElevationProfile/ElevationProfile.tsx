@@ -13,12 +13,24 @@ export interface ElevationProfileProps {
   width: number;
   /** Explicit height of the SVG viewBox. */
   height: number;
+  /** Index (in `projected.bands`) of the band to emphasise. */
+  activeBand?: number | null;
+  /** Hover/click on a band. Omit them for a static profile. */
+  onBandHover?: (index: number | null) => void;
+  onBandClick?: (index: number) => void;
 }
 
 const PADDING_TOP = 12;
 const PADDING_BOTTOM = 24;
 
-export function ElevationProfile({ projected, width, height }: ElevationProfileProps) {
+export function ElevationProfile({
+  projected,
+  width,
+  height,
+  activeBand = null,
+  onBandHover,
+  onBandClick,
+}: ElevationProfileProps) {
   const ariaLabel = buildAriaLabel(projected);
   const plotHeight = Math.max(0, height - PADDING_TOP - PADDING_BOTTOM);
 
@@ -44,6 +56,11 @@ export function ElevationProfile({ projected, width, height }: ElevationProfileP
           y={PADDING_TOP}
           height={plotHeight}
           label={bandLabel(band, i)}
+          active={activeBand === i}
+          {...(onBandHover
+            ? { onMouseEnter: () => onBandHover(i), onMouseLeave: () => onBandHover(null) }
+            : {})}
+          {...(onBandClick ? { onClick: () => onBandClick(i) } : {})}
         />
       ))}
       {/* Y-axis tick labels (left margin). */}

@@ -6,6 +6,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  fetchActivityClimbs,
   fetchActivityStreams,
   fetchTrackTerrain,
   fetchTrackWeather,
@@ -172,5 +173,29 @@ describe('refreshActivityStreams', () => {
     expect(url).toBe('/api/v1/activities/12345/streams/refresh');
     expect(init.method).toBe('POST');
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok');
+  });
+});
+
+describe('fetchActivityClimbs', () => {
+  it('requests the top climbs with the limit and the bearer token', async () => {
+    const body = { activity_id: 'a', climbs: [] as unknown[], reason: 'no_climbs' };
+    const mock = fetchMock();
+    mock.mockResolvedValue(ok(body));
+
+    await expect(fetchActivityClimbs('tok', '12345')).resolves.toEqual(body);
+    expect(mock.mock.calls[0]?.[0]).toBe('/api/v1/activities/12345/climbs?limit=3');
+    const init = mock.mock.calls[0]?.[1] as RequestInit;
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok');
+  });
+
+  it('maps a 404 to ApiError', async () => {
+    const mock = fetchMock();
+    mock.mockResolvedValue(problem(404, { title: 'Not Found', detail: 'activity not found' }));
+
+    await expect(fetchActivityClimbs('tok', '1', 5)).rejects.toMatchObject({
+      status: 404,
+      message: 'activity not found',
+    });
+    expect(mock.mock.calls[0]?.[0]).toBe('/api/v1/activities/1/climbs?limit=5');
   });
 });

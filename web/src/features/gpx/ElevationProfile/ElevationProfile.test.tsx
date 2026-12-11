@@ -3,8 +3,8 @@
 // Tests assert observable contract (SVG structure, aria-label, band
 // count) — not literal CSS values.
 
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { ElevationProfile } from './ElevationProfile';
 import type { ProjectedTrack } from './projectTrack';
 
@@ -93,5 +93,36 @@ describe('ElevationProfile', () => {
     render(<ElevationProfile projected={makeProjected()} width={800} height={200} />);
     const aria = screen.getByTestId('elevation-profile').getAttribute('aria-label') || '';
     expect(aria.toLowerCase()).toContain('perfil de elevación');
+  });
+
+  it('highlights the active band and reports hover and click by band index', () => {
+    const onHover = vi.fn();
+    const onClick = vi.fn();
+    const projected = makeProjected({
+      bands: [
+        { x: 50, width: 40, type: 'climb' },
+        { x: 120, width: 60, type: 'climb' },
+      ],
+    });
+    const { container } = render(
+      <ElevationProfile
+        projected={projected}
+        width={800}
+        height={200}
+        activeBand={1}
+        onBandHover={onHover}
+        onBandClick={onClick}
+      />,
+    );
+    const rects = container.querySelectorAll('rect');
+    expect(rects[0]).not.toHaveAttribute('data-active');
+    expect(rects[1]).toHaveAttribute('data-active', 'true');
+
+    fireEvent.mouseEnter(rects[0] as Element);
+    expect(onHover).toHaveBeenLastCalledWith(0);
+    fireEvent.mouseLeave(rects[0] as Element);
+    expect(onHover).toHaveBeenLastCalledWith(null);
+    fireEvent.click(rects[1] as Element);
+    expect(onClick).toHaveBeenCalledWith(1);
   });
 });

@@ -155,10 +155,57 @@ export async function fetchActivityStreams(
 export async function refreshActivityStreams(
   token: string,
   activityExternalId: string,
+  signal?: AbortSignal,
 ): Promise<ActivityStreamsRefreshResponse> {
   const response = await fetch(
     `${BASE_URL}/activities/${encodeURIComponent(activityExternalId)}/streams/refresh`,
-    { method: 'POST', headers: makeAuthHeader(token) },
+    { method: 'POST', headers: makeAuthHeader(token), ...(signal ? { signal } : {}) },
   );
   return jsonResponse<ActivityStreamsRefreshResponse>(response);
+}
+
+/** Why an activity has no climbs. Stable identifiers from the backend. */
+export type ActivityClimbsReason = 'streams_unavailable' | 'no_altitude' | 'no_climbs';
+
+/**
+ * One climb of a recorded activity (issue #365). `start_idx`/`end_idx`
+ * index the activity streams, so the profile and the map can highlight it.
+ */
+export interface ActivityClimb {
+  rank: number;
+  start_idx: number;
+  end_idx: number;
+  start_km: number;
+  end_km: number;
+  distance_m: number;
+  gain_m: number;
+  start_ele_m: number;
+  end_ele_m: number;
+  avg_slope_pct: number;
+  max_slope_pct: number;
+  duration_s: number | null;
+  vam: number | null;
+  avg_hr: number | null;
+  max_hr: number | null;
+}
+
+export interface ActivityClimbsResponse {
+  activity_id: string;
+  climbs: ActivityClimb[];
+  reason?: ActivityClimbsReason;
+}
+
+/** The climbs with the most D+ of one activity, ordered by D+ descending. */
+export async function fetchActivityClimbs(
+  token: string,
+  activityExternalId: string,
+  limit = 3,
+  signal?: AbortSignal,
+): Promise<ActivityClimbsResponse> {
+  const params = new URLSearchParams({ limit: String(limit) });
+  const response = await fetch(
+    `${BASE_URL}/activities/${encodeURIComponent(activityExternalId)}/climbs?${params.toString()}`,
+    getInit(token, signal),
+  );
+  return jsonResponse<ActivityClimbsResponse>(response);
 }

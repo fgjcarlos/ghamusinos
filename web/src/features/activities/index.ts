@@ -10,3 +10,6 @@ export { PeriodSummary } from './PeriodSummary/PeriodSummary';
 export type { PeriodSummaryProps } from './PeriodSummary/PeriodSummary';
 export { HRZoneBars } from './HRZoneBars/HRZoneBars';
 export type { HRZoneBarsProps } from './HRZoneBars/HRZoneBars';
+export { ActivityDetailContainer } from './ActivityDetail';
+export { ActivityClimbs } from './ActivityClimbs';
+export type { ActivityClimbsProps } from './ActivityClimbs';
