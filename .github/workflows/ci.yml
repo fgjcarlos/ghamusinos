@@ -13,9 +13,10 @@ permissions:
 # El runner de GitHub Actions usa el toolchain que las dependencias pidan
 # (go.mod declara go 1.26.0). Para entornos offline, fijar
 # GOTOOLCHAIN: local a nivel de job. El toolchain se pinea al último 1.26.x
-# estable (1.26.11) para que govulncheck no reporte CVEs de stdlib corregidas
+# estable (1.26.12) para que govulncheck no reporte CVEs de stdlib corregidas
 # en releases posteriores: GO-2026-6617 (net/http, fix 1.26.9), GO-2026-6809
-# (crypto/x509, fix 1.26.10) y GO-2026-6859 (net/http, fix 1.26.11).
+# (crypto/x509, fix 1.26.10), GO-2026-6859 (net/http, fix 1.26.11) y
+# GO-2026-7037/7039/7049/7051 (net/http, mime/multipart, fix 1.26.12).
 # Al publicar un 1.26.x nuevo hay que reevaluar este pin contra la DB de
 # vuln.go.dev.
 
@@ -46,7 +47,7 @@ jobs:
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.26.11"
+          go-version: "1.26.12"
           cache: true
 
       - name: gofmt
@@ -71,14 +72,14 @@ jobs:
 
       - name: golangci-lint
         env:
-          # Forzar el toolchain que setup-go instalo (v1.26.11) para que el
+          # Forzar el toolchain que setup-go instalo (v1.26.12) para que el
           # linter pueda parsear el go.mod que declara go 1.26.0.
-          GOTOOLCHAIN: go1.26.11
+          GOTOOLCHAIN: go1.26.12
         run: golangci-lint run --timeout 5m
 
       - name: govulncheck
         env:
-          GOTOOLCHAIN: go1.26.11
+          GOTOOLCHAIN: go1.26.12
         run: |
           # golang/vuln NO publica binarios en sus releases (los assets
           # están vacíos; bajar el zip siempre devuelve 404). El método
@@ -204,7 +205,7 @@ jobs:
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.26.11"
+          go-version: "1.26.12"
           cache: true
 
       - name: build frontend
