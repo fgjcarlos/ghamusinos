@@ -125,4 +125,21 @@ if ! fetch_headers "$BASE_URL/" | grep -qi '^content-security-policy:'; then
   exit 1
 fi
 
+# 5) PWA (issue #368): el manifiesto se sirve con su tipo y el service
+#    worker sin caché larga (si no, la app instalada no vería despliegues).
+if ! fetch_headers "$BASE_URL/manifest.webmanifest" | grep -qi '^content-type: application/manifest+json'; then
+  echo "smoke: /manifest.webmanifest sin Content-Type application/manifest+json" >&2
+  exit 1
+fi
+if ! fetch_headers "$BASE_URL/sw.js" | grep -qi '^cache-control: no-cache'; then
+  echo "smoke: /sw.js no se sirve con Cache-Control: no-cache" >&2
+  exit 1
+fi
+
+# 6) GET /api/config es público (issue #306): la SPA lo pide antes de tener sesión.
+if ! fetch "$BASE_URL/api/config" | grep -q '"mode"'; then
+  echo "smoke: /api/config no respondió con el modo de auth" >&2
+  exit 1
+fi
+
 echo "smoke OK"

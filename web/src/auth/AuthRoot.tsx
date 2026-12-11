@@ -10,6 +10,7 @@ import { ClerkProvider, getToken } from '@clerk/react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { setTokenGetter } from '../lib/api/http';
+import { useOnlineStatus } from '../pwa/useOnlineStatus';
 import { fetchAuthConfig, type AuthConfig } from './appConfig';
 import { AuthModeContext } from './AuthMode';
 import { clerkAppearance } from './clerkAppearance';
@@ -21,6 +22,7 @@ export function AuthRoot({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const navigate = useNavigate();
+  const online = useOnlineStatus();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -41,6 +43,16 @@ export function AuthRoot({ children }: { children: ReactNode }) {
     setAttempt((n) => n + 1);
   }, []);
 
+  // The installed app opens offline from the service worker's cache: it
+  // retries on its own when the connection comes back (the "online" event),
+  // never in a loop while the server itself is down.
+  const failed = state.kind === 'error';
+  useEffect(() => {
+    if (!failed) return;
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [failed, retry]);
+
   if (state.kind === 'loading') {
     return (
       <div className={styles.screen} role="status">
@@ -51,7 +63,10 @@ export function AuthRoot({ children }: { children: ReactNode }) {
   if (state.kind === 'error') {
     return (
       <div className={styles.screen} role="alert">
-        <p>No se pudo conectar con el servidor.</p>
+        <p>{online ? 'No se pudo conectar con el servidor.' : 'Sin conexión.'}</p>
+        {!online && (
+          <p className={styles.hint}>Ghamusinos se abrirá en cuanto vuelvas a tener red.</p>
+        )}
         <button type="button" className={styles.action} onClick={retry}>
           Reintentar
         </button>

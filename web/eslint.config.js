@@ -9,6 +9,9 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import prettier from 'eslint-config-prettier';
 
 export default [
+  // Playwright output and the production build the PWA e2e serves.
+  { ignores: ['e2e/.pwa-dist/**', 'test-results/**', 'playwright-report/**'] },
+
   // Base recomendada para cualquier proyecto TS
   js.configs.recommended,
 

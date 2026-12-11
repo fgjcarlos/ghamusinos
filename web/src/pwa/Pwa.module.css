@@ -1,0 +1,66 @@
+/* PWA notices (issue #368): offline banner and update prompt.
+ * Colours from tokens.css. */
+
+.offline {
+  padding: var(--gh-s-2) var(--gh-s-4);
+  background: var(--gh-warn-deep);
+  color: var(--gh-text);
+  font-family: var(--gh-font-body);
+  font-size: 14px;
+  text-align: center;
+}
+
+.update {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--gh-s-6) + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gh-s-3);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--gh-s-4));
+  padding: var(--gh-s-3) var(--gh-s-4);
+  border: 1px solid var(--gh-line-2);
+  border-radius: var(--gh-r-panel);
+  background: var(--gh-surface-2);
+  color: var(--gh-text);
+  font-family: var(--gh-font-body);
+  font-size: 14px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+.primary,
+.secondary {
+  min-height: 44px;
+  padding: 0 var(--gh-s-4);
+  border-radius: var(--gh-r-control);
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary {
+  border: none;
+  background: var(--gh-accent);
+  color: var(--gh-accent-ink);
+  font-weight: 600;
+}
+
+.primary:hover {
+  background: var(--gh-accent-dim);
+}
+
+.secondary {
+  border: 1px solid var(--gh-line-2);
+  background: transparent;
+  color: var(--gh-text-2);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--gh-accent);
+  outline-offset: 2px;
+}

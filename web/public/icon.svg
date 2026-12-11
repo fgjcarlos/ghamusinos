@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Ghamusinos: the top bar's mountain mark on the dark canvas (tokens.css). -->
+  <rect width="512" height="512" rx="96" fill="#0a0f0d"/>
+  <path d="M96 368 L192 176 L256 288 L320 128 L416 368" fill="none" stroke="#7fc689" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

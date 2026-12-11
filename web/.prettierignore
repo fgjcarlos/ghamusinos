@@ -26,3 +26,4 @@ pnpm-debug.log*
 # Playwright
 test-results
 playwright-report
+e2e/.pwa-dist/
