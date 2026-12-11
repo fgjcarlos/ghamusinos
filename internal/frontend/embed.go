@@ -6,6 +6,7 @@ import (
 	"embed"
 	"io/fs"
 	"net/http"
+	"strings"
 )
 
 //go:embed all:dist
@@ -45,6 +46,7 @@ func NewSPAHandler(fsys fs.FS) http.Handler {
 		// Intentamos abrir el fichero pedido.
 		f, err := fsys.Open(path)
 		if err == nil {
+			setCacheHeaders(w, path)
 			// El fichero existe: lo servimos con http.FileServer.
 			// Ignoramos el error de Close: el descriptor se libera al
 			// terminar la respuesta y no afecta a la lógica del handler.
@@ -66,8 +68,29 @@ func NewSPAHandler(fsys fs.FS) http.Handler {
 		_ = index.Close()
 
 		// Servimos index.html manteniendo el status 200.
+		setCacheHeaders(w, "index.html")
 		r2 := r.Clone(r.Context())
 		r2.URL.Path = "/"
 		http.FileServer(http.FS(fsys)).ServeHTTP(w, r2)
 	})
+}
+
+// setCacheHeaders fija la caché HTTP de cada fichero de la SPA (issue #368).
+//
+//   - assets/: los nombra Vite con hash de contenido, así que son inmutables.
+//   - index.html, sw.js, registerSW.js y manifest.webmanifest: no-cache
+//     (revalidar siempre). Si el navegador guardara un sw.js viejo, la PWA
+//     instalada no vería nunca un despliegue nuevo.
+//   - manifest.webmanifest lleva su tipo MIME, que Go no conoce.
+//   - El resto (iconos, fuentes) usa la caché por defecto del navegador.
+func setCacheHeaders(w http.ResponseWriter, path string) {
+	switch {
+	case strings.HasPrefix(path, "assets/"):
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	case path == "index.html", path == "sw.js", path == "registerSW.js":
+		w.Header().Set("Cache-Control", "no-cache")
+	case path == "manifest.webmanifest":
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("Content-Type", "application/manifest+json")
+	}
 }

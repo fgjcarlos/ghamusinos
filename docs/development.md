@@ -120,7 +120,7 @@ Todas las peticiones a `/api` pasan por `apiFetch` (`web/src/lib/api/http.ts`), 
 
 
 
-Los tests unitarios (Vitest + jsdom) sustituyen MapLibre por un doble porque jsdom no tiene WebGL. Lo que solo se ve con un mapa real (resaltado y encuadre de subidas, clic en el tramo, orden de la tarjeta y el mapa en móvil) se prueba con Playwright en `web/e2e/` (issue #393).
+Los tests unitarios (Vitest + jsdom) sustituyen MapLibre por un doble porque jsdom no tiene WebGL. Lo que solo se ve con un mapa real (resaltado y encuadre de subidas, clic en el tramo, orden de la tarjeta y el mapa en móvil) se prueba con Playwright en `web/e2e/` (issue #393). El proyecto `pwa` (#368) compila la app en `web/e2e/.pwa-dist`, la sirve con `vite preview` y comprueba el manifiesto, el service worker y el modo sin conexión (`pnpm e2e --project=pwa`).
 
 ```bash
 cd web

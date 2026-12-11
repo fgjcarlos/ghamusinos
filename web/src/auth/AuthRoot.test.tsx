@@ -1,7 +1,7 @@
 // AuthRoot chooses the sign-in from GET /api/config (issue #306).
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { apiFetch, setTokenGetter } from '../lib/api/http';
 import { AuthRoot } from './AuthRoot';
@@ -87,6 +87,30 @@ describe('AuthRoot', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('CLERK_PUBLISHABLE_KEY');
     expect(screen.queryByText(/modo/)).not.toBeInTheDocument();
+  });
+
+  it('says it is offline and retries by itself when the network returns', async () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    serveConfig(new TypeError('offline'), { auth: { mode: 'disabled' } });
+    renderRoot();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Sin conexión');
+    onLine.mockReturnValue(true);
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(await screen.findByText('modo disabled')).toBeInTheDocument();
+    onLine.mockRestore();
+  });
+
+  it('does not retry in a loop while online and the server is down', async () => {
+    const fetchSpy = vi.fn().mockRejectedValue(new TypeError('connection refused'));
+    vi.stubGlobal('fetch', fetchSpy);
+    renderRoot();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo conectar');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
   it('offers a retry when the config cannot be loaded', async () => {

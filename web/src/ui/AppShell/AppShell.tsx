@@ -5,6 +5,7 @@
 
 import { Outlet } from 'react-router-dom';
 import type { ReactNode } from 'react';
+import { OfflineBanner } from '../../pwa/OfflineBanner';
 import { NavLink } from './NavLink';
 import { RaceFlag } from './RaceFlag';
 import { TopBar } from './TopBar';
@@ -65,6 +66,7 @@ export function AppShell({ lastSync, now, avatarInitials, account }: AppShellPro
         {...(avatarInitials !== undefined ? { avatarInitials } : {})}
         {...(account !== undefined ? { account } : {})}
       />
+      <OfflineBanner />
       <main className={styles.main}>
         <Outlet />
       </main>
