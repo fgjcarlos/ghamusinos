@@ -26,9 +26,8 @@ function lastDays(series: TrainingLoadPoint[], count: number): number[] {
 }
 
 export function DashboardSummaryCardContainer({ from, to }: DashboardSummaryCardContainerProps) {
-  const token = import.meta.env.VITE_AUTH_TOKEN || '';
-  const summary = useDashboardSummary(token);
-  const load = useTrainingLoad(token, from, to);
+  const summary = useDashboardSummary();
+  const load = useTrainingLoad(from, to);
 
   if (summary.loading) {
     return (

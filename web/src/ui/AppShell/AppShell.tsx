@@ -52,15 +52,18 @@ export interface AppShellProps {
   lastSync: Date | null;
   now?: Date;
   avatarInitials?: string;
+  /** Account control shown in the top bar instead of the static avatar. */
+  account?: ReactNode;
 }
 
-export function AppShell({ lastSync, now, avatarInitials }: AppShellProps) {
+export function AppShell({ lastSync, now, avatarInitials, account }: AppShellProps) {
   return (
     <div className={styles.shell}>
       <TopBar
         lastSync={lastSync}
         {...(now !== undefined ? { now } : {})}
         {...(avatarInitials !== undefined ? { avatarInitials } : {})}
+        {...(account !== undefined ? { account } : {})}
       />
       <main className={styles.main}>
         <Outlet />

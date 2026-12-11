@@ -7,8 +7,9 @@
 //
 // No network access: fetch is stubbed.
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { getPreferences, patchPreferences } from './profile';
+import { setTokenGetter } from './http';
 import { ApiError } from './types';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -39,34 +40,39 @@ describe('profile API client', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubGlobal('fetch', vi.fn());
+    setTokenGetter(() => Promise.resolve('test-token'));
+  });
+
+  afterEach(() => {
+    setTokenGetter(null);
   });
 
   it('fetches the preferences with the bearer token', async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse(STORED));
-    const data = await getPreferences('token-123');
+    const data = await getPreferences();
     expect(data).toEqual(STORED);
     const [url, init] = vi.mocked(fetch).mock.calls[0];
     expect(url).toBe('/api/v1/me/preferences');
-    expect(init?.headers).toMatchObject({ Authorization: 'Bearer token-123' });
+    expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer test-token');
   });
 
   it('sends ai_enabled=false when the caller does not provide the consent flag', async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse(STORED));
-    await patchPreferences('token-123', { timezone: 'UTC' });
+    await patchPreferences({ timezone: 'UTC' });
     const body = bodyOf(vi.mocked(fetch).mock.calls[0]);
     expect(body.ai_enabled).toBe(false);
   });
 
   it('sends ai_enabled=true when the caller explicitly consents', async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse({ ...STORED, ai_enabled: true }));
-    await patchPreferences('token-123', { timezone: 'UTC', ai_enabled: true });
+    await patchPreferences({ timezone: 'UTC', ai_enabled: true });
     const body = bodyOf(vi.mocked(fetch).mock.calls[0]);
     expect(body.ai_enabled).toBe(true);
   });
 
   it('keeps the rest of the profile unchanged when the consent changes', async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse(STORED));
-    await patchPreferences('token-123', {
+    await patchPreferences({
       hr_max: 180,
       lthr: null,
       ftp: null,
@@ -98,8 +104,8 @@ describe('profile API client', () => {
         422,
       ),
     );
-    await expect(patchPreferences('token-123', { timezone: '' })).rejects.toBeInstanceOf(ApiError);
-    await expect(patchPreferences('token-123', { timezone: '' })).rejects.toMatchObject({
+    await expect(patchPreferences({ timezone: '' })).rejects.toBeInstanceOf(ApiError);
+    await expect(patchPreferences({ timezone: '' })).rejects.toMatchObject({
       status: 422,
       fields: { timezone: 'timezone is required and must be a non-empty IANA name' },
     });

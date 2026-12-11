@@ -7,25 +7,13 @@ import { fetchTrainingLoad, type TrainingLoadSeries } from '../../../lib/api/das
 import { shareRequest } from './shareRequest';
 import { describeError, initialAsyncState, type AsyncState } from './types';
 
-export function useTrainingLoad(
-  token: string,
-  from: string,
-  to: string,
-): AsyncState<TrainingLoadSeries> {
+export function useTrainingLoad(from: string, to: string): AsyncState<TrainingLoadSeries> {
   const [state, setState] = useState<AsyncState<TrainingLoadSeries>>(initialAsyncState);
 
   useEffect(() => {
-    if (!token) {
-      setState({
-        data: null,
-        loading: false,
-        error: 'No se encontró token de autenticación. Configura VITE_AUTH_TOKEN en .env.',
-      });
-      return;
-    }
     let cancelled = false;
     setState((prev) => ({ ...prev, loading: true, error: null }));
-    shareRequest(`training-load:${from}:${to}`, () => fetchTrainingLoad(token, from, to))
+    shareRequest(`training-load:${from}:${to}`, () => fetchTrainingLoad(from, to))
       .then((data) => {
         if (cancelled) return;
         setState({ data, loading: false, error: null });
@@ -37,7 +25,7 @@ export function useTrainingLoad(
     return () => {
       cancelled = true;
     };
-  }, [token, from, to]);
+  }, [from, to]);
 
   return state;
 }

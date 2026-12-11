@@ -19,7 +19,6 @@ import { useRaceData } from './useRaceData';
 import styles from './Races.module.css';
 
 const PAGE_SIZE = 20;
-const token = () => import.meta.env.VITE_AUTH_TOKEN || '';
 const path = (id: string) => `/carreras/${encodeURIComponent(id)}`;
 const statusLabel = {
   planned: 'Planificada',
@@ -42,13 +41,9 @@ function RaceSummary({ race, showCountdown = false }: { race: Race; showCountdow
 }
 
 export function RacesPage() {
-  const auth = token();
   const navigate = useNavigate();
   const [offset, setOffset] = useState(0);
-  const load = useCallback(
-    (signal: AbortSignal) => listRaces(auth, PAGE_SIZE, offset, signal),
-    [auth, offset],
-  );
+  const load = useCallback((signal: AbortSignal) => listRaces(PAGE_SIZE, offset, signal), [offset]);
   const { result, retry } = useRaceData(load);
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -58,7 +53,7 @@ export function RacesPage() {
     setBusy(true);
     setError('');
     try {
-      const race = await saveRace(auth, input);
+      const race = await saveRace(input);
       void navigate(path(race.id));
     } catch {
       setError('No se pudo crear la carrera. Revisa los datos e inténtalo de nuevo.');
@@ -141,12 +136,12 @@ export function RacesPage() {
 
 export function RaceDetailRoute() {
   const { id = '' } = useParams<{ id: string }>();
-  return <RaceDetailPage key={id} auth={token()} id={id} />;
+  return <RaceDetailPage key={id} id={id} />;
 }
 
-function RaceDetailPage({ auth, id }: { auth: string; id: string }) {
+function RaceDetailPage({ id }: { id: string }) {
   const navigate = useNavigate();
-  const load = useCallback((signal: AbortSignal) => getRace(auth, id, signal), [auth, id]);
+  const load = useCallback((signal: AbortSignal) => getRace(id, signal), [id]);
   const { result, retry } = useRaceData(load);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -168,7 +163,7 @@ function RaceDetailPage({ auth, id }: { auth: string; id: string }) {
 
   function edit(input: RaceInput) {
     void change(
-      () => saveRace(auth, input, id),
+      () => saveRace(input, id),
       'No se pudo guardar la carrera.',
       () => {
         setEditing(false);
@@ -181,7 +176,7 @@ function RaceDetailPage({ auth, id }: { auth: string; id: string }) {
     if (!window.confirm('¿Borrar esta carrera? Las rutas y sesiones vinculadas se conservarán.'))
       return;
     void change(
-      () => deleteRace(auth, id),
+      () => deleteRace(id),
       'No se pudo borrar la carrera.',
       () => {
         void navigate('/carreras');
@@ -191,7 +186,7 @@ function RaceDetailPage({ auth, id }: { auth: string; id: string }) {
 
   function link(trackId: string, attached: boolean) {
     void change(
-      () => setRaceTrack(auth, id, trackId, attached),
+      () => setRaceTrack(id, trackId, attached),
       attached ? 'No se pudo vincular la ruta.' : 'No se pudo desvincular la ruta.',
       retry,
     );
@@ -263,7 +258,6 @@ function RaceDetailPage({ auth, id }: { auth: string; id: string }) {
                 </ul>
               )}
               <TrackPicker
-                auth={auth}
                 tracks={race.tracks}
                 busy={busy}
                 onAttach={(track) => link(track, true)}
@@ -288,7 +282,7 @@ function RaceDetailPage({ auth, id }: { auth: string; id: string }) {
               )}
               <Link to="/entrenos">Ir a entrenos</Link>
             </section>
-            <RaceProgressPanel token={auth} id={id} />
+            <RaceProgressPanel id={id} />
           </>
         ))}
     </article>
@@ -298,18 +292,15 @@ function RaceDetailPage({ auth, id }: { auth: string; id: string }) {
 const trackKey = (id: string) => id.replace(/-/g, '').toLowerCase();
 
 function TrackPicker({
-  auth,
   tracks,
   busy,
   onAttach,
 }: {
-  auth: string;
   tracks: RaceTrackOption[];
   busy: boolean;
   onAttach: (id: string) => void;
 }) {
-  const load = useCallback((signal: AbortSignal) => listRaceTrackOptions(auth, signal), [auth]);
-  const { result, retry } = useRaceData(load);
+  const { result, retry } = useRaceData(listRaceTrackOptions);
   const [chosen, setChosen] = useState('');
   const attached = new Set(tracks.map(({ id }) => trackKey(id)));
   // A route that became attached is no longer selectable, so the choice resets itself.

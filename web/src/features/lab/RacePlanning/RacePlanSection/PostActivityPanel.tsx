@@ -13,7 +13,6 @@ import { formatDuration, formatPace, formatSignedDuration } from './format';
 import styles from './RacePlanSection.module.css';
 
 export interface PostActivityPanelProps {
-  token: string;
   plannedPoints: TrackPoint[];
   pace: number;
 }
@@ -46,10 +45,10 @@ function extractSample(streams: Record<string, unknown>): ActivitySample | null 
   return { latlng, timeSeconds };
 }
 
-export function PostActivityPanel({ token, plannedPoints, pace }: PostActivityPanelProps) {
+export function PostActivityPanel({ plannedPoints, pace }: PostActivityPanelProps) {
   const inputId = useId();
   const [activityId, setActivityId] = useState('');
-  const { state, load, refresh } = useActivityStreams(token, activityId);
+  const { state, load, refresh } = useActivityStreams(activityId);
 
   const sample = state.kind === 'ready' ? extractSample(state.data.streams) : null;
   const rows = sample === null ? [] : comparePlanVsReal(plannedPoints, sample, pace);

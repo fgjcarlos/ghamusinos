@@ -14,8 +14,7 @@ export interface HRZonesChartContainerProps {
 }
 
 export function HRZonesChartContainer({ from, to }: HRZonesChartContainerProps) {
-  const token = import.meta.env.VITE_AUTH_TOKEN || '';
-  const { data, loading, error } = useHRZones(token, from, to);
+  const { data, loading, error } = useHRZones(from, to);
 
   if (loading) {
     return (

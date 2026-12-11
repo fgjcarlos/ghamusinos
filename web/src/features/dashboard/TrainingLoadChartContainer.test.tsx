@@ -34,7 +34,6 @@ function renderContainer() {
 describe('TrainingLoadChartContainer', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('VITE_AUTH_TOKEN', 'test-token');
   });
 
   it('renders the loading state while the series is in flight', async () => {

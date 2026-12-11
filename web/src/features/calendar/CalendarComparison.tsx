@@ -47,13 +47,11 @@ function ComparisonBars({ periods, metric }: { periods: ComparisonPeriod[]; metr
 }
 
 export function CalendarComparison({
-  token,
   from,
   to,
   group,
   revision = 0,
 }: {
-  token: string;
   from: string;
   to: string;
   group: ComparisonGroup;
@@ -66,7 +64,7 @@ export function CalendarComparison({
 
   useEffect(() => {
     const controller = new AbortController();
-    void loadCalendarComparison(token, from, to, group, controller.signal).then(
+    void loadCalendarComparison(from, to, group, controller.signal).then(
       ({ periods }) => {
         if (!controller.signal.aborted) setResult({ key, periods });
       },
@@ -75,7 +73,7 @@ export function CalendarComparison({
       },
     );
     return () => controller.abort();
-  }, [token, from, to, group, key]);
+  }, [from, to, group, key]);
 
   const periods = result?.key === key ? result.periods : undefined;
   const { divisor, unit } = metrics[metric];

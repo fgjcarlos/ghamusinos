@@ -1,0 +1,56 @@
+/* Auth screens (issue #306): sign-in page, loading and access errors.
+ * Colours from tokens.css. */
+
+.screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gh-s-4);
+  padding: var(--gh-s-6);
+  background: var(--gh-bg);
+  color: var(--gh-text);
+  font-family: var(--gh-font-body);
+  text-align: center;
+}
+
+.screen p {
+  margin: 0;
+}
+
+.hint {
+  color: var(--gh-text-2);
+  font-size: 14px;
+}
+
+.brand {
+  font-family: var(--gh-font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--gh-text);
+}
+
+.tagline {
+  color: var(--gh-text-2);
+  font-size: 15px;
+}
+
+.action {
+  padding: var(--gh-s-2) var(--gh-s-4);
+  border: 1px solid var(--gh-line-2);
+  border-radius: var(--gh-r-control);
+  background: var(--gh-surface);
+  color: var(--gh-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.action:hover {
+  border-color: var(--gh-accent);
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--gh-accent);
+  outline-offset: 2px;
+}

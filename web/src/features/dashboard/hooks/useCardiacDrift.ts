@@ -7,25 +7,13 @@ import { fetchCardiacDrift, type CardiacDriftResponse } from '../../../lib/api/d
 import { shareRequest } from './shareRequest';
 import { describeError, initialAsyncState, type AsyncState } from './types';
 
-export function useCardiacDrift(
-  token: string,
-  from: string,
-  to: string,
-): AsyncState<CardiacDriftResponse> {
+export function useCardiacDrift(from: string, to: string): AsyncState<CardiacDriftResponse> {
   const [state, setState] = useState<AsyncState<CardiacDriftResponse>>(initialAsyncState);
 
   useEffect(() => {
-    if (!token) {
-      setState({
-        data: null,
-        loading: false,
-        error: 'No se encontró token de autenticación. Configura VITE_AUTH_TOKEN en .env.',
-      });
-      return;
-    }
     let cancelled = false;
     setState((prev) => ({ ...prev, loading: true, error: null }));
-    shareRequest(`cardiac-drift:${from}:${to}`, () => fetchCardiacDrift(token, from, to))
+    shareRequest(`cardiac-drift:${from}:${to}`, () => fetchCardiacDrift(from, to))
       .then((data) => {
         if (cancelled) return;
         setState({ data, loading: false, error: null });
@@ -37,7 +25,7 @@ export function useCardiacDrift(
     return () => {
       cancelled = true;
     };
-  }, [token, from, to]);
+  }, [from, to]);
 
   return state;
 }

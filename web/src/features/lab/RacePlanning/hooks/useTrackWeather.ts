@@ -22,7 +22,7 @@ function messageFor(err: unknown): string {
  * `load(at)` is called, and the last request wins when the user changes the
  * race date quickly.
  */
-export function useTrackWeather(token: string, trackId: string): TrackWeatherHook {
+export function useTrackWeather(trackId: string): TrackWeatherHook {
   const [state, setState] = useState<TrackWeatherState>({
     data: null,
     loading: false,
@@ -32,15 +32,15 @@ export function useTrackWeather(token: string, trackId: string): TrackWeatherHoo
 
   const load = useCallback(
     async (at: string) => {
-      if (!token || !trackId) {
-        setState({ data: null, loading: false, error: 'Falta el token o el track' });
+      if (!trackId) {
+        setState({ data: null, loading: false, error: 'Falta el track' });
         return;
       }
       const current = requestId.current + 1;
       requestId.current = current;
       setState({ data: null, loading: true, error: null });
       try {
-        const data = await fetchTrackWeather(token, trackId, at);
+        const data = await fetchTrackWeather(trackId, at);
         if (requestId.current === current) {
           setState({ data, loading: false, error: null });
         }
@@ -50,7 +50,7 @@ export function useTrackWeather(token: string, trackId: string): TrackWeatherHoo
         }
       }
     },
-    [token, trackId],
+    [trackId],
   );
 
   const reset = useCallback(() => {

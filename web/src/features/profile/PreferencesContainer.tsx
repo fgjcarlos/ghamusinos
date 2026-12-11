@@ -36,14 +36,8 @@ export function PreferencesContainer({ strava, stravaBusy }: PreferencesContaine
   const [status, setStatus] = useState<SaveStatus>('idle');
 
   useEffect(() => {
-    const token = import.meta.env.VITE_AUTH_TOKEN;
-    if (!token) {
-      // No token: leave defaults. The /perfil route should not be
-      // reachable without auth; this is a defensive fallback.
-      return;
-    }
     let cancelled = false;
-    getPreferences(token)
+    getPreferences()
       .then((data) => {
         if (cancelled) return;
         setValues({
@@ -76,15 +70,10 @@ export function PreferencesContainer({ strava, stravaBusy }: PreferencesContaine
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const token = import.meta.env.VITE_AUTH_TOKEN;
-    if (!token) {
-      setErrors({ timezone: 'Falta token de autenticación' });
-      return;
-    }
     setStatus('saving');
     setErrors({});
     setWarning(undefined);
-    patchPreferences(token, values)
+    patchPreferences(values)
       .then((res) => {
         setStatus('saved');
         setWarning(res.warning);

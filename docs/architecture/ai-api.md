@@ -226,7 +226,6 @@ Contrato de `AIAnalysisControl`:
 | `title` | Título del control |
 | `actionLabel` | Texto del botón (por defecto, "Analizar con IA") |
 | `autoStart` | Pide el análisis en cuanto sabe que la IA está disponible |
-| `token` | Token de autenticación (por defecto, `VITE_AUTH_TOKEN`) |
 
 ### Estados del control
 

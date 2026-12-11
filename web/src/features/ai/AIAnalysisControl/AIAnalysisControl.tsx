@@ -54,8 +54,6 @@ export interface AIAnalysisControlProps {
   /** Cuando es true, el control pide el análisis en cuanto sabe que la IA
    *  está disponible y consentida (el usuario ya ha pulsado "Analizar"). */
   autoStart?: boolean;
-  /** Token de autenticación. Por defecto, `VITE_AUTH_TOKEN`. */
-  token?: string;
 }
 
 /** Los estados por los que pasa el control. */
@@ -127,9 +125,7 @@ export function AIAnalysisControl({
   title,
   actionLabel = 'Analizar con IA',
   autoStart = false,
-  token: tokenProp,
 }: AIAnalysisControlProps) {
-  const token = tokenProp ?? import.meta.env.VITE_AUTH_TOKEN ?? '';
   const [state, setState] = useState<ControlState>({ phase: 'status' });
   // El arranque automático sólo ocurre una vez por montaje.
   const autoStarted = useRef(false);
@@ -138,7 +134,6 @@ export function AIAnalysisControl({
     setState({ phase: 'requesting' });
     try {
       const analysis = await createAIAnalysis(
-        token,
         buildRequest(kind, activityId, windowStart, windowDays),
       );
       if (analysis.status === 'completed') {
@@ -152,17 +147,13 @@ export function AIAnalysisControl({
       const described = describeRequestError(error);
       setState({ phase: 'request-error', message: described.message, status: described.status });
     }
-  }, [token, kind, activityId, windowStart, windowDays]);
+  }, [kind, activityId, windowStart, windowDays]);
 
   // 1. El estado global, antes de ofrecer nada.
   useEffect(() => {
     let cancelled = false;
     setState({ phase: 'status' });
-    if (!token) {
-      setState({ phase: 'status-error' });
-      return;
-    }
-    fetchAIStatus(token)
+    fetchAIStatus()
       .then((status) => {
         if (cancelled) return;
         if (!status.available) {
@@ -186,7 +177,7 @@ export function AIAnalysisControl({
     return () => {
       cancelled = true;
     };
-  }, [token, autoStart, request]);
+  }, [autoStart, request]);
 
   // 2. El sondeo del análisis mientras el job corre.
   useEffect(() => {
@@ -197,7 +188,7 @@ export function AIAnalysisControl({
     }
     let cancelled = false;
     const poll = () => {
-      fetchAIAnalysis(token, state.analysis.kind, state.analysis.scope)
+      fetchAIAnalysis(state.analysis.kind, state.analysis.scope)
         .then((analysis) => {
           if (cancelled) return;
           if (analysis.status === 'completed') {
@@ -224,7 +215,7 @@ export function AIAnalysisControl({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [state, token]);
+  }, [state]);
 
   const requestButton = (label: string, testId = 'ai-analysis-request') => (
     <button

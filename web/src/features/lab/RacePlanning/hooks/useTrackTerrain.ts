@@ -21,7 +21,7 @@ function messageFor(err: unknown): string {
  * On-demand terrain loader for one stored track. The backend caches the
  * Overpass response for 24 h; the hook only owns the request lifecycle.
  */
-export function useTrackTerrain(token: string, trackId: string): TrackTerrainHook {
+export function useTrackTerrain(trackId: string): TrackTerrainHook {
   const [state, setState] = useState<TrackTerrainState>({
     data: null,
     loading: false,
@@ -30,15 +30,15 @@ export function useTrackTerrain(token: string, trackId: string): TrackTerrainHoo
   const requestId = useRef(0);
 
   const load = useCallback(async () => {
-    if (!token || !trackId) {
-      setState({ data: null, loading: false, error: 'Falta el token o el track' });
+    if (!trackId) {
+      setState({ data: null, loading: false, error: 'Falta el track' });
       return;
     }
     const current = requestId.current + 1;
     requestId.current = current;
     setState({ data: null, loading: true, error: null });
     try {
-      const data = await fetchTrackTerrain(token, trackId);
+      const data = await fetchTrackTerrain(trackId);
       if (requestId.current === current) {
         setState({ data, loading: false, error: null });
       }
@@ -47,7 +47,7 @@ export function useTrackTerrain(token: string, trackId: string): TrackTerrainHoo
         setState({ data: null, loading: false, error: messageFor(err) });
       }
     }
-  }, [token, trackId]);
+  }, [trackId]);
 
   const reset = useCallback(() => {
     requestId.current += 1;

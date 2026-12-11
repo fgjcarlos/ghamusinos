@@ -136,7 +136,7 @@ const STREAMS: ActivityStreamsResponse = {
 };
 
 function renderSection(points: unknown[] = POINTS) {
-  return render(<RacePlanSection trackId="track-1" points={points} token="tok" />);
+  return render(<RacePlanSection trackId="track-1" points={points} />);
 }
 
 function activePanel(): HTMLElement {
@@ -231,7 +231,7 @@ describe('RacePlanSection', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Terreno' }));
     fireEvent.click(within(activePanel()).getByRole('button', { name: 'Analizar terreno' }));
 
-    expect(fetchTerrain).toHaveBeenCalledWith('tok', 'track-1');
+    expect(fetchTerrain).toHaveBeenCalledWith('track-1');
     expect(await screen.findByText('Camino de la Fuente')).toBeInTheDocument();
     expect(screen.getByText('Grava')).toBeInTheDocument();
     expect(screen.getByText('Técnica 2/5')).toBeInTheDocument();
@@ -259,7 +259,6 @@ describe('RacePlanSection', () => {
     fireEvent.click(within(activePanel()).getByRole('button', { name: 'Cargar previsión' }));
 
     expect(fetchWeather).toHaveBeenCalledWith(
-      'tok',
       'track-1',
       expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/),
     );
@@ -300,7 +299,7 @@ describe('RacePlanSection', () => {
     });
     fireEvent.click(within(panel).getByRole('button', { name: 'Cargar streams' }));
 
-    expect(fetchStreams).toHaveBeenCalledWith('tok', '123456');
+    expect(fetchStreams).toHaveBeenCalledWith('123456');
     const table = await within(activePanel()).findByRole('table');
     expect(within(table).getAllByRole('row').length).toBeGreaterThan(1);
   });
@@ -329,7 +328,7 @@ describe('RacePlanSection', () => {
 
     fireEvent.click(within(activePanel()).getByRole('button', { name: 'Re-sincronizar' }));
 
-    expect(refreshStreams).toHaveBeenCalledWith('tok', '123456');
+    expect(refreshStreams).toHaveBeenCalledWith('123456');
     expect(await within(activePanel()).findByText(/en curso/)).toBeInTheDocument();
   });
 

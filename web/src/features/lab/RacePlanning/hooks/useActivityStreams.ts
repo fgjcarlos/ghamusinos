@@ -25,20 +25,20 @@ export interface ActivityStreamsHook {
  * the re-import and leaves the section in `needs-refresh` until the user
  * retries.
  */
-export function useActivityStreams(token: string, activityExternalId: string): ActivityStreamsHook {
+export function useActivityStreams(activityExternalId: string): ActivityStreamsHook {
   const [state, setState] = useState<ActivityStreamsState>({ kind: 'idle' });
   const requestId = useRef(0);
 
   const load = useCallback(async () => {
-    if (!token || !activityExternalId) {
-      setState({ kind: 'error', message: 'Falta el token o la actividad' });
+    if (!activityExternalId) {
+      setState({ kind: 'error', message: 'Falta la actividad' });
       return;
     }
     const current = requestId.current + 1;
     requestId.current = current;
     setState({ kind: 'loading' });
     try {
-      const data = await fetchActivityStreams(token, activityExternalId);
+      const data = await fetchActivityStreams(activityExternalId);
       if (requestId.current === current) {
         setState({ kind: 'ready', data });
       }
@@ -56,14 +56,14 @@ export function useActivityStreams(token: string, activityExternalId: string): A
             : 'No se pudieron cargar los streams de la actividad',
       });
     }
-  }, [token, activityExternalId]);
+  }, [activityExternalId]);
 
   const refresh = useCallback(async () => {
-    if (!token || !activityExternalId) return;
+    if (!activityExternalId) return;
     requestId.current += 1;
     setState({ kind: 'loading' });
     try {
-      await refreshActivityStreams(token, activityExternalId);
+      await refreshActivityStreams(activityExternalId);
       setState({
         kind: 'needs-refresh',
         detail: 'Re-sincronización en curso. Vuelve a intentarlo en unos segundos.',
@@ -77,7 +77,7 @@ export function useActivityStreams(token: string, activityExternalId: string): A
             : 'No se pudo encolar la re-sincronización de streams',
       });
     }
-  }, [token, activityExternalId]);
+  }, [activityExternalId]);
 
   return { state, load, refresh };
 }

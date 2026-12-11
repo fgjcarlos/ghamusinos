@@ -41,7 +41,6 @@ function renderContainer() {
 describe('HRZonesChartContainer', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('VITE_AUTH_TOKEN', 'test-token');
   });
 
   it('renders the loading state while the zones are in flight', async () => {

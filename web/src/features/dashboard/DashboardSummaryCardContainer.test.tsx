@@ -36,7 +36,6 @@ function renderContainer() {
 describe('DashboardSummaryCardContainer', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('VITE_AUTH_TOKEN', 'test-token');
     mockedLoad.mockResolvedValue({
       from: '2026-01-01',
       to: '2026-01-31',

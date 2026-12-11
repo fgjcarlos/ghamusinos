@@ -2,7 +2,8 @@
 // The unit tests (Vitest + jsdom) replace MapLibre with a double because
 // jsdom has no WebGL; these tests cover what only a real map can show.
 // The API is simulated per test with page.route, so no backend or database
-// is needed: the Vite dev server alone serves the SPA.
+// is needed: the Vite dev server alone serves the SPA. /api/config answers
+// auth mode "disabled" (as a server with AUTH_DISABLED), so no Clerk login.
 
 import { defineConfig, devices } from '@playwright/test';
 
@@ -34,8 +35,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     env: {
-      // Any non-empty token: every /api request is answered by page.route.
-      VITE_AUTH_TOKEN: 'e2e-token',
       // Exposes the MapLibre instance on its container (see MapView.tsx).
       VITE_E2E: '1',
     },

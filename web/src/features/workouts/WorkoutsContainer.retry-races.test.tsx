@@ -34,7 +34,6 @@ const page = (data: Workout[], has_next: boolean) => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubEnv('VITE_AUTH_TOKEN', 'token');
   vi.mocked(api.listWorkouts).mockReset().mockResolvedValue(page([], false));
   vi.mocked(api.deleteWorkout).mockReset().mockResolvedValue();
   vi.stubGlobal(
@@ -76,7 +75,7 @@ describe('workout retry serialization', () => {
     await screen.findByRole('button', { name: 'Borrar Entreno r40' });
     expect(
       (api.listWorkouts as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
-        (call: unknown[]) => call[4],
+        (call: unknown[]) => call[3],
       ),
     ).toEqual([0, 0, 0, 20]);
     expect(document.querySelectorAll('[aria-labelledby^="day-"] > ul > li')).toHaveLength(40);

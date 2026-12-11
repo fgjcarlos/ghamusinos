@@ -55,7 +55,6 @@ beforeEach(() => {
   vi.mocked(api.createWorkout).mockReset();
   vi.mocked(api.updateWorkout).mockReset();
   vi.mocked(api.deleteWorkout).mockReset();
-  vi.stubEnv('VITE_AUTH_TOKEN', 'token');
   vi.stubGlobal(
     'confirm',
     vi.fn(() => true),
@@ -89,7 +88,7 @@ describe('WorkoutsContainer', () => {
     expect(document.querySelectorAll('[aria-labelledby^="day-"] li')).toHaveLength(41);
     expect(
       (api.listWorkouts as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
-        (call: unknown[]) => call[4],
+        (call: unknown[]) => call[3],
       ),
     ).toEqual([0, 0, 20]);
   });

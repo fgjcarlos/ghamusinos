@@ -9,23 +9,14 @@
  *   - GET  /dashboard/cardiac-drift   → CardiacDriftResponse  (DA-007)
  *   - POST /dashboard/recalc          → RecalcResponse        (DA-004)
  *
- * Every function takes the bearer token as a parameter (no auth layer
- * is installed yet — see the note in ./strava.ts). Failures are raised
- * as ApiError so containers can map them to a message.
+ * Requests go through apiFetch (./http), which adds the session token.
+ * Failures are raised as ApiError so containers can map them to a message.
  */
 
+import { apiFetch } from './http';
 import { ApiError } from './types';
 
 const BASE_URL = '/api/v1';
-
-/**
- * makeAuthHeader creates the Authorization header with the bearer token.
- */
-function makeAuthHeader(token: string): HeadersInit {
-  return {
-    Authorization: `Bearer ${token}`,
-  };
-}
 
 /**
  * handleResponse converts a Response to JSON or throws an ApiError.
@@ -128,81 +119,60 @@ export interface RecalcResponse {
 
 /**
  * fetchDashboardSummary fetches the weekly KPIs and the trends.
- * @param token Bearer token for authorization
  */
-export async function fetchDashboardSummary(token: string): Promise<DashboardSummary> {
-  const response = await fetch(`${BASE_URL}/dashboard/summary`, {
+export async function fetchDashboardSummary(): Promise<DashboardSummary> {
+  const response = await apiFetch(`${BASE_URL}/dashboard/summary`, {
     method: 'GET',
-    headers: makeAuthHeader(token),
   });
   return handleResponse<DashboardSummary>(response);
 }
 
 /**
  * fetchTrainingLoad fetches the daily CTL/ATL/TSB series for a window.
- * @param token Bearer token for authorization
  * @param from Inclusive start date (YYYY-MM-DD)
  * @param to Inclusive end date (YYYY-MM-DD)
  */
-export async function fetchTrainingLoad(
-  token: string,
-  from: string,
-  to: string,
-): Promise<TrainingLoadSeries> {
+export async function fetchTrainingLoad(from: string, to: string): Promise<TrainingLoadSeries> {
   const params = new URLSearchParams({ from, to });
-  const response = await fetch(`${BASE_URL}/dashboard/load?${params}`, {
+  const response = await apiFetch(`${BASE_URL}/dashboard/load?${params}`, {
     method: 'GET',
-    headers: makeAuthHeader(token),
   });
   return handleResponse<TrainingLoadSeries>(response);
 }
 
 /**
  * fetchHRZones fetches the minutes per heart-rate zone for a window.
- * @param token Bearer token for authorization
  * @param from Inclusive start date (YYYY-MM-DD)
  * @param to Inclusive end date (YYYY-MM-DD)
  */
-export async function fetchHRZones(
-  token: string,
-  from: string,
-  to: string,
-): Promise<HRZonesResponse> {
+export async function fetchHRZones(from: string, to: string): Promise<HRZonesResponse> {
   const params = new URLSearchParams({ from, to });
-  const response = await fetch(`${BASE_URL}/dashboard/hr-zones?${params}`, {
+  const response = await apiFetch(`${BASE_URL}/dashboard/hr-zones?${params}`, {
     method: 'GET',
-    headers: makeAuthHeader(token),
   });
   return handleResponse<HRZonesResponse>(response);
 }
 
 /**
  * fetchCardiacDrift fetches the per-activity cardiac drift for a window.
- * @param token Bearer token for authorization
  * @param from Inclusive start date (YYYY-MM-DD)
  * @param to Inclusive end date (YYYY-MM-DD)
  */
-export async function fetchCardiacDrift(
-  token: string,
-  from: string,
-  to: string,
-): Promise<CardiacDriftResponse> {
+export async function fetchCardiacDrift(from: string, to: string): Promise<CardiacDriftResponse> {
   const params = new URLSearchParams({ from, to });
-  const response = await fetch(`${BASE_URL}/dashboard/cardiac-drift?${params}`, {
+  const response = await apiFetch(`${BASE_URL}/dashboard/cardiac-drift?${params}`, {
     method: 'GET',
-    headers: makeAuthHeader(token),
   });
   return handleResponse<CardiacDriftResponse>(response);
 }
 
 /**
  * postRecalc enqueues a full-history recalculation of the training load.
- * @param token Bearer token for authorization
  */
-export async function postRecalc(token: string): Promise<RecalcResponse> {
-  const response = await fetch(`${BASE_URL}/dashboard/recalc`, {
+export async function postRecalc(): Promise<RecalcResponse> {
+  const response = await apiFetch(`${BASE_URL}/dashboard/recalc`, {
     method: 'POST',
-    headers: { ...makeAuthHeader(token), 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
   });
   return handleResponse<RecalcResponse>(response);
 }

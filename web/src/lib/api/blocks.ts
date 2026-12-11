@@ -2,6 +2,7 @@
 // proposal). Same shape as lib/api/races.ts, with the listAll walker
 // for the block option lists.
 
+import { apiFetch } from './http';
 import { ApiError } from './types';
 
 export interface BlockInput {
@@ -30,29 +31,27 @@ interface BlockPage {
 const base = '/api/v1/blocks';
 const blockPath = (id: string) => `${base}/${encodeURIComponent(id)}`;
 
-async function request<T>(token: string, path: string, init: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
-  headers.set('Authorization', `Bearer ${token}`);
   if (init.body) headers.set('Content-Type', 'application/json');
-  const res = await fetch(path, { ...init, headers });
+  const res = await apiFetch(path, { ...init, headers });
   if (!res.ok) throw new ApiError(res.status, `HTTP ${res.status}`);
   return res.status === 204 ? (undefined as T) : (res.json() as Promise<T>);
 }
 
 const options = (signal?: AbortSignal): RequestInit => (signal ? { signal } : {});
 
-export const listBlocks = (token: string, limit = 20, offset = 0, signal?: AbortSignal) =>
-  request<BlockPage>(token, `${base}?limit=${limit}&offset=${offset}`, options(signal));
+export const listBlocks = (limit = 20, offset = 0, signal?: AbortSignal) =>
+  request<BlockPage>(`${base}?limit=${limit}&offset=${offset}`, options(signal));
 
-const saveBlock = (token: string, input: BlockInput, id?: string) =>
-  request<Block>(token, id ? blockPath(id) : base, {
+const saveBlock = (input: BlockInput, id?: string) =>
+  request<Block>(id ? blockPath(id) : base, {
     method: id ? 'PUT' : 'POST',
     body: JSON.stringify(input),
   });
 export { saveBlock };
 
-export const deleteBlock = (token: string, id: string) =>
-  request<void>(token, blockPath(id), { method: 'DELETE' });
+export const deleteBlock = (id: string) => request<void>(blockPath(id), { method: 'DELETE' });
 
 /** Walks every page; stops on a short or final page so a bad total cannot loop. */
 async function listAll<T>(
@@ -67,5 +66,5 @@ async function listAll<T>(
   }
 }
 
-export const listAllBlocks = (token: string, signal: AbortSignal) =>
-  listAll((offset, signal) => listBlocks(token, 100, offset, signal), signal);
+export const listAllBlocks = (signal: AbortSignal) =>
+  listAll((offset, signal) => listBlocks(100, offset, signal), signal);

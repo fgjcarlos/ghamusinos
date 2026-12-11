@@ -14,9 +14,8 @@
  *   - This component asks the backend for the URL via fetch (with the JWT)
  *     and then performs window.location.assign(url) to start the flow.
  *
- * Until the Clerk React SDK is integrated (TODO #90) the token is passed
- * explicitly via the `token` prop. The caller (the activities/profile page)
- * already has it.
+ * The session token is added by apiFetch (issue #306), so this component
+ * does not handle it.
  */
 
 import { useState } from 'react';
@@ -24,10 +23,9 @@ import { getStravaAuthorizeURL } from '../../lib/api/strava';
 
 interface ConnectButtonProps {
   connected: boolean;
-  token: string;
 }
 
-export function ConnectButton({ connected, token }: ConnectButtonProps) {
+export function ConnectButton({ connected }: ConnectButtonProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,7 +54,7 @@ export function ConnectButton({ connected, token }: ConnectButtonProps) {
     setLoading(true);
     setError(null);
     try {
-      const url = await getStravaAuthorizeURL(token);
+      const url = await getStravaAuthorizeURL();
       // Top-level navigation. The signed state in the URL carries the
       // user_id; Strava will redirect the browser back to /strava/callback,
       // which is mounted outside /api and operates without auth headers.

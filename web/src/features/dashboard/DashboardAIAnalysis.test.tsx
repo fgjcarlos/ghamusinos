@@ -65,7 +65,6 @@ function renderSection(period: '7d' | '30d' | '90d' | '1y' = '30d') {
 describe('DashboardAIAnalysis', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('VITE_AUTH_TOKEN', 'test-token');
     mockedStatus.mockResolvedValue(READY);
     mockedCreate.mockResolvedValue(PENDING_ANALYSIS);
     mockedFetch.mockResolvedValue(PENDING_ANALYSIS);
@@ -84,7 +83,7 @@ describe('DashboardAIAnalysis', () => {
     buttons[0]!.click();
 
     await screen.findAllByTestId('ai-analysis-pending');
-    expect(mockedCreate).toHaveBeenCalledWith('test-token', {
+    expect(mockedCreate).toHaveBeenCalledWith({
       kind: 'weekly',
       window_start: '2026-01-25',
       window_days: 7,
@@ -97,7 +96,7 @@ describe('DashboardAIAnalysis', () => {
     buttons[1]!.click();
 
     await screen.findAllByTestId('ai-analysis-pending');
-    expect(mockedCreate).toHaveBeenCalledWith('test-token', {
+    expect(mockedCreate).toHaveBeenCalledWith({
       kind: 'load',
       window_start: '2025-11-03',
       window_days: 90,

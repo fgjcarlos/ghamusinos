@@ -1,4 +1,4 @@
-import { useCallback, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import type {
   Workout,
   WorkoutInput,
@@ -172,12 +172,7 @@ export function WorkoutForm({
 }
 
 function WorkoutRaceField({ initialId }: { initialId: string }) {
-  const token = import.meta.env.VITE_AUTH_TOKEN || '';
-  const load = useCallback(
-    (signal: AbortSignal) => (token ? listRaceOptions(token, signal) : Promise.resolve([])),
-    [token],
-  );
-  const { result, retry } = useRaceData(load);
+  const { result, retry } = useRaceData(listRaceOptions);
   const [choice, setChoice] = useState(initialId);
   const races = result.phase === 'ready' ? result.data : [];
   return (

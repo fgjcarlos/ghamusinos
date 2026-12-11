@@ -10,6 +10,7 @@ import Lab from './routes/lab';
 import LabCompare from './routes/lab-compare';
 import Profile from './routes/profile';
 import { RouteDetailContainer } from './features/gpx/RouteDetailContainer';
+import { AccountButton, RequireAuth, SignInPage, SignUpPage, useAuthMode } from './auth';
 import { AppShell } from './ui/AppShell';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { WorkoutsContainer } from './features/workouts/WorkoutsContainer';
@@ -35,54 +36,62 @@ function RouteDetailWithId() {
 }
 
 export function AppRoutes() {
+  const clerk = useAuthMode() === 'clerk';
   return (
     <Routes>
-      <Route element={<AppShell lastSync={null} />}>
-        <Route path="/" element={<Navigate to="/rutas" replace />} />
-        <Route path="/rutas" element={<Lab />} />
-        <Route path="/rutas/:id" element={<RouteDetailWithId />} />
-        <Route path="/lab" element={<Lab />} />
-        <Route path="/lab/:id" element={<RouteDetailWithId />} />
-        <Route path="/lab/compare" element={<LabCompare />} />
-        <Route path="/actividades" element={<Activities />} />
-        <Route path="/actividades/:id" element={<ActivityDetailRoute />} />
-        <Route path="/entrenos" element={<WorkoutsContainer />} />
-        <Route path="/carreras" element={<RacesPage />} />
-        <Route path="/carreras/:id" element={<RaceDetailRoute />} />
+      {/* Sign-in pages live outside the shell and the guard (issue #306). */}
+      <Route path="/entrar/*" element={<SignInPage />} />
+      <Route path="/registro/*" element={<SignUpPage />} />
+      <Route element={<RequireAuth />}>
         <Route
-          path="/calendario"
-          element={
-            <ErrorBoundary message="No se pudo cargar el calendario.">
-              <Suspense fallback={<div role="status">Cargando calendario…</div>}>
-                <Calendar />
-              </Suspense>
-            </ErrorBoundary>
-          }
-        />
-        <Route
-          path="/reportes"
-          element={
-            <ErrorBoundary message="No se pudo cargar los reportes.">
-              <Suspense fallback={<div role="status">Cargando reportes…</div>}>
-                <Reports />
-              </Suspense>
-            </ErrorBoundary>
-          }
-        />
-        <Route path="/perfil" element={<Profile />} />
-        <Route
-          path="/dashboard"
-          element={
-            <ErrorBoundary message="No se pudo cargar el panel de rendimiento.">
-              <Suspense fallback={<div role="status">Cargando dashboard…</div>}>
-                <Dashboard />
-              </Suspense>
-            </ErrorBoundary>
-          }
-        />
-        {/* Alias histórico: la pantalla de rendimiento ahora vive en
+          element={<AppShell lastSync={null} {...(clerk ? { account: <AccountButton /> } : {})} />}
+        >
+          <Route path="/" element={<Navigate to="/rutas" replace />} />
+          <Route path="/rutas" element={<Lab />} />
+          <Route path="/rutas/:id" element={<RouteDetailWithId />} />
+          <Route path="/lab" element={<Lab />} />
+          <Route path="/lab/:id" element={<RouteDetailWithId />} />
+          <Route path="/lab/compare" element={<LabCompare />} />
+          <Route path="/actividades" element={<Activities />} />
+          <Route path="/actividades/:id" element={<ActivityDetailRoute />} />
+          <Route path="/entrenos" element={<WorkoutsContainer />} />
+          <Route path="/carreras" element={<RacesPage />} />
+          <Route path="/carreras/:id" element={<RaceDetailRoute />} />
+          <Route
+            path="/calendario"
+            element={
+              <ErrorBoundary message="No se pudo cargar el calendario.">
+                <Suspense fallback={<div role="status">Cargando calendario…</div>}>
+                  <Calendar />
+                </Suspense>
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/reportes"
+            element={
+              <ErrorBoundary message="No se pudo cargar los reportes.">
+                <Suspense fallback={<div role="status">Cargando reportes…</div>}>
+                  <Reports />
+                </Suspense>
+              </ErrorBoundary>
+            }
+          />
+          <Route path="/perfil" element={<Profile />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ErrorBoundary message="No se pudo cargar el panel de rendimiento.">
+                <Suspense fallback={<div role="status">Cargando dashboard…</div>}>
+                  <Dashboard />
+                </Suspense>
+              </ErrorBoundary>
+            }
+          />
+          {/* Alias histórico: la pantalla de rendimiento ahora vive en
             /dashboard, pero los enlaces antiguos siguen funcionando. */}
-        <Route path="/rendimiento" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/rendimiento" element={<Navigate to="/dashboard" replace />} />
+        </Route>
       </Route>
     </Routes>
   );

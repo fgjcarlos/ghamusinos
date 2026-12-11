@@ -1,14 +1,9 @@
 // Profile + preferences client for /perfil (issue #159).
 
+import { apiFetch } from './http';
 import { ApiError, type PreferencesApiResponse, type ProblemDetailShape } from './types';
 
 const BASE_URL = '/api/v1';
-
-function makeAuthHeader(token: string): HeadersInit {
-  return {
-    Authorization: 'Bearer ' + token,
-  };
-}
 
 /**
  * parseProblemDetail returns a human-readable detail string for an
@@ -63,10 +58,9 @@ async function jsonResponse<T>(res: Response): Promise<T> {
  * GetPreferences fetches the authenticated user's preferences.
  * 200 → PreferencesApiResponse. Throws ApiError on non-2xx.
  */
-export async function getPreferences(token: string): Promise<PreferencesApiResponse> {
-  const res = await fetch(`${BASE_URL}/me/preferences`, {
+export async function getPreferences(): Promise<PreferencesApiResponse> {
+  const res = await apiFetch(`${BASE_URL}/me/preferences`, {
     method: 'GET',
-    headers: makeAuthHeader(token),
   });
   return jsonResponse<PreferencesApiResponse>(res);
 }
@@ -83,18 +77,15 @@ export async function getPreferences(token: string): Promise<PreferencesApiRespo
  * is never consent — and only an explicit `true` (the user checked the
  * box in the preferences screen and saved) grants it.
  */
-export async function patchPreferences(
-  token: string,
-  values: {
-    hr_max?: number | null;
-    lthr?: number | null;
-    ftp?: number | null;
-    level?: 'beginner' | 'intermediate' | 'advanced' | null;
-    timezone?: string;
-    /** Explicit AI consent. Omitted means "not consented". */
-    ai_enabled?: boolean;
-  },
-): Promise<PreferencesApiResponse & { warning?: string }> {
+export async function patchPreferences(values: {
+  hr_max?: number | null;
+  lthr?: number | null;
+  ftp?: number | null;
+  level?: 'beginner' | 'intermediate' | 'advanced' | null;
+  timezone?: string;
+  /** Explicit AI consent. Omitted means "not consented". */
+  ai_enabled?: boolean;
+}): Promise<PreferencesApiResponse & { warning?: string }> {
   const body = JSON.stringify({
     hr_max: values.hr_max,
     lthr: values.lthr,
@@ -103,9 +94,9 @@ export async function patchPreferences(
     timezone: values.timezone,
     ai_enabled: values.ai_enabled ?? false,
   });
-  const res = await fetch(`${BASE_URL}/me/preferences`, {
+  const res = await apiFetch(`${BASE_URL}/me/preferences`, {
     method: 'PATCH',
-    headers: { ...makeAuthHeader(token), 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
     body,
   });
   return jsonResponse<PreferencesApiResponse & { warning?: string }>(res);

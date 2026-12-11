@@ -1,6 +1,6 @@
 // RouteDetailContainer: data layer for the route detail page. Issue 157.
 // Owns the fetch, the pgtype→plain normalization, and the loading /
-// 404 / 500 / no-token state machine. Pure presentational components
+// 404 / 500 state machine. Pure presentational components
 // (RouteHeader, RouteMetrics, ClimbList, RiskList) live next to it
 // and only see NormalizedTrackDetail — they don't know pgtype exists.
 
@@ -13,7 +13,6 @@ import styles from './RouteDetailContainer.module.css';
 
 export type RouteDetailStatus =
   | { kind: 'loading' }
-  | { kind: 'no-token' }
   | { kind: 'not-found' }
   | { kind: 'error'; message: string }
   | { kind: 'ready'; data: NormalizedTrackDetail };
@@ -26,11 +25,6 @@ export function RouteDetailContainer({ trackId }: RouteDetailContainerProps) {
   const [status, setStatus] = useState<RouteDetailStatus>({ kind: 'loading' });
 
   useEffect(() => {
-    const token = import.meta.env.VITE_AUTH_TOKEN || '';
-    if (!token) {
-      setStatus({ kind: 'no-token' });
-      return;
-    }
     let cancelled = false;
     setStatus({ kind: 'loading' });
 
@@ -39,7 +33,7 @@ export function RouteDetailContainer({ trackId }: RouteDetailContainerProps) {
     // una peticion que ya no interesa).
     const controller = new AbortController();
 
-    getGpxTrack(token, trackId, controller.signal)
+    getGpxTrack(trackId, controller.signal)
       .then((detail: StoredTrackDetail) => {
         if (cancelled) return;
         setStatus({ kind: 'ready', data: normalizeTrackDetail(detail) });
@@ -74,15 +68,6 @@ export function RouteDetailContainer({ trackId }: RouteDetailContainerProps) {
   switch (status.kind) {
     case 'loading':
       return <RouteDetailSkeleton data-testid="route-detail-status-loading" />;
-    case 'no-token':
-      return (
-        <section className={styles.error} role="alert" data-testid="route-detail-status-no-token">
-          <p>
-            No se encontró token de autenticación. Configura <code>VITE_AUTH_TOKEN</code> en tu
-            archivo <code>.env</code>.
-          </p>
-        </section>
-      );
     case 'not-found':
       return (
         <section className={styles.error} role="alert" data-testid="route-detail-status-not-found">

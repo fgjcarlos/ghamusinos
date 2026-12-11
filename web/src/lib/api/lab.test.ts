@@ -4,7 +4,7 @@
 // headers, parse successful bodies, and translate problem+json failures into
 // ApiError with the backend `detail` as the message.
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   fetchActivityClimbs,
   fetchActivityStreams,
@@ -15,6 +15,7 @@ import {
   type TrackTerrainResponse,
   type TrackWeatherResponse,
 } from './lab';
+import { setTokenGetter } from './http';
 import { ApiError } from './types';
 
 function ok(body: unknown): Response {
@@ -43,7 +44,12 @@ function fetchMock(): ReturnType<typeof vi.fn> {
   return mock;
 }
 
+beforeEach(() => {
+  setTokenGetter(() => Promise.resolve('test-token'));
+});
+
 afterEach(() => {
+  setTokenGetter(null);
   vi.unstubAllGlobals();
 });
 
@@ -85,14 +91,12 @@ describe('fetchTrackWeather', () => {
     const mock = fetchMock();
     mock.mockResolvedValue(ok(WEATHER));
 
-    await expect(fetchTrackWeather('tok', 'track-1', '2026-05-01T08:00:00Z')).resolves.toEqual(
-      WEATHER,
-    );
+    await expect(fetchTrackWeather('track-1', '2026-05-01T08:00:00Z')).resolves.toEqual(WEATHER);
 
     const [url, init] = mock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('/api/v1/gpx/track-1/weather?at=2026-05-01T08%3A00%3A00Z');
     expect(init.method).toBe('GET');
-    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok');
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer test-token');
   });
 
   it('forwards an AbortSignal when provided', async () => {
@@ -100,7 +104,7 @@ describe('fetchTrackWeather', () => {
     mock.mockResolvedValue(ok(WEATHER));
     const controller = new AbortController();
 
-    await fetchTrackWeather('tok', 'track-1', '2026-05-01T08:00:00Z', controller.signal);
+    await fetchTrackWeather('track-1', '2026-05-01T08:00:00Z', controller.signal);
 
     const [, init] = mock.mock.calls[0] as [string, RequestInit];
     expect(init.signal).toBe(controller.signal);
@@ -112,7 +116,7 @@ describe('fetchTrackTerrain', () => {
     const mock = fetchMock();
     mock.mockResolvedValue(ok(TERRAIN));
 
-    await expect(fetchTrackTerrain('tok', 'track-1')).resolves.toEqual(TERRAIN);
+    await expect(fetchTrackTerrain('track-1')).resolves.toEqual(TERRAIN);
     expect(mock.mock.calls[0]?.[0]).toBe('/api/v1/gpx/track-1/terrain');
   });
 });
@@ -122,7 +126,7 @@ describe('fetchActivityStreams', () => {
     const mock = fetchMock();
     mock.mockResolvedValue(ok(STREAMS));
 
-    await expect(fetchActivityStreams('tok', '12345')).resolves.toEqual(STREAMS);
+    await expect(fetchActivityStreams('12345')).resolves.toEqual(STREAMS);
     expect(mock.mock.calls[0]?.[0]).toBe('/api/v1/activities/12345/streams');
   });
 
@@ -137,7 +141,7 @@ describe('fetchActivityStreams', () => {
       }),
     );
 
-    const error = await fetchActivityStreams('tok', '12345').catch((err: unknown) => err);
+    const error = await fetchActivityStreams('12345').catch((err: unknown) => err);
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({
       status: 409,
@@ -154,7 +158,7 @@ describe('fetchActivityStreams', () => {
       headers: new Headers({ 'content-type': 'text/plain' }),
     } as unknown as Response);
 
-    await expect(fetchActivityStreams('tok', '12345')).rejects.toMatchObject({
+    await expect(fetchActivityStreams('12345')).rejects.toMatchObject({
       status: 503,
       message: 'HTTP 503: Service Unavailable',
     });
@@ -167,12 +171,12 @@ describe('refreshActivityStreams', () => {
     const body = { status: 'queued', job_id: '42', queued_at: '2026-05-01T08:00:00Z' };
     mock.mockResolvedValue(ok(body));
 
-    await expect(refreshActivityStreams('tok', '12345')).resolves.toEqual(body);
+    await expect(refreshActivityStreams('12345')).resolves.toEqual(body);
 
     const [url, init] = mock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('/api/v1/activities/12345/streams/refresh');
     expect(init.method).toBe('POST');
-    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok');
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer test-token');
   });
 });
 
@@ -182,17 +186,17 @@ describe('fetchActivityClimbs', () => {
     const mock = fetchMock();
     mock.mockResolvedValue(ok(body));
 
-    await expect(fetchActivityClimbs('tok', '12345')).resolves.toEqual(body);
+    await expect(fetchActivityClimbs('12345')).resolves.toEqual(body);
     expect(mock.mock.calls[0]?.[0]).toBe('/api/v1/activities/12345/climbs?limit=3');
     const init = mock.mock.calls[0]?.[1] as RequestInit;
-    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok');
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer test-token');
   });
 
   it('maps a 404 to ApiError', async () => {
     const mock = fetchMock();
     mock.mockResolvedValue(problem(404, { title: 'Not Found', detail: 'activity not found' }));
 
-    await expect(fetchActivityClimbs('tok', '1', 5)).rejects.toMatchObject({
+    await expect(fetchActivityClimbs('1', 5)).rejects.toMatchObject({
       status: 404,
       message: 'activity not found',
     });

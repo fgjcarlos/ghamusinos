@@ -51,7 +51,6 @@ function renderContainer() {
 }
 
 beforeEach(() => {
-  vi.stubEnv('VITE_AUTH_TOKEN', 'tok');
   vi.mocked(strava.getActivity).mockResolvedValue(ACTIVITY);
   vi.mocked(lab.fetchActivityStreams).mockResolvedValue(STREAMS);
   vi.mocked(lab.fetchActivityClimbs).mockResolvedValue({
@@ -62,7 +61,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.unstubAllEnvs();
   vi.clearAllMocks();
 });
 
@@ -74,8 +72,8 @@ describe('ActivityDetailContainer', () => {
     ).toBeInTheDocument();
     expect(await screen.findByTestId('map-view')).toBeInTheDocument();
     expect(await screen.findByText(/No hay ninguna subida/)).toBeInTheDocument();
-    expect(strava.getActivity).toHaveBeenCalledWith('tok', '123');
-    expect(lab.fetchActivityClimbs).toHaveBeenCalledWith('tok', '123', 3, expect.any(AbortSignal));
+    expect(strava.getActivity).toHaveBeenCalledWith('123');
+    expect(lab.fetchActivityClimbs).toHaveBeenCalledWith('123', 3, expect.any(AbortSignal));
   });
 
   it('shows not found for a missing or foreign activity', async () => {
@@ -104,7 +102,7 @@ describe('ActivityDetailContainer', () => {
     const setTimeoutSpy = vi.spyOn(window, 'setTimeout');
     const { rerender } = renderContainer();
     fireEvent.click(await screen.findByRole('button', { name: 'Importar recorrido desde Strava' }));
-    const signal = vi.mocked(lab.refreshActivityStreams).mock.calls[0]?.[2];
+    const signal = vi.mocked(lab.refreshActivityStreams).mock.calls[0]?.[1];
     rerender(
       <MemoryRouter>
         <ActivityDetailContainer activityId="456" />
@@ -114,11 +112,7 @@ describe('ActivityDetailContainer', () => {
     resolveRefresh({} as Awaited<ReturnType<typeof lab.refreshActivityStreams>>);
     expect(await screen.findByTestId('map-view')).toBeInTheDocument();
     await waitFor(() =>
-      expect(lab.fetchActivityStreams).toHaveBeenLastCalledWith(
-        'tok',
-        '456',
-        expect.any(AbortSignal),
-      ),
+      expect(lab.fetchActivityStreams).toHaveBeenLastCalledWith('456', expect.any(AbortSignal)),
     );
     expect(screen.queryByText(/Importación en curso/)).not.toBeInTheDocument();
     expect(setTimeoutSpy.mock.calls.some(([, ms]) => ms === 5000)).toBe(false);
@@ -130,12 +124,6 @@ describe('ActivityDetailContainer', () => {
     renderContainer();
     expect(await screen.findByText('Error 500: boom')).toBeInTheDocument();
     expect(await screen.findByTestId('map-view')).toBeInTheDocument();
-  });
-
-  it('asks for a token when none is configured', async () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', '');
-    renderContainer();
-    expect(await screen.findByRole('alert')).toHaveTextContent('VITE_AUTH_TOKEN');
   });
 });
 

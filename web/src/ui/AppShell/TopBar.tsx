@@ -51,9 +51,11 @@ export interface TopBarProps {
   now?: Date;
   /** Initials shown inside the avatar circle. Empty string renders the dot. */
   avatarInitials?: string;
+  /** Account control (e.g. Clerk's user menu); replaces the static avatar. */
+  account?: ReactNode;
 }
 
-export function TopBar({ lastSync, now, avatarInitials = '' }: TopBarProps) {
+export function TopBar({ lastSync, now, avatarInitials = '', account }: TopBarProps) {
   return (
     <header className={styles.bar} role="banner">
       <Link to="/rutas" className={styles.brand} aria-label="Ir a rutas">
@@ -90,9 +92,11 @@ export function TopBar({ lastSync, now, avatarInitials = '' }: TopBarProps) {
 
       <div className={styles.right}>
         <SyncStatusChip lastSync={lastSync} {...(now !== undefined ? { now } : {})} />
-        <span className={styles.avatar} data-testid="avatar" aria-label="Tu perfil">
-          {avatarInitials || ''}
-        </span>
+        {account ?? (
+          <span className={styles.avatar} data-testid="avatar" aria-label="Tu perfil">
+            {avatarInitials || ''}
+          </span>
+        )}
       </div>
     </header>
   );

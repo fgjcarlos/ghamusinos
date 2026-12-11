@@ -9,6 +9,7 @@
  * message when the backend sends a problem+json body.
  */
 
+import { apiFetch } from './http';
 import { ApiError, type ProblemDetailShape } from './types';
 
 const BASE_URL = '/api/v1';
@@ -68,10 +69,6 @@ export interface ActivityStreamsRefreshResponse {
   queued_at: string;
 }
 
-function makeAuthHeader(token: string): HeadersInit {
-  return { Authorization: `Bearer ${token}` };
-}
-
 function parseProblemDetail(body: unknown): string | null {
   if (!body || typeof body !== 'object') return null;
   const problem = body as ProblemDetailShape;
@@ -101,36 +98,34 @@ async function jsonResponse<T>(response: Response): Promise<T> {
   throw new ApiError(response.status, message);
 }
 
-function getInit(token: string, signal?: AbortSignal): RequestInit {
-  const init: RequestInit = { method: 'GET', headers: makeAuthHeader(token) };
+function getInit(signal?: AbortSignal): RequestInit {
+  const init: RequestInit = { method: 'GET' };
   if (signal) init.signal = signal;
   return init;
 }
 
 /** Forecast at four strategic points of a stored track. */
 export async function fetchTrackWeather(
-  token: string,
   trackId: string,
   at: string,
   signal?: AbortSignal,
 ): Promise<TrackWeatherResponse> {
   const params = new URLSearchParams({ at });
-  const response = await fetch(
+  const response = await apiFetch(
     `${BASE_URL}/gpx/${encodeURIComponent(trackId)}/weather?${params.toString()}`,
-    getInit(token, signal),
+    getInit(signal),
   );
   return jsonResponse<TrackWeatherResponse>(response);
 }
 
 /** OSM surface/technicality segments for a stored track. */
 export async function fetchTrackTerrain(
-  token: string,
   trackId: string,
   signal?: AbortSignal,
 ): Promise<TrackTerrainResponse> {
-  const response = await fetch(
+  const response = await apiFetch(
     `${BASE_URL}/gpx/${encodeURIComponent(trackId)}/terrain`,
-    getInit(token, signal),
+    getInit(signal),
   );
   return jsonResponse<TrackTerrainResponse>(response);
 }
@@ -140,26 +135,24 @@ export async function fetchTrackTerrain(
  * or `latlng` is missing; callers map that status to the refresh action.
  */
 export async function fetchActivityStreams(
-  token: string,
   activityExternalId: string,
   signal?: AbortSignal,
 ): Promise<ActivityStreamsResponse> {
-  const response = await fetch(
+  const response = await apiFetch(
     `${BASE_URL}/activities/${encodeURIComponent(activityExternalId)}/streams`,
-    getInit(token, signal),
+    getInit(signal),
   );
   return jsonResponse<ActivityStreamsResponse>(response);
 }
 
 /** Enqueue a Strava streams re-import for one owned activity. */
 export async function refreshActivityStreams(
-  token: string,
   activityExternalId: string,
   signal?: AbortSignal,
 ): Promise<ActivityStreamsRefreshResponse> {
-  const response = await fetch(
+  const response = await apiFetch(
     `${BASE_URL}/activities/${encodeURIComponent(activityExternalId)}/streams/refresh`,
-    { method: 'POST', headers: makeAuthHeader(token), ...(signal ? { signal } : {}) },
+    { method: 'POST', ...(signal ? { signal } : {}) },
   );
   return jsonResponse<ActivityStreamsRefreshResponse>(response);
 }
@@ -197,15 +190,14 @@ export interface ActivityClimbsResponse {
 
 /** The climbs with the most D+ of one activity, ordered by D+ descending. */
 export async function fetchActivityClimbs(
-  token: string,
   activityExternalId: string,
   limit = 3,
   signal?: AbortSignal,
 ): Promise<ActivityClimbsResponse> {
   const params = new URLSearchParams({ limit: String(limit) });
-  const response = await fetch(
+  const response = await apiFetch(
     `${BASE_URL}/activities/${encodeURIComponent(activityExternalId)}/climbs?${params.toString()}`,
-    getInit(token, signal),
+    getInit(signal),
   );
   return jsonResponse<ActivityClimbsResponse>(response);
 }

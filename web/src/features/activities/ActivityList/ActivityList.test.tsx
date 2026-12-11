@@ -83,7 +83,6 @@ function makeActivity(overrides: Partial<Activity> = {}): Activity {
 describe('ActivityList', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('VITE_AUTH_TOKEN', 'test-token');
     mockedStatus.mockResolvedValue(READY);
     mockedCreate.mockResolvedValue(PENDING_ANALYSIS);
     mockedFetch.mockResolvedValue(PENDING_ANALYSIS);
@@ -216,7 +215,7 @@ describe('ActivityList', () => {
     fireEvent.click(screen.getByTestId('activity-ai-trigger'));
 
     await screen.findByTestId('ai-analysis-pending');
-    expect(mockedCreate).toHaveBeenCalledWith(expect.any(String), {
+    expect(mockedCreate).toHaveBeenCalledWith({
       kind: 'activity',
       activity_id: '0'.repeat(32),
     });

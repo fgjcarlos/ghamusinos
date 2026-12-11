@@ -2,7 +2,7 @@
 // The list itself is loaded by the page because the block selector of the
 // generate form reads the same rows.
 
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { deleteBlock, saveBlock, type Block, type BlockInput } from '../../lib/api/blocks';
 import { listRaceOptions } from '../../lib/api/races';
 import { ApiError } from '../../lib/api/types';
@@ -19,17 +19,8 @@ const describeFailure = (failure: unknown) => {
   return 'No se pudo guardar el bloque.';
 };
 
-export function BlocksPanel({
-  auth,
-  blocks,
-  onChanged,
-}: {
-  auth: string;
-  blocks: Block[];
-  onChanged: () => void;
-}) {
-  const loadRaces = useCallback((signal: AbortSignal) => listRaceOptions(auth, signal), [auth]);
-  const races = useReportsData(loadRaces);
+export function BlocksPanel({ blocks, onChanged }: { blocks: Block[]; onChanged: () => void }) {
+  const races = useReportsData(listRaceOptions);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Block | null>(null);
   const [busy, setBusy] = useState(false);
@@ -39,7 +30,7 @@ export function BlocksPanel({
     setBusy(true);
     setError('');
     try {
-      await saveBlock(auth, input, editing?.id);
+      await saveBlock(input, editing?.id);
       setCreating(false);
       setEditing(null);
       onChanged();
@@ -55,7 +46,7 @@ export function BlocksPanel({
     setBusy(true);
     setError('');
     try {
-      await deleteBlock(auth, block.id);
+      await deleteBlock(block.id);
       onChanged();
     } catch {
       setError('No se pudo borrar el bloque.');

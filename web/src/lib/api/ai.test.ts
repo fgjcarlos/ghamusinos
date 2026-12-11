@@ -6,7 +6,7 @@
 //
 // No network access: fetch is stubbed.
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   fetchAIStatus,
   createAIAnalysis,
@@ -14,6 +14,7 @@ import {
   fetchAIAnalysis,
   type AIAnalysis,
 } from './ai';
+import { setTokenGetter } from './http';
 import { ApiError } from './types';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -72,15 +73,20 @@ describe('AI API client', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubGlobal('fetch', vi.fn());
+    setTokenGetter(() => Promise.resolve('test-token'));
+  });
+
+  afterEach(() => {
+    setTokenGetter(null);
   });
 
   it('fetches the status with the bearer token', async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse(STATUS));
-    const data = await fetchAIStatus('token-123');
+    const data = await fetchAIStatus();
     expect(data).toEqual(STATUS);
     const [url, init] = callOf();
     expect(url).toBe('/api/v1/ai/status');
-    expect(init.headers).toMatchObject({ Authorization: 'Bearer token-123' });
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer test-token');
   });
 
   it('reports the global state and the consent of the current user', async () => {
@@ -93,7 +99,7 @@ describe('AI API client', () => {
         consented: false,
       }),
     );
-    const data = await fetchAIStatus('token-123');
+    const data = await fetchAIStatus();
     expect(data.enabled).toBe(false);
     expect(data.available).toBe(false);
     expect(data.status).toBe('disabled');
@@ -103,7 +109,7 @@ describe('AI API client', () => {
 
   it('requests an activity analysis with only the activity id', async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse(ANALYSIS, 202));
-    const data = await createAIAnalysis('token-123', {
+    const data = await createAIAnalysis({
       kind: 'activity',
       activity_id: '33333333-3333-3333-3333-333333333333',
     });
@@ -111,10 +117,9 @@ describe('AI API client', () => {
     const [url, init] = callOf();
     expect(url).toBe('/api/v1/ai/analyses');
     expect(init.method).toBe('POST');
-    expect(init.headers).toMatchObject({
-      Authorization: 'Bearer token-123',
-      'Content-Type': 'application/json',
-    });
+    const headers = new Headers(init.headers);
+    expect(headers.get('Authorization')).toBe('Bearer test-token');
+    expect(headers.get('Content-Type')).toBe('application/json');
     expect(bodyOf()).toEqual({
       kind: 'activity',
       activity_id: '33333333-3333-3333-3333-333333333333',
@@ -123,7 +128,7 @@ describe('AI API client', () => {
 
   it('requests a window analysis without the activity id', async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse(ANALYSIS, 202));
-    await createAIAnalysis('token-123', {
+    await createAIAnalysis({
       kind: 'load',
       window_start: '2026-01-05',
       window_days: 28,
@@ -145,10 +150,8 @@ describe('AI API client', () => {
           'ai consent required: accept the data transfer notice before requesting an analysis',
       }),
     );
-    await expect(createAIAnalysis('token-123', { kind: 'weekly' })).rejects.toBeInstanceOf(
-      ApiError,
-    );
-    await expect(createAIAnalysis('token-123', { kind: 'weekly' })).rejects.toMatchObject({
+    await expect(createAIAnalysis({ kind: 'weekly' })).rejects.toBeInstanceOf(ApiError);
+    await expect(createAIAnalysis({ kind: 'weekly' })).rejects.toMatchObject({
       status: 403,
       message: 'ai consent required: accept the data transfer notice before requesting an analysis',
     });
@@ -164,7 +167,7 @@ describe('AI API client', () => {
         errors: { kind: 'kind must be one of activity | weekly | load' },
       }),
     );
-    await expect(createAIAnalysis('token-123', { kind: 'weekly' })).rejects.toMatchObject({
+    await expect(createAIAnalysis({ kind: 'weekly' })).rejects.toMatchObject({
       status: 422,
       fields: { kind: 'kind must be one of activity | weekly | load' },
     });
@@ -179,7 +182,7 @@ describe('AI API client', () => {
         detail: 'ai analysis unavailable: the global AI flag is disabled',
       }),
     );
-    await expect(createAIAnalysis('token-123', { kind: 'weekly' })).rejects.toMatchObject({
+    await expect(createAIAnalysis({ kind: 'weekly' })).rejects.toMatchObject({
       status: 503,
       message: 'ai analysis unavailable: the global AI flag is disabled',
     });
@@ -187,7 +190,7 @@ describe('AI API client', () => {
 
   it('lists the analyses of the current user', async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse({ data: [ANALYSIS], limit: 20 }));
-    const data = await listAIAnalyses('token-123');
+    const data = await listAIAnalyses();
     expect(data.data).toHaveLength(1);
     expect(data.limit).toBe(20);
     const [url, init] = callOf();
@@ -197,18 +200,14 @@ describe('AI API client', () => {
 
   it('forwards the requested limit', async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse({ data: [], limit: 5 }));
-    await listAIAnalyses('token-123', { limit: 5 });
+    await listAIAnalyses({ limit: 5 });
     const [url] = callOf();
     expect(url).toBe('/api/v1/ai/analyses?limit=5');
   });
 
   it('fetches one analysis by kind and scope', async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse(ANALYSIS));
-    const data = await fetchAIAnalysis(
-      'token-123',
-      'activity',
-      'activity:33333333-3333-3333-3333-333333333333',
-    );
+    const data = await fetchAIAnalysis('activity', 'activity:33333333-3333-3333-3333-333333333333');
     expect(data.id).toBe(ANALYSIS.id);
     const [url] = callOf();
     expect(url).toBe(
@@ -225,9 +224,10 @@ describe('AI API client', () => {
         detail: 'analysis not found',
       }),
     );
-    await expect(
-      fetchAIAnalysis('token-123', 'activity', 'activity:missing'),
-    ).rejects.toMatchObject({ status: 404, message: 'analysis not found' });
+    await expect(fetchAIAnalysis('activity', 'activity:missing')).rejects.toMatchObject({
+      status: 404,
+      message: 'analysis not found',
+    });
   });
 
   it('exposes the safe error code and message of a failed analysis', async () => {
@@ -239,7 +239,7 @@ describe('AI API client', () => {
         error_message: 'El proveedor de IA no respondió a tiempo.',
       }),
     );
-    const data = await fetchAIAnalysis('token-123', 'activity', ANALYSIS.scope);
+    const data = await fetchAIAnalysis('activity', ANALYSIS.scope);
     expect(data.status).toBe('failed');
     expect(data.error_code).toBe('provider_timeout');
     expect(data.error_message).toBe('El proveedor de IA no respondió a tiempo.');
