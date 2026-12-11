@@ -118,6 +118,19 @@ Todas las peticiones a `/api` pasan por `apiFetch` (`web/src/lib/api/http.ts`), 
 
 **Para probar el login real en local**, crea una instancia de desarrollo en el dashboard de Clerk y pon en `.env` `CLERK_JWKS_URL`, `CLERK_ISSUER` y `CLERK_PUBLISHABLE_KEY` (`pk_test_…`), sin `AUTH_DISABLED`. Las instancias de desarrollo admiten `localhost`, y con `make web-dev` el servidor de Vite reenvía `/api/config` al backend como el resto de `/api`. Para entrar, tu email necesita una invitación activa en la base de datos.
 
+**Claims del token de sesión (obligatorio).** El backend lee `email` y `name` del token de sesión de Clerk para buscar la invitación y crear el usuario, y Clerk no los incluye por defecto. En el dashboard de Clerk → **Configure → Sessions → Customize session token** (no «JWT templates»), pon en *Claims*:
+
+```json
+{
+  "email": "{{user.primary_email_address}}",
+  "name": "{{user.full_name}}"
+}
+```
+
+Sin ellos cualquier usuario ve la pantalla de «sin acceso» aunque tenga invitación. Tras guardarlos, quien ya tuviera sesión debe cerrarla y volver a entrar.
+
+**Invitaciones.** `DATABASE_URL=... go run ./cmd/invites create --email persona@ejemplo.com --expires-in 30d` crea la invitación; el usuario no necesita el token que imprime: al entrar con ese email se activa sola. Si además quieres cerrar el registro en Clerk, usa *Configure → Restrictions → Sign-up mode → Restricted* e invita también desde Clerk (*Users → Invite*) con la redirect URL `https://<tu-dominio>/registro`.
+
 
 
 Los tests unitarios (Vitest + jsdom) sustituyen MapLibre por un doble porque jsdom no tiene WebGL. Lo que solo se ve con un mapa real (resaltado y encuadre de subidas, clic en el tramo, orden de la tarjeta y el mapa en móvil) se prueba con Playwright en `web/e2e/` (issue #393). El proyecto `pwa` (#368) compila la app en `web/e2e/.pwa-dist`, la sirve con `vite preview` y comprueba el manifiesto, el service worker y el modo sin conexión (`pnpm e2e --project=pwa`).
