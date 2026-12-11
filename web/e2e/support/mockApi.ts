@@ -163,6 +163,47 @@ export async function mockApi(p: Page) {
       if (path === '/api/v1/reports') return json(page([]));
       if (path === '/api/v1/sync/status')
         return route.fulfill({ status: 404, json: { status: 404 } });
+      if (path === '/api/v1/me/tokens' && route.request().method() === 'POST')
+        return route.fulfill({
+          status: 201,
+          json: {
+            id: 'tok9',
+            name: 'Móvil',
+            prefix: 'ghm_Q1w2',
+            scope: 'read',
+            expires_at: '2027-03-11T00:00:00Z',
+            last_used_at: null,
+            revoked_at: null,
+            created_at: '2026-12-11T00:00:00Z',
+            // Fake, low-entropy on purpose: secret scanners must not flag it.
+            secret: `ghm_${'x'.repeat(43)}`,
+          },
+        });
+      if (path === '/api/v1/me/tokens')
+        return json({
+          items: [
+            {
+              id: 'tok1',
+              name: 'Claude Code en el portátil con un nombre largo',
+              prefix: 'ghm_AbCd',
+              scope: 'write',
+              expires_at: '2099-03-01T00:00:00Z',
+              last_used_at: '2026-12-10T09:00:00Z',
+              revoked_at: null,
+              created_at: '2026-12-01T00:00:00Z',
+            },
+            {
+              id: 'tok2',
+              name: 'Desktop',
+              prefix: 'ghm_XyZw',
+              scope: 'read',
+              expires_at: null,
+              last_used_at: null,
+              revoked_at: '2026-12-05T00:00:00Z',
+              created_at: '2026-11-01T00:00:00Z',
+            },
+          ],
+        });
       if (path === '/api/v1/me/preferences')
         return json({
           hr_max: 186,
