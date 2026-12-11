@@ -1,12 +1,21 @@
 /**
  * Path to return to after signing in, taken from the `desde` query param.
- * Only same-origin absolute paths are accepted ("/x", not "//evil.com" or
- * "https://…"), and the auth pages themselves fall back to "/".
+ * The value is resolved the way the browser would resolve it, so tricks
+ * such as "/\t/evil.com" (the URL parser drops tabs and newlines, leaving
+ * "//evil.com") cannot leave the origin. Anything that is not a path on
+ * this origin, and the auth pages themselves, fall back to "/".
  */
-export function safeRedirectPath(raw: string | null): string {
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) return '/';
-  if (/^\/(entrar|registro)(\/|$|\?)/.test(raw)) return '/';
-  return raw;
+export function safeRedirectPath(raw: string | null, origin = window.location.origin): string {
+  if (!raw || !raw.startsWith('/')) return '/';
+  let url: URL;
+  try {
+    url = new URL(raw, origin);
+  } catch {
+    return '/';
+  }
+  if (url.origin !== origin) return '/';
+  if (/^\/(entrar|registro)(\/|$)/.test(url.pathname)) return '/';
+  return url.pathname + url.search + url.hash;
 }
 
 /** Sign-in URL that brings the user back to `path` afterwards. */

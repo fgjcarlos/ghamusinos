@@ -19,10 +19,16 @@ export function setTokenGetter(getter: TokenGetter | null): void {
   tokenGetter = getter ?? noToken;
 }
 
-/** fetch() with the current session token, if there is one. */
+/**
+ * fetch() with the current session token, if there is one. The token only
+ * goes to this app's own API ("/api/…" paths): a URL anywhere else never
+ * carries it, even if a caller passes one by mistake.
+ */
 export async function apiFetch(input: string, init: RequestInit = {}): Promise<Response> {
-  const token = await tokenGetter();
   const headers = new Headers(init.headers);
-  if (token) headers.set('Authorization', `Bearer ${token}`);
+  if (input.startsWith('/api/')) {
+    const token = await tokenGetter();
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+  }
   return fetch(input, { ...init, headers });
 }

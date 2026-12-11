@@ -33,9 +33,9 @@ describe('apiFetch', () => {
     const getter = vi.fn().mockResolvedValueOnce('t1').mockResolvedValueOnce('t2');
     setTokenGetter(getter);
 
-    await apiFetch('/a');
+    await apiFetch('/api/a');
     expect(lastHeaders(fetchSpy).get('Authorization')).toBe('Bearer t1');
-    await apiFetch('/b');
+    await apiFetch('/api/b');
     expect(lastHeaders(fetchSpy).get('Authorization')).toBe('Bearer t2');
   });
 
@@ -43,12 +43,23 @@ describe('apiFetch', () => {
     const fetchSpy = vi.fn().mockImplementation(() => Promise.resolve(new Response('{}')));
     vi.stubGlobal('fetch', fetchSpy);
 
-    await apiFetch('/a');
+    await apiFetch('/api/a');
     expect(lastHeaders(fetchSpy).has('Authorization')).toBe(false);
 
     setTokenGetter(() => Promise.resolve(null));
-    await apiFetch('/b');
+    await apiFetch('/api/b');
     expect(lastHeaders(fetchSpy).has('Authorization')).toBe(false);
+  });
+
+  it('never sends the token outside the app API', async () => {
+    const fetchSpy = vi.fn().mockImplementation(() => Promise.resolve(new Response('{}')));
+    vi.stubGlobal('fetch', fetchSpy);
+    setTokenGetter(() => Promise.resolve('session-jwt'));
+
+    for (const url of ['https://evil.example/api/v1/me', '//evil.example/api/', '/strava/x']) {
+      await apiFetch(url);
+      expect(lastHeaders(fetchSpy).has('Authorization')).toBe(false);
+    }
   });
 
   it('keeps the abort signal and method', async () => {

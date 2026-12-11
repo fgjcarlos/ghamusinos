@@ -6,12 +6,19 @@ describe('safeRedirectPath', () => {
     expect(safeRedirectPath('/actividades/42?tab=mapa#x')).toBe('/actividades/42?tab=mapa#x');
   });
 
-  it.each([null, '', 'https://evil.example', '//evil.example', '/\\evil.example', 'actividades'])(
-    'falls back to / for %s',
-    (raw) => {
-      expect(safeRedirectPath(raw)).toBe('/');
-    },
-  );
+  it.each([
+    null,
+    '',
+    'https://evil.example',
+    '//evil.example',
+    '/\\evil.example',
+    '/\t/evil.example',
+    '/\n/evil.example',
+    '/\t\\evil.example',
+    'actividades',
+  ])('falls back to / for %s', (raw) => {
+    expect(safeRedirectPath(raw)).toBe('/');
+  });
 
   it('does not send the user back to the auth pages', () => {
     expect(safeRedirectPath('/entrar')).toBe('/');
