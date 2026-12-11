@@ -1,6 +1,6 @@
 // TDD contract for RouteDetailContainer (issue 157).
 // TDD: tests drive the state machine. getGpxTrack is mocked so we can
-// exercise loading / no-token / 404 / 500 / ready without a backend.
+// exercise loading / 404 / 500 / ready without a backend.
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -67,14 +67,12 @@ function makeDetail(overrides: Partial<GpxTrackSummary['track']> = {}): StoredTr
 }
 
 beforeEach(() => {
-  vi.unstubAllEnvs();
   vi.resetAllMocks();
 });
 
 describe('RouteDetailContainer', () => {
   it('renders the loading skeleton on first render', () => {
     mockedGetGpxTrack.mockReturnValue(new Promise(() => undefined)); // never resolves
-    vi.stubEnv('VITE_AUTH_TOKEN', 'tok');
     render(
       <MemoryRouter>
         <RouteDetailContainer trackId="track-1" />
@@ -83,21 +81,7 @@ describe('RouteDetailContainer', () => {
     expect(screen.getByTestId('route-detail-status-loading')).toBeInTheDocument();
   });
 
-  it('renders no-token state when VITE_AUTH_TOKEN is empty', async () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', '');
-    render(
-      <MemoryRouter>
-        <RouteDetailContainer trackId="track-1" />
-      </MemoryRouter>,
-    );
-    await waitFor(() => {
-      expect(screen.getByTestId('route-detail-status-no-token')).toBeInTheDocument();
-    });
-    expect(mockedGetGpxTrack).not.toHaveBeenCalled();
-  });
-
   it('renders 404 state when the backend returns 404', async () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', 'tok');
     mockedGetGpxTrack.mockRejectedValue(new ApiError(404, 'not found'));
     render(
       <MemoryRouter>
@@ -111,7 +95,6 @@ describe('RouteDetailContainer', () => {
   });
 
   it('renders error state on 500', async () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', 'tok');
     mockedGetGpxTrack.mockRejectedValue(new ApiError(500, 'boom'));
     render(
       <MemoryRouter>
@@ -125,7 +108,6 @@ describe('RouteDetailContainer', () => {
   });
 
   it('renders ready state with normalized data on success', async () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', 'tok');
     mockedGetGpxTrack.mockResolvedValue(
       makeDetail({
         name: 'Subida al Torrico',
@@ -154,7 +136,6 @@ describe('RouteDetailContainer', () => {
   });
 
   it('shows the empty-map region for a ready track with one point', async () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', 'tok');
     mockedGetGpxTrack.mockResolvedValue(makeDetail({ points: [{ lat: 40.4, lng: -3.7 }] }));
     render(
       <MemoryRouter>
@@ -166,7 +147,6 @@ describe('RouteDetailContainer', () => {
   });
 
   it('surfaces climb-derived fields from the GET response, not the upload body (PR2 #15)', async () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', 'tok');
     // uploadGpx is intentionally stubbed to return only an id — the SPA
     // contract is Promise<{ id: string }>; the new climb-derived fields
     // are persisted by PR1 and rehydrated from GET /api/v1/gpx/{id}.
@@ -209,6 +189,6 @@ describe('RouteDetailContainer', () => {
     // because uploadGpx is mocked and never wired to a real fetch.
     expect(mockedUploadGpx).not.toHaveBeenCalled();
     // And getGpxTrack IS called with the URL trackId.
-    expect(mockedGetGpxTrack).toHaveBeenCalledWith('tok', 'track-1', expect.anything());
+    expect(mockedGetGpxTrack).toHaveBeenCalledWith('track-1', expect.anything());
   });
 });

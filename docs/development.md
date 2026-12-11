@@ -107,7 +107,18 @@ Existe un tercer job, `release`, que depende de `backend` y `frontend`. En un mi
 
 Para probarlo sin clonar el repo: abrir la página de la run del job `release` en GitHub Actions y bajar el artefacto. Es el mismo binario que la SPA embebida y, por tanto, el que se desplegaría. Sin firma ni SBOM todavía — eso entra cuando haya releases que publicar.
 
-## Tests e2e del frontend
+## Inicio de sesión (Clerk)
+
+La SPA inicia sesión con Clerk (issue #306). Al arrancar pide `GET /api/config`, una ruta pública, y según la respuesta:
+
+- **`mode: "clerk"`**: monta `ClerkProvider` con la `CLERK_PUBLISHABLE_KEY` del servidor. Las rutas privadas redirigen a `/entrar` (y `/registro` para crear cuenta), y tras entrar se vuelve a la página de origen (`/entrar?desde=…`). Si Clerk autentica a alguien sin invitación, el backend responde 403 y la SPA muestra una pantalla de «sin acceso» con un botón para cerrar sesión.
+- **`mode: "disabled"`** (servidor con `AUTH_DISABLED=true`): no hay login ni cabecera `Authorization`. Es el modo más rápido para desarrollar en local sin cuenta de Clerk.
+
+Todas las peticiones a `/api` pasan por `apiFetch` (`web/src/lib/api/http.ts`), que añade `Authorization: Bearer <token>` con el `getToken()` de Clerk. Clerk renueva el token de sesión, que caduca en un minuto, así que ningún componente maneja tokens. La clave se lee en tiempo de ejecución: el mismo binario sirve para cualquier entorno, y no hace falta recompilar el frontend para cambiarla.
+
+**Para probar el login real en local**, crea una instancia de desarrollo en el dashboard de Clerk y pon en `.env` `CLERK_JWKS_URL`, `CLERK_ISSUER` y `CLERK_PUBLISHABLE_KEY` (`pk_test_…`), sin `AUTH_DISABLED`. Las instancias de desarrollo admiten `localhost`, y con `make web-dev` el servidor de Vite reenvía `/api/config` al backend como el resto de `/api`. Para entrar, tu email necesita una invitación activa en la base de datos.
+
+
 
 Los tests unitarios (Vitest + jsdom) sustituyen MapLibre por un doble porque jsdom no tiene WebGL. Lo que solo se ve con un mapa real (resaltado y encuadre de subidas, clic en el tramo, orden de la tarjeta y el mapa en móvil) se prueba con Playwright en `web/e2e/` (issue #393).
 

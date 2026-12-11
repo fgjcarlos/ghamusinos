@@ -15,8 +15,7 @@ export interface CardiacDriftPanelContainerProps {
 }
 
 export function CardiacDriftPanelContainer({ from, to }: CardiacDriftPanelContainerProps) {
-  const token = import.meta.env.VITE_AUTH_TOKEN || '';
-  const { data, loading, error } = useCardiacDrift(token, from, to);
+  const { data, loading, error } = useCardiacDrift(from, to);
 
   if (loading) {
     return (

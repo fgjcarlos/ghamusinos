@@ -8,8 +8,7 @@
  *   - GET  /ai/analyses  → AIAnalysisListResponse (the user's analyses)
  *   - GET  /ai/analyses?kind=&scope= → AIAnalysis (one analysis, 404 if missing)
  *
- * Every function takes the bearer token as a parameter (no auth layer is
- * installed yet — same convention as ./profile.ts and ./dashboard.ts).
+ * Requests go through apiFetch (./http), which adds the session token.
  * Failures are raised as ApiError so the containers can map them to a
  * message.
  *
@@ -18,18 +17,10 @@
  * `window_days`, because the API rejects a body that mixes them.
  */
 
+import { apiFetch } from './http';
 import { ApiError, type ProblemDetailShape } from './types';
 
 const BASE_URL = '/api/v1';
-
-/**
- * makeAuthHeader creates the Authorization header with the bearer token.
- */
-function makeAuthHeader(token: string): HeadersInit {
-  return {
-    Authorization: `Bearer ${token}`,
-  };
-}
 
 /**
  * parseProblemDetail returns a human-readable detail string for an
@@ -178,10 +169,9 @@ function analysisRequestBody(request: AIAnalysisRequest): Record<string, unknown
  *
  * 200 → AIStatusResponse. Throws ApiError on non-2xx.
  */
-export async function fetchAIStatus(token: string): Promise<AIStatusResponse> {
-  const res = await fetch(`${BASE_URL}/ai/status`, {
+export async function fetchAIStatus(): Promise<AIStatusResponse> {
+  const res = await apiFetch(`${BASE_URL}/ai/status`, {
     method: 'GET',
-    headers: makeAuthHeader(token),
   });
   return jsonResponse<AIStatusResponse>(res);
 }
@@ -195,13 +185,10 @@ export async function fetchAIStatus(token: string): Promise<AIStatusResponse> {
  * 422 → ApiError with the field-level `errors` of the problem detail.
  * 503 → ApiError when the AI is off, not available or the queue is down.
  */
-export async function createAIAnalysis(
-  token: string,
-  request: AIAnalysisRequest,
-): Promise<AIAnalysis> {
-  const res = await fetch(`${BASE_URL}/ai/analyses`, {
+export async function createAIAnalysis(request: AIAnalysisRequest): Promise<AIAnalysis> {
+  const res = await apiFetch(`${BASE_URL}/ai/analyses`, {
     method: 'POST',
-    headers: { ...makeAuthHeader(token), 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(analysisRequestBody(request)),
   });
   return jsonResponse<AIAnalysis>(res);
@@ -211,16 +198,14 @@ export async function createAIAnalysis(
  * listAIAnalyses lists the analyses of the authenticated user, most recent
  * first. The server applies a bounded limit (20 by default, 100 at most).
  */
-export async function listAIAnalyses(
-  token: string,
-  options?: { limit?: number },
-): Promise<AIAnalysisListResponse> {
+export async function listAIAnalyses(options?: {
+  limit?: number;
+}): Promise<AIAnalysisListResponse> {
   const params = new URLSearchParams();
   if (options?.limit !== undefined) params.set('limit', String(options.limit));
   const query = params.toString();
-  const res = await fetch(`${BASE_URL}/ai/analyses${query ? `?${query}` : ''}`, {
+  const res = await apiFetch(`${BASE_URL}/ai/analyses${query ? `?${query}` : ''}`, {
     method: 'GET',
-    headers: makeAuthHeader(token),
   });
   return jsonResponse<AIAnalysisListResponse>(res);
 }
@@ -229,15 +214,10 @@ export async function listAIAnalyses(
  * fetchAIAnalysis reads one analysis of the authenticated user by kind and
  * scope. Throws ApiError with status 404 when it does not exist.
  */
-export async function fetchAIAnalysis(
-  token: string,
-  kind: AIAnalysisKind,
-  scope: string,
-): Promise<AIAnalysis> {
+export async function fetchAIAnalysis(kind: AIAnalysisKind, scope: string): Promise<AIAnalysis> {
   const params = new URLSearchParams({ kind, scope });
-  const res = await fetch(`${BASE_URL}/ai/analyses?${params.toString()}`, {
+  const res = await apiFetch(`${BASE_URL}/ai/analyses?${params.toString()}`, {
     method: 'GET',
-    headers: makeAuthHeader(token),
   });
   return jsonResponse<AIAnalysis>(res);
 }

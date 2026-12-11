@@ -21,7 +21,6 @@ import { ef, kindLabel, localDay, pace, percent, periodLabel } from './report-fo
 import { useReportsData } from './useReports';
 import styles from './Reports.module.css';
 
-const token = () => import.meta.env.VITE_AUTH_TOKEN || '';
 const POLL_MS = 2000;
 const MAX_POLLS = 5;
 const kindOptions: { value: ReportKind; label: string }[] = [
@@ -31,7 +30,6 @@ const kindOptions: { value: ReportKind; label: string }[] = [
 ];
 
 export function ReportsPage() {
-  const auth = token();
   const [kind, setKind] = useState<ReportKind>('week');
   const [date, setDate] = useState(localDay);
   const [blockId, setBlockId] = useState('');
@@ -41,12 +39,9 @@ export function ReportsPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
 
-  const loadList = useCallback(
-    (signal: AbortSignal) => listReports(auth, kind, signal),
-    [auth, kind],
-  );
+  const loadList = useCallback((signal: AbortSignal) => listReports(kind, signal), [kind]);
   const { result: list, refresh: refreshList } = useReportsData(loadList);
-  const loadBlocks = useCallback((signal: AbortSignal) => listBlocks(auth, 100, 0, signal), [auth]);
+  const loadBlocks = useCallback((signal: AbortSignal) => listBlocks(100, 0, signal), []);
   const { result: blockList, refresh: refreshBlocks } = useReportsData(loadBlocks);
 
   // Counting refreshes (not arrivals) keeps the bound exact: a stale list
@@ -88,7 +83,7 @@ export function ReportsPage() {
     try {
       const input: GenerateReportInput =
         kind === 'block' ? { kind, block_id: blockId } : { kind, date };
-      const queued = await generateReport(auth, input);
+      const queued = await generateReport(input);
       setPending(queued);
       setPolls(0);
       refreshList();
@@ -210,7 +205,7 @@ export function ReportsPage() {
           ))}
       </section>
 
-      {selected && <ReportDetailPanel key={selected} auth={auth} id={selected} />}
+      {selected && <ReportDetailPanel key={selected} id={selected} />}
 
       <section aria-labelledby="blocks-title">
         <h2 id="blocks-title">Bloques de entrenamiento</h2>
@@ -224,9 +219,7 @@ export function ReportsPage() {
             </Button>
           </div>
         )}
-        {blockList.phase === 'ready' && (
-          <BlocksPanel auth={auth} blocks={blocks} onChanged={refreshBlocks} />
-        )}
+        {blockList.phase === 'ready' && <BlocksPanel blocks={blocks} onChanged={refreshBlocks} />}
       </section>
     </section>
   );

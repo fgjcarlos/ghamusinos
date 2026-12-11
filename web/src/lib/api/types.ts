@@ -3,7 +3,7 @@
  *
  * Note: pgtype serialization produces wrapper objects for UUID, Numeric, and Int2.
  * This is a known limitation that should be fixed in the backend DTO layer.
- * TODO(#90): flatten API response in backend to return clean scalar types.
+ * Flattening them in the backend is tracked in #398.
  */
 
 /**

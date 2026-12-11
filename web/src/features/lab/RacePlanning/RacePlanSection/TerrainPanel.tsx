@@ -5,12 +5,11 @@ import { surfaceLabel } from './format';
 import styles from './RacePlanSection.module.css';
 
 export interface TerrainPanelProps {
-  token: string;
   trackId: string;
 }
 
-export function TerrainPanel({ token, trackId }: TerrainPanelProps) {
-  const { data, loading, error, load } = useTrackTerrain(token, trackId);
+export function TerrainPanel({ trackId }: TerrainPanelProps) {
+  const { data, loading, error, load } = useTrackTerrain(trackId);
 
   const hasSegments = data !== null && data.available && data.segments.length > 0;
   const noData = data !== null && (!data.available || data.segments.length === 0);

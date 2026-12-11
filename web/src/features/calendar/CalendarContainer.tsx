@@ -61,7 +61,6 @@ export interface CalendarContainerProps {
 }
 
 export function CalendarContainer({ now = new Date() }: CalendarContainerProps) {
-  const token = import.meta.env.VITE_AUTH_TOKEN || '';
   const [zone, setZone] = useState('');
   const [anchor, setAnchor] = useState<string | null>(null);
   const [view, setView] = useState<View>('month');
@@ -88,18 +87,14 @@ export function CalendarContainer({ now = new Date() }: CalendarContainerProps) 
   // una zona invalida o un fallo de preferencias caen a UTC (no es un
   // fallo del calendario).
   useEffect(() => {
-    if (!token) {
-      setZone('UTC');
-      return;
-    }
     let alive = true;
-    getPreferences(token)
+    getPreferences()
       .then((prefs) => alive && setZone(resolveZone(prefs.timezone)))
       .catch(() => alive && setZone('UTC'));
     return () => {
       alive = false;
     };
-  }, [token]);
+  }, []);
 
   useEffect(() => {
     if (zone && anchor === null) setAnchor(todayKey(now, zone));
@@ -115,7 +110,7 @@ export function CalendarContainer({ now = new Date() }: CalendarContainerProps) 
 
   const performLoad = useCallback(
     async (signal?: AbortSignal) => {
-      if (!token || !from || !to) return;
+      if (!from || !to) return;
       const current = ++requestId.current;
       setLoading(true);
       setLoadError('');
@@ -123,12 +118,12 @@ export function CalendarContainer({ now = new Date() }: CalendarContainerProps) 
         const data: Workout[] = [];
         let offset = 0;
         for (;;) {
-          const result = await listWorkouts(token, from, to, PAGE_SIZE, offset, signal);
+          const result = await listWorkouts(from, to, PAGE_SIZE, offset, signal);
           data.push(...result.data);
           if (!result.has_next || result.data.length === 0) break;
           offset += result.data.length;
         }
-        const feed = await listCalendarActivities(token, from, to, signal);
+        const feed = await listCalendarActivities(from, to, signal);
         if (!mounted.current || current !== requestId.current) return;
         setSessions(data);
         setActivities(feed.activities);
@@ -141,15 +136,15 @@ export function CalendarContainer({ now = new Date() }: CalendarContainerProps) 
         setLoading(false);
       }
     },
-    [token, from, to],
+    [from, to],
   );
 
   useEffect(() => {
-    if (!token || !from || !to) return;
+    if (!from || !to) return;
     const controller = new AbortController();
     void performLoad(controller.signal);
     return () => controller.abort();
-  }, [performLoad, retryKey, token, from, to]);
+  }, [performLoad, retryKey, from, to]);
 
   const withReload = async (action: () => Promise<unknown>, failure: string) => {
     if (pending) return;
@@ -166,29 +161,23 @@ export function CalendarContainer({ now = new Date() }: CalendarContainerProps) 
   };
 
   const move = (id: string, date: string) =>
-    withReload(
-      () => updateWorkout(token, id, { scheduled_on: date }),
-      'No se pudo mover la sesión.',
-    );
+    withReload(() => updateWorkout(id, { scheduled_on: date }), 'No se pudo mover la sesión.');
   const changeStatus = (id: string, status: WorkoutStatus) =>
-    withReload(() => updateWorkout(token, id, { status }), 'No se pudo cambiar el estado.');
+    withReload(() => updateWorkout(id, { status }), 'No se pudo cambiar el estado.');
   const link = (sessionId: string, activityId: string) =>
     withReload(
-      () => linkWorkoutActivity(token, sessionId, activityId),
+      () => linkWorkoutActivity(sessionId, activityId),
       'No se pudo vincular la actividad.',
     );
   const unlink = (sessionId: string) =>
-    withReload(
-      () => unlinkWorkoutActivity(token, sessionId),
-      'No se pudo desvincular la actividad.',
-    );
+    withReload(() => unlinkWorkoutActivity(sessionId), 'No se pudo desvincular la actividad.');
   const create = async (input: WorkoutInput) => {
     if (pending) return;
     setPending(true);
     setActionError('');
     let saved = false;
     try {
-      await createWorkout(token, input);
+      await createWorkout(input);
       saved = true;
       setRetryKey((key) => key + 1);
     } catch (reason) {
@@ -291,11 +280,6 @@ export function CalendarContainer({ now = new Date() }: CalendarContainerProps) 
         </button>
       </nav>
       <h2 className={styles.period}>{period}</h2>
-      {!token && (
-        <div className={styles.error} role="alert">
-          No se encontró token de autenticación. Configura <code>VITE_AUTH_TOKEN</code>.
-        </div>
-      )}
       {actionError && (
         <div className={styles.error} role="alert">
           {actionError}
@@ -309,9 +293,8 @@ export function CalendarContainer({ now = new Date() }: CalendarContainerProps) 
           </button>
         </div>
       )}
-      {token && from && to && (
+      {from && to && (
         <CalendarComparison
-          token={token}
           from={from}
           to={to}
           group={view === 'week' ? 'day' : 'week'}
@@ -329,7 +312,7 @@ export function CalendarContainer({ now = new Date() }: CalendarContainerProps) 
           />
         </section>
       )}
-      {loading && token && sessions.length === 0 && activities.length === 0 ? (
+      {loading && sessions.length === 0 && activities.length === 0 ? (
         <div className={styles.skeleton} role="status" aria-busy="true">
           Cargando calendario…
           <span />

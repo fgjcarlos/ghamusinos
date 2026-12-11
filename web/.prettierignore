@@ -23,3 +23,6 @@ pnpm-debug.log*
 # Editor
 .vscode
 .idea
+# Playwright
+test-results
+playwright-report

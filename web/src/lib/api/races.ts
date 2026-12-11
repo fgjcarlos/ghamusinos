@@ -1,3 +1,4 @@
+import { apiFetch } from './http';
 import { ApiError } from './types';
 import { listGpxTracks } from './gpx';
 import type { WorkoutStatus } from './workout-types';
@@ -46,31 +47,29 @@ interface RacePage {
 const base = '/api/v1/races';
 const racePath = (id: string) => `${base}/${encodeURIComponent(id)}`;
 
-async function request<T>(token: string, path: string, init: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
-  headers.set('Authorization', `Bearer ${token}`);
   if (init.body) headers.set('Content-Type', 'application/json');
-  const res = await fetch(path, { ...init, headers });
+  const res = await apiFetch(path, { ...init, headers });
   if (!res.ok) throw new ApiError(res.status, `HTTP ${res.status}`);
   return res.status === 204 ? (undefined as T) : (res.json() as Promise<T>);
 }
 
 const options = (signal?: AbortSignal): RequestInit => (signal ? { signal } : {});
-export const listRaces = (token: string, limit = 20, offset = 0, signal?: AbortSignal) =>
-  request<RacePage>(token, `${base}?limit=${limit}&offset=${offset}`, options(signal));
-export const getRace = (token: string, id: string, signal?: AbortSignal) =>
-  request<RaceDetail>(token, racePath(id), options(signal));
-export const getRaceProgress = (token: string, id: string, signal?: AbortSignal) =>
-  request<RaceProgress>(token, `${racePath(id)}/progress`, options(signal));
-export const saveRace = (token: string, input: RaceInput, id?: string) =>
-  request<Race>(token, id ? racePath(id) : base, {
+export const listRaces = (limit = 20, offset = 0, signal?: AbortSignal) =>
+  request<RacePage>(`${base}?limit=${limit}&offset=${offset}`, options(signal));
+export const getRace = (id: string, signal?: AbortSignal) =>
+  request<RaceDetail>(racePath(id), options(signal));
+export const getRaceProgress = (id: string, signal?: AbortSignal) =>
+  request<RaceProgress>(`${racePath(id)}/progress`, options(signal));
+export const saveRace = (input: RaceInput, id?: string) =>
+  request<Race>(id ? racePath(id) : base, {
     method: id ? 'PUT' : 'POST',
     body: JSON.stringify(input),
   });
-export const deleteRace = (token: string, id: string) =>
-  request<void>(token, racePath(id), { method: 'DELETE' });
-export const setRaceTrack = (token: string, id: string, trackId: string, attached: boolean) =>
-  request<void>(token, `${racePath(id)}/tracks/${encodeURIComponent(trackId)}`, {
+export const deleteRace = (id: string) => request<void>(racePath(id), { method: 'DELETE' });
+export const setRaceTrack = (id: string, trackId: string, attached: boolean) =>
+  request<void>(`${racePath(id)}/tracks/${encodeURIComponent(trackId)}`, {
     method: attached ? 'PUT' : 'DELETE',
   });
 
@@ -87,8 +86,8 @@ async function listAll<T>(
   }
 }
 
-export const listRaceOptions = (token: string, signal: AbortSignal) =>
-  listAll((offset, signal) => listRaces(token, 100, offset, signal), signal);
+export const listRaceOptions = (signal: AbortSignal) =>
+  listAll((offset, signal) => listRaces(100, offset, signal), signal);
 
 export interface RaceTrackOption {
   id: string;
@@ -96,8 +95,8 @@ export interface RaceTrackOption {
 }
 
 /** GPX list rows wrap ids in pgtype, so normalise to the dashed UUID the races API takes. */
-export const listRaceTrackOptions = async (token: string, signal: AbortSignal) => {
-  const rows = await listAll((offset) => listGpxTracks(token, 100, offset), signal);
+export const listRaceTrackOptions = async (signal: AbortSignal) => {
+  const rows = await listAll((offset) => listGpxTracks(100, offset), signal);
   return rows.map<RaceTrackOption>(({ track }) => ({
     id: typeof track.id === 'string' ? track.id : track.id.bytes,
     name: track.name,

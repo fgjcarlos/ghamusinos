@@ -183,7 +183,6 @@ it('counts one remaining day and week in the singular', async () => {
 it('lets a workout choose or clear its race without changing the legacy submission fields', async () => {
   const options = vi.fn(async () => json({ data: [race], has_next: false }));
   vi.stubGlobal('fetch', options);
-  vi.stubEnv('VITE_AUTH_TOKEN', 'test-token');
   const save = vi.fn(async () => {});
   const form = (initialId?: string) => (
     <WorkoutForm

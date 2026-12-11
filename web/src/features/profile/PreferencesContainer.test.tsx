@@ -37,11 +37,6 @@ function renderContainer() {
 describe('PreferencesContainer', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // The container reads the auth token from VITE_AUTH_TOKEN. We
-    // stub it here so the fetch path runs in tests. vi.stubEnv is
-    // the supported way to mutate import.meta.env without tripping
-    // the read-only type definition.
-    vi.stubEnv('VITE_AUTH_TOKEN', 'test-token');
   });
 
   it('renders the empty form initially and the loading skeleton is not shown', () => {
@@ -190,7 +185,7 @@ describe('PreferencesContainer', () => {
     await waitFor(() => {
       expect(mockedPatchPreferences).toHaveBeenCalled();
     });
-    expect(mockedPatchPreferences.mock.calls[0][1].ai_enabled).toBe(false);
+    expect(mockedPatchPreferences.mock.calls[0][0].ai_enabled).toBe(false);
   });
 
   it('sends ai_enabled=true only after the user checks the box and saves, keeping the rest of the profile', async () => {
@@ -222,7 +217,7 @@ describe('PreferencesContainer', () => {
     await waitFor(() => {
       expect(mockedPatchPreferences).toHaveBeenCalled();
     });
-    const payload = mockedPatchPreferences.mock.calls[0][1];
+    const payload = mockedPatchPreferences.mock.calls[0][0];
     expect(payload.ai_enabled).toBe(true);
     // The rest of the profile survives the consent change.
     expect(payload.hr_max).toBe(180);

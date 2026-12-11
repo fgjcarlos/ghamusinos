@@ -14,8 +14,7 @@ export interface TrainingLoadChartContainerProps {
 }
 
 export function TrainingLoadChartContainer({ from, to }: TrainingLoadChartContainerProps) {
-  const token = import.meta.env.VITE_AUTH_TOKEN || '';
-  const { data, loading, error } = useTrainingLoad(token, from, to);
+  const { data, loading, error } = useTrainingLoad(from, to);
 
   if (loading) {
     return (

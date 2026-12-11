@@ -49,7 +49,6 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(TODAY);
   vi.clearAllMocks();
-  vi.stubEnv('VITE_AUTH_TOKEN', 'token');
   vi.mocked(api.listWorkouts).mockResolvedValue(page([first]));
   vi.stubGlobal(
     'confirm',
@@ -99,7 +98,6 @@ describe('WorkoutsContainer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText('Series cortas')).toBeInTheDocument();
     expect(api.updateWorkout).toHaveBeenCalledWith(
-      'token',
       'b',
       expect.objectContaining({ title: 'Series cortas' }),
     );
@@ -122,7 +120,7 @@ describe('WorkoutsContainer', () => {
     vi.mocked(api.listWorkouts).mockResolvedValueOnce(page([]));
     fireEvent.click(screen.getByRole('button', { name: 'Borrar Rodaje suave' }));
     expect(await screen.findByText(/No hay entrenos planificados/)).toBeInTheDocument();
-    expect(api.deleteWorkout).toHaveBeenCalledWith('token', 'a');
+    expect(api.deleteWorkout).toHaveBeenCalledWith('a');
   });
 
   it('shows delete failures and leaves the session in the list', async () => {
@@ -186,15 +184,8 @@ describe('WorkoutsContainer', () => {
     expect(await screen.findByText('Plan extra')).toBeInTheDocument();
     expect(
       (api.listWorkouts as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
-        (call: unknown[]) => call[4],
+        (call: unknown[]) => call[3],
       ),
     ).toEqual([0, 20, 20]);
-  });
-
-  it('does not request pages with a missing auth token', async () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', '');
-    render(<WorkoutsContainer />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('VITE_AUTH_TOKEN');
-    expect(api.listWorkouts).not.toHaveBeenCalled();
   });
 });

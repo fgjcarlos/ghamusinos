@@ -60,7 +60,7 @@ const trail = { id: 'a1', name: 'Trail matinal', scheduled_on: '2026-11-21', lin
 const series = { id: 'a2', name: 'Series park', scheduled_on: '2026-11-27', linked: true };
 
 function happy({ sessions = [rodazo, linked] as Workout[], activities = [trail, series] } = {}) {
-  vi.mocked(listWorkouts).mockImplementation(async (_t, from, to, limit = 100, offset = 0) => ({
+  vi.mocked(listWorkouts).mockImplementation(async (from, to, limit = 100, offset = 0) => ({
     data: sessions.filter((s) => s.scheduled_on >= from && s.scheduled_on <= to),
     total: sessions.length,
     limit,
@@ -91,7 +91,6 @@ const dragPayload = () => ({ dataTransfer: { setData: vi.fn(), effectAllowed: ''
 const cell = (date: string) => document.querySelector(`[data-date="${date}"]`)!;
 
 beforeEach(() => {
-  vi.stubEnv('VITE_AUTH_TOKEN', 'token');
   vi.clearAllMocks();
 });
 
@@ -101,11 +100,11 @@ describe('CalendarContainer', () => {
     render(<CalendarContainer now={now} />);
     expect(await screen.findByText('Rodazo')).toBeInTheDocument();
     // La malla de noviembre va del lunes 26-10 al domingo 6-12.
-    expect(vi.mocked(listWorkouts).mock.calls[0]?.slice(1, 3)).toEqual([
+    expect(vi.mocked(listWorkouts).mock.calls[0]?.slice(0, 2)).toEqual([
       '2026-10-26',
       '2026-12-06',
     ]);
-    expect(vi.mocked(listCalendarActivities).mock.calls[0]?.slice(1, 3)).toEqual([
+    expect(vi.mocked(listCalendarActivities).mock.calls[0]?.slice(0, 2)).toEqual([
       '2026-10-26',
       '2026-12-06',
     ]);
@@ -127,7 +126,7 @@ describe('CalendarContainer', () => {
       offset,
       has_next: offset === 0,
     });
-    vi.mocked(listWorkouts).mockImplementation(async (_t, _f, _to, _l, offset = 0) => page(offset));
+    vi.mocked(listWorkouts).mockImplementation(async (_f, _to, _l, offset = 0) => page(offset));
     render(<CalendarContainer now={now} />);
     expect(await screen.findByText('Tirada larga')).toBeInTheDocument();
     expect(screen.getByText('Rodazo')).toBeInTheDocument();
@@ -142,7 +141,7 @@ describe('CalendarContainer', () => {
     expect(
       await screen.findByRole('heading', { name: '23 – 29 de noviembre de 2026' }),
     ).toBeInTheDocument();
-    expect(vi.mocked(listWorkouts).mock.calls.slice(-1)[0]?.slice(1, 3)).toEqual([
+    expect(vi.mocked(listWorkouts).mock.calls.slice(-1)[0]?.slice(0, 2)).toEqual([
       '2026-11-23',
       '2026-11-29',
     ]);
@@ -158,7 +157,7 @@ describe('CalendarContainer', () => {
     await screen.findByText('Rodazo');
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
     expect(await screen.findByRole('heading', { name: 'Diciembre de 2026' })).toBeInTheDocument();
-    expect(vi.mocked(listWorkouts).mock.calls.slice(-1)[0]?.slice(1, 3)).toEqual([
+    expect(vi.mocked(listWorkouts).mock.calls.slice(-1)[0]?.slice(0, 2)).toEqual([
       '2026-11-30',
       '2027-01-10',
     ]);
@@ -182,7 +181,7 @@ describe('CalendarContainer', () => {
       dropPayload(SESSION_MIME, 's1'),
     );
     await waitFor(() =>
-      expect(vi.mocked(updateWorkout)).toHaveBeenCalledWith('token', 's1', {
+      expect(vi.mocked(updateWorkout)).toHaveBeenCalledWith('s1', {
         scheduled_on: '2026-11-27',
       }),
     );
@@ -198,7 +197,7 @@ describe('CalendarContainer', () => {
       target: { value: '2026-11-24' },
     });
     await waitFor(() =>
-      expect(vi.mocked(updateWorkout)).toHaveBeenCalledWith('token', 's1', {
+      expect(vi.mocked(updateWorkout)).toHaveBeenCalledWith('s1', {
         scheduled_on: '2026-11-24',
       }),
     );
@@ -213,7 +212,7 @@ describe('CalendarContainer', () => {
       target: { value: 'completed' },
     });
     await waitFor(() =>
-      expect(vi.mocked(updateWorkout)).toHaveBeenCalledWith('token', 's1', {
+      expect(vi.mocked(updateWorkout)).toHaveBeenCalledWith('s1', {
         status: 'completed',
       }),
     );
@@ -227,9 +226,7 @@ describe('CalendarContainer', () => {
     fireEvent.change(screen.getByLabelText('Vincular actividad a Rodazo'), {
       target: { value: 'a1' },
     });
-    await waitFor(() =>
-      expect(vi.mocked(linkWorkoutActivity)).toHaveBeenCalledWith('token', 's1', 'a1'),
-    );
+    await waitFor(() => expect(vi.mocked(linkWorkoutActivity)).toHaveBeenCalledWith('s1', 'a1'));
     // El selector solo ofrece actividades sin vincular del periodo.
     const options = screen
       .getByLabelText('Vincular actividad a Rodazo')
@@ -265,9 +262,7 @@ describe('CalendarContainer', () => {
       dragPayload(),
     );
     fireEvent.drop(screen.getByText('Rodazo').closest('li')!, dropPayload(ACTIVITY_MIME, 'a1'));
-    await waitFor(() =>
-      expect(vi.mocked(linkWorkoutActivity)).toHaveBeenCalledWith('token', 's1', 'a1'),
-    );
+    await waitFor(() => expect(vi.mocked(linkWorkoutActivity)).toHaveBeenCalledWith('s1', 'a1'));
     expect(vi.mocked(updateWorkout)).not.toHaveBeenCalled();
   });
 
@@ -277,9 +272,7 @@ describe('CalendarContainer', () => {
     render(<CalendarContainer now={now} />);
     await screen.findByText('Tirada larga');
     fireEvent.click(screen.getByRole('button', { name: 'Desvincular Tirada larga' }));
-    await waitFor(() =>
-      expect(vi.mocked(unlinkWorkoutActivity)).toHaveBeenCalledWith('token', 's2'),
-    );
+    await waitFor(() => expect(vi.mocked(unlinkWorkoutActivity)).toHaveBeenCalledWith('s2'));
   });
 
   it('creates a session from an empty day reusing WorkoutForm', async () => {
@@ -293,7 +286,7 @@ describe('CalendarContainer', () => {
     fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Medias series' } });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() =>
-      expect(vi.mocked(createWorkout)).toHaveBeenCalledWith('token', {
+      expect(vi.mocked(createWorkout)).toHaveBeenCalledWith({
         scheduled_on: '2026-11-24',
         title: 'Medias series',
         workout_type: 'rodaje',
@@ -370,7 +363,7 @@ describe('CalendarContainer', () => {
     render(<CalendarContainer now={lateUTC} />);
     await screen.findByRole('heading', { name: 'Diciembre de 2026' });
     await waitFor(() => expect(cell('2026-12-01')).toBeInTheDocument());
-    expect(vi.mocked(listWorkouts).mock.calls[0]?.slice(1, 3)).toEqual([
+    expect(vi.mocked(listWorkouts).mock.calls[0]?.slice(0, 2)).toEqual([
       '2026-11-30',
       '2027-01-10',
     ]);
@@ -405,7 +398,6 @@ describe('CalendarContainer', () => {
     render(<CalendarContainer now={now} />);
     await screen.findByText('Tirada larga');
     expect(loadCalendarComparison).toHaveBeenCalledWith(
-      'token',
       '2026-10-26',
       '2026-12-06',
       'week',
@@ -414,7 +406,6 @@ describe('CalendarContainer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Semana' }));
     await waitFor(() =>
       expect(loadCalendarComparison).toHaveBeenCalledWith(
-        'token',
         '2026-11-23',
         '2026-11-29',
         'day',
@@ -426,12 +417,5 @@ describe('CalendarContainer', () => {
       target: { value: 'skipped' },
     });
     await waitFor(() => expect(loadCalendarComparison).toHaveBeenCalledTimes(requests + 1));
-  });
-
-  it('renders an explicit error when the auth token is missing', () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', '');
-    happy();
-    render(<CalendarContainer now={now} />);
-    expect(screen.getByRole('alert')).toHaveTextContent('VITE_AUTH_TOKEN');
   });
 });

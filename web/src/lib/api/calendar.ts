@@ -2,6 +2,7 @@
 // /workouts because it is the workouts feature's bounded read model for
 // the calendar: same strict civil-date contract, same bearer auth.
 
+import { apiFetch } from './http';
 import { ApiError } from './types';
 
 const BASE_URL = '/api/v1/workouts/calendar-activities';
@@ -36,15 +37,14 @@ async function json<T>(response: Response): Promise<T> {
 }
 
 export async function listCalendarActivities(
-  token: string,
   from: string,
   to: string,
   signal?: AbortSignal,
 ): Promise<{ activities: CalendarActivity[] }> {
   const query = new URLSearchParams({ from, to });
-  const init: RequestInit = { method: 'GET', headers: { Authorization: `Bearer ${token}` } };
+  const init: RequestInit = { method: 'GET' };
   if (signal) init.signal = signal;
-  return json<{ activities: CalendarActivity[] }>(await fetch(`${BASE_URL}?${query}`, init));
+  return json<{ activities: CalendarActivity[] }>(await apiFetch(`${BASE_URL}?${query}`, init));
 }
 
 export type ComparisonGroup = 'day' | 'week';
@@ -59,7 +59,6 @@ export interface ComparisonPeriod {
 }
 
 export async function loadCalendarComparison(
-  token: string,
   from: string,
   to: string,
   group: ComparisonGroup,
@@ -67,8 +66,7 @@ export async function loadCalendarComparison(
 ): Promise<{ periods: ComparisonPeriod[] }> {
   const query = new URLSearchParams({ from, to, group });
   return json(
-    await fetch(`/api/v1/workouts/compare?${query}`, {
-      headers: { Authorization: `Bearer ${token}` },
+    await apiFetch(`/api/v1/workouts/compare?${query}`, {
       signal,
     }),
   );

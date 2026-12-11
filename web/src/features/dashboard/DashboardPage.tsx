@@ -17,8 +17,7 @@ import styles from './DashboardPage.module.css';
 export function DashboardPage() {
   const [period, setPeriod] = useState<DashboardPeriod>(DEFAULT_PERIOD);
   const { from, to } = useMemo(() => periodRange(period), [period]);
-  const token = import.meta.env.VITE_AUTH_TOKEN || '';
-  const summary = useDashboardSummary(token);
+  const summary = useDashboardSummary();
 
   // With no activity in the current week there is nothing to chart:
   // the summary card renders the empty state and the charts stay

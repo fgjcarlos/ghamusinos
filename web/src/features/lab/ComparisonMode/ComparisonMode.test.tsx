@@ -79,7 +79,6 @@ const fakeResponse: CompareResponse = {
 };
 
 beforeEach(() => {
-  vi.unstubAllEnvs();
   // Use clearAllMocks (not resetAllMocks) so the mock function survives
   // between tests — each test sets its own implementation via
   // mockReturnValue / mockResolvedValue / mockRejectedValue.
@@ -89,7 +88,6 @@ beforeEach(() => {
 describe('ComparisonMode', () => {
   it('renders the loading skeleton on first render', () => {
     mockedCompareGpxTracks.mockReturnValue(new Promise(() => undefined));
-    vi.stubEnv('VITE_AUTH_TOKEN', 'tok');
     render(
       <MemoryRouter>
         <ComparisonMode trackIds={['a', 'b']} />
@@ -98,21 +96,7 @@ describe('ComparisonMode', () => {
     expect(screen.getByTestId('comparison-status-loading')).toBeInTheDocument();
   });
 
-  it('renders no-token state when VITE_AUTH_TOKEN is empty', async () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', '');
-    render(
-      <MemoryRouter>
-        <ComparisonMode trackIds={['a', 'b']} />
-      </MemoryRouter>,
-    );
-    await waitFor(() => {
-      expect(screen.getByTestId('comparison-status-no-token')).toBeInTheDocument();
-    });
-    expect(mockedCompareGpxTracks).not.toHaveBeenCalled();
-  });
-
   it('renders error state when fewer than 2 ids are provided', async () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', 'tok');
     render(
       <MemoryRouter>
         <ComparisonMode trackIds={['only-one']} />
@@ -125,7 +109,6 @@ describe('ComparisonMode', () => {
   });
 
   it('renders ready state with the fetched response', async () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', 'tok');
     mockedCompareGpxTracks.mockResolvedValue(fakeResponse);
     render(
       <MemoryRouter>
@@ -139,7 +122,6 @@ describe('ComparisonMode', () => {
   });
 
   it('exposes the JSON export button when ready', async () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', 'tok');
     mockedCompareGpxTracks.mockResolvedValue(fakeResponse);
     render(
       <MemoryRouter>
@@ -152,7 +134,6 @@ describe('ComparisonMode', () => {
   });
 
   it('renders error state when compareGpxTracks rejects', async () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', 'tok');
     mockedCompareGpxTracks.mockRejectedValue(new ApiError(500, 'boom'));
     render(
       <MemoryRouter>

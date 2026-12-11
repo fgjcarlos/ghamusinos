@@ -26,7 +26,6 @@ import styles from './ActivityDetail.module.css';
 
 type PageState =
   | { kind: 'loading' }
-  | { kind: 'no-token' }
   | { kind: 'not-found' }
   | { kind: 'error'; message: string }
   | { kind: 'ready'; activity: ActivitySummary };
@@ -37,7 +36,6 @@ export interface ActivityDetailContainerProps {
 }
 
 export function ActivityDetailContainer({ activityId }: ActivityDetailContainerProps) {
-  const token = import.meta.env.VITE_AUTH_TOKEN || '';
   const [page, setPage] = useState<PageState>({ kind: 'loading' });
   const [track, setTrack] = useState<TrackState>({ kind: 'loading' });
   const [climbs, setClimbs] = useState<ClimbsState>({ kind: 'loading' });
@@ -59,13 +57,9 @@ export function ActivityDetailContainer({ activityId }: ActivityDetailContainerP
   );
 
   useEffect(() => {
-    if (!token) {
-      setPage({ kind: 'no-token' });
-      return;
-    }
     let cancelled = false;
     setPage({ kind: 'loading' });
-    getActivity(token, activityId)
+    getActivity(activityId)
       .then((activity) => {
         if (!cancelled) setPage({ kind: 'ready', activity: toSummary(activity) });
       })
@@ -80,15 +74,14 @@ export function ActivityDetailContainer({ activityId }: ActivityDetailContainerP
     return () => {
       cancelled = true;
     };
-  }, [token, activityId]);
+  }, [activityId]);
 
   useEffect(() => {
-    if (!token) return;
     const controller = new AbortController();
     setTrack({ kind: 'loading' });
     setClimbs({ kind: 'loading' });
 
-    fetchActivityStreams(token, activityId, controller.signal)
+    fetchActivityStreams(activityId, controller.signal)
       .then((resp) => setTrack(toTrackState(resp)))
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
@@ -102,7 +95,7 @@ export function ActivityDetailContainer({ activityId }: ActivityDetailContainerP
         setTrack({ kind: 'error', message: errorMessage(err, 'No se pudo cargar el recorrido.') });
       });
 
-    fetchActivityClimbs(token, activityId, 3, controller.signal)
+    fetchActivityClimbs(activityId, 3, controller.signal)
       .then((resp) => setClimbs({ kind: 'ready', climbs: resp.climbs, reason: resp.reason }))
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
@@ -113,7 +106,7 @@ export function ActivityDetailContainer({ activityId }: ActivityDetailContainerP
       });
 
     return () => controller.abort();
-  }, [token, activityId, reloadKey]);
+  }, [activityId, reloadKey]);
 
   const refreshStreams = useCallback(async () => {
     refreshRef.current?.controller.abort();
@@ -123,7 +116,7 @@ export function ActivityDetailContainer({ activityId }: ActivityDetailContainerP
     refreshRef.current = pending;
     setTrack({ kind: 'loading' });
     try {
-      await refreshActivityStreams(token, activityId, pending.controller.signal);
+      await refreshActivityStreams(activityId, pending.controller.signal);
       if (pending.controller.signal.aborted) return;
       setTrack({
         kind: 'needs-refresh',
@@ -138,19 +131,13 @@ export function ActivityDetailContainer({ activityId }: ActivityDetailContainerP
       if (pending.controller.signal.aborted) return;
       setTrack({ kind: 'error', message: errorMessage(err, 'No se pudo importar el recorrido.') });
     }
-  }, [token, activityId]);
+  }, [activityId]);
 
   switch (page.kind) {
     case 'loading':
       return (
         <div className={styles.placeholder} role="status">
           Cargando actividad…
-        </div>
-      );
-    case 'no-token':
-      return (
-        <div className={styles.placeholder} role="alert">
-          No se encontró token de autenticación. Configura VITE_AUTH_TOKEN en .env.
         </div>
       );
     case 'not-found':

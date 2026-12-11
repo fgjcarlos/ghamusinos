@@ -1,12 +1,13 @@
 // TDD contract for the /reportes screen (fase 2.4, #320 · S1, S2, S5).
-// Fetch is stubbed exactly like RacesPage.test.tsx: the API clients own
-// the bearer token, so the tests assert the URL and the body the screen
-// sends, never the transport.
+// Fetch is stubbed exactly like RacesPage.test.tsx: apiFetch adds the
+// bearer token, so the tests assert the URL and the body the screen sends,
+// never the transport.
 
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../AppRoutes';
+import { AuthModeContext } from '../../auth';
 import { ReportsPage } from './ReportsPage';
 
 const page = <T,>(data: T[], hasNext = false) => ({
@@ -118,7 +119,6 @@ afterEach(() => {
 
 it('shows the loading state and then the empty state of the report list', async () => {
   let finish!: (value: Response) => void;
-  vi.stubEnv('VITE_AUTH_TOKEN', 'test-token');
   vi.stubGlobal(
     'fetch',
     vi.fn(async (path: string) => {
@@ -131,6 +131,9 @@ it('shows the loading state and then the empty state of the report list', async 
   );
   renderPage();
   expect(screen.getByText('Cargando reportes…')).toBeInTheDocument();
+  // apiFetch reads the session token before calling fetch, so the request
+  // starts a microtask later.
+  await waitFor(() => expect(finish).toBeDefined());
   finish(json(page([])));
   expect(await screen.findByText('Todavía no hay reportes de este periodo.')).toBeInTheDocument();
 });
@@ -272,9 +275,11 @@ it('mounts the reports screen at /reportes inside the shell navigation', async (
     vi.fn(async () => json(page([]))),
   );
   render(
-    <MemoryRouter initialEntries={['/reportes']}>
-      <AppRoutes />
-    </MemoryRouter>,
+    <AuthModeContext.Provider value="disabled">
+      <MemoryRouter initialEntries={['/reportes']}>
+        <AppRoutes />
+      </MemoryRouter>
+    </AuthModeContext.Provider>,
   );
   expect(
     await screen.findByRole('heading', { name: 'Reportes' }, { timeout: 5000 }),

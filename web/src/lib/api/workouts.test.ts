@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setTokenGetter } from './http';
 import {
   createWorkout,
   deleteWorkout,
@@ -16,7 +17,12 @@ const response = (status: number, body?: unknown) =>
     text: vi.fn(async () => JSON.stringify(body)),
   }) as unknown as Response;
 
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => setTokenGetter(() => Promise.resolve('test-token')));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  setTokenGetter(null);
+});
 
 describe('workouts API', () => {
   it('lists with escaped inclusive civil-date parameters and bearer auth', async () => {
@@ -26,11 +32,13 @@ describe('workouts API', () => {
         response(200, { data: [], total: 0, limit: 20, offset: 0, has_next: false }),
       );
     vi.stubGlobal('fetch', fetch);
-    await listWorkouts('token', '2026-01-01', '2026-12-31');
+    await listWorkouts('2026-01-01', '2026-12-31');
     expect(fetch.mock.calls[0]?.[0]).toBe(
       '/api/v1/workouts?from=2026-01-01&to=2026-12-31&limit=20&offset=0',
     );
-    expect(fetch.mock.calls[0]?.[1].headers.Authorization).toBe('Bearer token');
+    expect(new Headers(fetch.mock.calls[0]?.[1].headers).get('Authorization')).toBe(
+      'Bearer test-token',
+    );
   });
 
   it('sends create bodies and exposes ProblemDetail instance', async () => {
@@ -47,7 +55,7 @@ describe('workouts API', () => {
       target_elevation_gain_m: null,
       target_intensity: null,
     };
-    await expect(createWorkout('token', workout)).rejects.toMatchObject({
+    await expect(createWorkout(workout)).rejects.toMatchObject({
       status: 500,
       instance: 'req-123',
     });
@@ -59,7 +67,7 @@ describe('workouts API', () => {
     const fetch = vi.fn().mockResolvedValue(response(200, { id: 'a' }));
     vi.stubGlobal('fetch', fetch);
     const patch = { target_duration_sec: 0, target_distance_m: null };
-    await updateWorkout('token', 'id/unsafe', patch);
+    await updateWorkout('id/unsafe', patch);
     expect(fetch.mock.calls[0]?.[0]).toBe('/api/v1/workouts/id%2Funsafe');
     expect(fetch.mock.calls[0]?.[1].method).toBe('PATCH');
     expect(JSON.parse(fetch.mock.calls[0]?.[1].body)).toEqual(patch);
@@ -72,7 +80,7 @@ describe('workouts API', () => {
       json: vi.fn().mockRejectedValue(new SyntaxError('bad JSON')),
     });
     vi.stubGlobal('fetch', fetch);
-    await expect(listWorkouts('token', '2026-01-01', '2026-12-31')).rejects.toMatchObject({
+    await expect(listWorkouts('2026-01-01', '2026-12-31')).rejects.toMatchObject({
       status: 503,
       message: 'HTTP 503',
     });
@@ -81,19 +89,19 @@ describe('workouts API', () => {
   it('retains status for null problem JSON and network failures', async () => {
     const fetch = vi.fn().mockResolvedValue(response(500, null));
     vi.stubGlobal('fetch', fetch);
-    await expect(listWorkouts('token', '2026-01-01', '2026-12-31')).rejects.toMatchObject({
+    await expect(listWorkouts('2026-01-01', '2026-12-31')).rejects.toMatchObject({
       status: 500,
       message: 'HTTP 500',
     });
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
-    await expect(listWorkouts('token', '2026-01-01', '2026-12-31')).rejects.toThrow('offline');
+    await expect(listWorkouts('2026-01-01', '2026-12-31')).rejects.toThrow('offline');
   });
 
   it('deletes without parsing a 204 body', async () => {
     const result = response(204);
     const fetch = vi.fn().mockResolvedValue(result);
     vi.stubGlobal('fetch', fetch);
-    await deleteWorkout('token', 'id/unsafe');
+    await deleteWorkout('id/unsafe');
     expect(fetch.mock.calls[0]?.[0]).toBe('/api/v1/workouts/id%2Funsafe');
     expect(result.json).not.toHaveBeenCalled();
   });
@@ -102,7 +110,7 @@ describe('workouts API', () => {
     const linked = { id: 'a', status: 'completed' };
     const fetch = vi.fn().mockResolvedValue(response(200, linked));
     vi.stubGlobal('fetch', fetch);
-    await expect(linkWorkoutActivity('token', 'id/unsafe', 'act-1')).resolves.toBe(linked);
+    await expect(linkWorkoutActivity('id/unsafe', 'act-1')).resolves.toBe(linked);
     expect(fetch.mock.calls[0]?.[0]).toBe('/api/v1/workouts/id%2Funsafe/activity');
     expect(fetch.mock.calls[0]?.[1].method).toBe('PUT');
     expect(JSON.parse(fetch.mock.calls[0]?.[1].body)).toEqual({ activity_id: 'act-1' });
@@ -112,7 +120,7 @@ describe('workouts API', () => {
     const unlinked = { id: 'a', activity_id: null };
     const fetch = vi.fn().mockResolvedValue(response(200, unlinked));
     vi.stubGlobal('fetch', fetch);
-    await expect(unlinkWorkoutActivity('token', 'id/unsafe')).resolves.toBe(unlinked);
+    await expect(unlinkWorkoutActivity('id/unsafe')).resolves.toBe(unlinked);
     expect(fetch.mock.calls[0]?.[0]).toBe('/api/v1/workouts/id%2Funsafe/activity');
     expect(fetch.mock.calls[0]?.[1].method).toBe('DELETE');
     expect(fetch.mock.calls[0]?.[1].body).toBeUndefined();
@@ -121,7 +129,7 @@ describe('workouts API', () => {
   it('patches the session status through the shared update path', async () => {
     const fetch = vi.fn().mockResolvedValue(response(200, { id: 'a', status: 'completed' }));
     vi.stubGlobal('fetch', fetch);
-    await updateWorkout('token', 'id/unsafe', { status: 'completed' });
+    await updateWorkout('id/unsafe', { status: 'completed' });
     expect(fetch.mock.calls[0]?.[1].method).toBe('PATCH');
     expect(JSON.parse(fetch.mock.calls[0]?.[1].body)).toEqual({ status: 'completed' });
   });

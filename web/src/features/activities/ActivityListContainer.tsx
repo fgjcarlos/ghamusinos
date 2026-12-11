@@ -11,7 +11,6 @@ import styles from './ActivityListContainer.module.css';
 const PAGE_SIZE = 20;
 
 export function ActivityListContainer() {
-  const token = import.meta.env.VITE_AUTH_TOKEN || '';
   const [activities, setActivities] = useState<Activity[]>([]);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -19,15 +18,10 @@ export function ActivityListContainer() {
   const [hasNext, setHasNext] = useState(false);
 
   useEffect(() => {
-    if (!token) {
-      setError('No se encontró token de autenticación. Configura VITE_AUTH_TOKEN en .env.');
-      setLoading(false);
-      return;
-    }
     let cancelled = false;
     setLoading(true);
     setError(null);
-    listActivities(token, page, PAGE_SIZE)
+    listActivities(page, PAGE_SIZE)
       .then((resp) => {
         if (cancelled) return;
         setActivities(resp.data);
@@ -46,7 +40,7 @@ export function ActivityListContainer() {
     return () => {
       cancelled = true;
     };
-  }, [page, token]);
+  }, [page]);
 
   if (loading && activities.length === 0) {
     return (

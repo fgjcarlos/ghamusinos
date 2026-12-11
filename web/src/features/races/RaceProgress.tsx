@@ -6,11 +6,8 @@ import styles from './Races.module.css';
 
 import { format, km, metres } from './race-format';
 
-export function RaceProgressPanel({ token, id }: { token: string; id: string }) {
-  const load = useCallback(
-    (signal: AbortSignal) => getRaceProgress(token, id, signal),
-    [token, id],
-  );
+export function RaceProgressPanel({ id }: { id: string }) {
+  const load = useCallback((signal: AbortSignal) => getRaceProgress(id, signal), [id]);
   const { result, retry } = useRaceData(load);
   const data = result.phase === 'ready' ? result.data : null;
   const current = data?.load[data.load.length - 1];

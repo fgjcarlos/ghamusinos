@@ -7,21 +7,13 @@ import { fetchDashboardSummary, type DashboardSummary } from '../../../lib/api/d
 import { shareRequest } from './shareRequest';
 import { describeError, initialAsyncState, type AsyncState } from './types';
 
-export function useDashboardSummary(token: string): AsyncState<DashboardSummary> {
+export function useDashboardSummary(): AsyncState<DashboardSummary> {
   const [state, setState] = useState<AsyncState<DashboardSummary>>(initialAsyncState);
 
   useEffect(() => {
-    if (!token) {
-      setState({
-        data: null,
-        loading: false,
-        error: 'No se encontró token de autenticación. Configura VITE_AUTH_TOKEN en .env.',
-      });
-      return;
-    }
     let cancelled = false;
     setState((prev) => ({ ...prev, loading: true, error: null }));
-    shareRequest('dashboard-summary', () => fetchDashboardSummary(token))
+    shareRequest('dashboard-summary', () => fetchDashboardSummary())
       .then((data) => {
         if (cancelled) return;
         setState({ data, loading: false, error: null });
@@ -33,7 +25,7 @@ export function useDashboardSummary(token: string): AsyncState<DashboardSummary>
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, []);
 
   return state;
 }

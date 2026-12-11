@@ -59,11 +59,7 @@ export function TrackDetailPage({ data, mapHeight = 360 }: TrackDetailPageProps)
         )}
       </div>
       <RouteDetail data={data} />
-      <RacePlanSection
-        trackId={data.track.id}
-        points={data.track.points}
-        token={import.meta.env.VITE_AUTH_TOKEN || ''}
-      />
+      <RacePlanSection trackId={data.track.id} points={data.track.points} />
     </main>
   );
 }

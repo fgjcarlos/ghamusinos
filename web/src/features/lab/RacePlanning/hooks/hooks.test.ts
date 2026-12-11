@@ -49,19 +49,19 @@ afterEach(() => {
 
 describe('useTrackWeather', () => {
   it('does not fetch until load is called', () => {
-    renderHook(() => useTrackWeather('tok', 'track-1'));
+    renderHook(() => useTrackWeather('track-1'));
     expect(fetchWeather).not.toHaveBeenCalled();
   });
 
   it('loads the forecast for the requested instant', async () => {
     fetchWeather.mockResolvedValue(WEATHER);
-    const { result } = renderHook(() => useTrackWeather('tok', 'track-1'));
+    const { result } = renderHook(() => useTrackWeather('track-1'));
 
     await act(async () => {
       await result.current.load('2026-05-01T08:00:00Z');
     });
 
-    expect(fetchWeather).toHaveBeenCalledWith('tok', 'track-1', '2026-05-01T08:00:00Z');
+    expect(fetchWeather).toHaveBeenCalledWith('track-1', '2026-05-01T08:00:00Z');
     expect(result.current.data).toEqual(WEATHER);
     expect(result.current.loading).toBe(false);
     expect(result.current.error).toBeNull();
@@ -69,7 +69,7 @@ describe('useTrackWeather', () => {
 
   it('surfaces an ApiError detail as the section error', async () => {
     fetchWeather.mockRejectedValue(new ApiError(503, 'weather forecast unavailable'));
-    const { result } = renderHook(() => useTrackWeather('tok', 'track-1'));
+    const { result } = renderHook(() => useTrackWeather('track-1'));
 
     await act(async () => {
       await result.current.load('2026-05-01T08:00:00Z');
@@ -83,13 +83,13 @@ describe('useTrackWeather', () => {
 describe('useTrackTerrain', () => {
   it('loads terrain on demand', async () => {
     fetchTerrain.mockResolvedValue(TERRAIN);
-    const { result } = renderHook(() => useTrackTerrain('tok', 'track-1'));
+    const { result } = renderHook(() => useTrackTerrain('track-1'));
 
     await act(async () => {
       await result.current.load();
     });
 
-    expect(fetchTerrain).toHaveBeenCalledWith('tok', 'track-1');
+    expect(fetchTerrain).toHaveBeenCalledWith('track-1');
     expect(result.current.data).toEqual(TERRAIN);
   });
 });
@@ -97,7 +97,7 @@ describe('useTrackTerrain', () => {
 describe('useActivityStreams', () => {
   it('loads streams and reaches the ready state', async () => {
     fetchStreams.mockResolvedValue(STREAMS);
-    const { result } = renderHook(() => useActivityStreams('tok', 'activity-1'));
+    const { result } = renderHook(() => useActivityStreams('activity-1'));
 
     await act(async () => {
       await result.current.load();
@@ -113,7 +113,7 @@ describe('useActivityStreams', () => {
       job_id: '42',
       queued_at: '2026-05-01T08:00:00Z',
     });
-    const { result } = renderHook(() => useActivityStreams('tok', 'activity-1'));
+    const { result } = renderHook(() => useActivityStreams('activity-1'));
 
     await act(async () => {
       await result.current.load();
@@ -126,7 +126,7 @@ describe('useActivityStreams', () => {
     await act(async () => {
       await result.current.refresh();
     });
-    expect(refreshStreams).toHaveBeenCalledWith('tok', 'activity-1');
+    expect(refreshStreams).toHaveBeenCalledWith('activity-1');
     expect(result.current.state.kind).toBe('needs-refresh');
   });
 });

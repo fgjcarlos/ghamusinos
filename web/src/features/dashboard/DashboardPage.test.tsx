@@ -92,7 +92,6 @@ function renderPage() {
 describe('DashboardPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('VITE_AUTH_TOKEN', 'test-token');
     mockedSummary.mockResolvedValue(SUMMARY);
     mockedLoad.mockResolvedValue(LOAD);
     mockedZones.mockResolvedValue(ZONES);
@@ -135,16 +134,15 @@ describe('DashboardPage', () => {
 
     const initialCall = mockedLoad.mock.calls[0];
     expect(initialCall).toBeDefined();
-    expect(daysBetween(initialCall![1], initialCall![2])).toBe(30);
+    expect(daysBetween(initialCall![0], initialCall![1])).toBe(30);
 
     fireEvent.click(screen.getByTestId('period-option-7d'));
 
     await waitFor(() => {
       const lastCall = mockedLoad.mock.calls[mockedLoad.mock.calls.length - 1];
       expect(lastCall).toBeDefined();
-      expect(daysBetween(lastCall![1], lastCall![2])).toBe(7);
+      expect(daysBetween(lastCall![0], lastCall![1])).toBe(7);
     });
-    expect(mockedLoad.mock.calls[mockedLoad.mock.calls.length - 1]![0]).toBe('test-token');
   });
 
   it('renders the global empty state and no charts when there are no activities', async () => {

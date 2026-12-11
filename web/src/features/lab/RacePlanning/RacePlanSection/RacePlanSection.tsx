@@ -23,7 +23,6 @@ import styles from './RacePlanSection.module.css';
 export interface RacePlanSectionProps {
   trackId: string;
   points: unknown[];
-  token: string;
 }
 
 const TABS = [
@@ -60,7 +59,7 @@ function TabPanel({ id, labelledBy, active, children }: TabPanelProps) {
   );
 }
 
-export function RacePlanSection({ trackId, points, token }: RacePlanSectionProps) {
+export function RacePlanSection({ trackId, points }: RacePlanSectionProps) {
   const baseId = useId();
   const trackPoints = useMemo(() => toTrackPoints(points), [points]);
   const totalKm = useMemo(() => totalDistanceKm(trackPoints), [trackPoints]);
@@ -71,7 +70,7 @@ export function RacePlanSection({ trackId, points, token }: RacePlanSectionProps
   const [visitedTabs, setVisitedTabs] = useState<ReadonlySet<TabId>>(
     () => new Set<TabId>(['carrera']),
   );
-  const weather = useTrackWeather(token, trackId);
+  const weather = useTrackWeather(trackId);
 
   const estimatedTimeMin = useMemo(
     () => estimateTotalTimeMin(trackPoints, pace),
@@ -176,7 +175,7 @@ export function RacePlanSection({ trackId, points, token }: RacePlanSectionProps
           labelledBy={`${baseId}-tab-terreno`}
           active={activeTab === 'terreno'}
         >
-          {visited('terreno') && <TerrainPanel token={token} trackId={trackId} />}
+          {visited('terreno') && <TerrainPanel trackId={trackId} />}
         </TabPanel>
 
         <TabPanel
@@ -214,9 +213,7 @@ export function RacePlanSection({ trackId, points, token }: RacePlanSectionProps
           labelledBy={`${baseId}-tab-post`}
           active={activeTab === 'post'}
         >
-          {visited('post') && (
-            <PostActivityPanel token={token} plannedPoints={trackPoints} pace={pace} />
-          )}
+          {visited('post') && <PostActivityPanel plannedPoints={trackPoints} pace={pace} />}
         </TabPanel>
       </div>
     </section>

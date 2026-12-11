@@ -103,7 +103,7 @@ const FAILED: AIAnalysis = {
 function renderControl(props: Partial<ComponentProps<typeof AIAnalysisControl>> = {}) {
   return render(
     <MemoryRouter>
-      <AIAnalysisControl kind="weekly" title="Análisis semanal" token="test-token" {...props} />
+      <AIAnalysisControl kind="weekly" title="Análisis semanal" {...props} />
     </MemoryRouter>,
   );
 }
@@ -177,7 +177,7 @@ describe('AIAnalysisControl', () => {
 
     await screen.findByTestId('ai-analysis-pending');
     expect(mockedCreate).toHaveBeenCalledTimes(1);
-    expect(mockedCreate).toHaveBeenCalledWith('test-token', { kind: 'weekly' });
+    expect(mockedCreate).toHaveBeenCalledWith({ kind: 'weekly' });
   });
 
   it('envía el identificador de la actividad en un análisis de actividad', async () => {
@@ -187,7 +187,7 @@ describe('AIAnalysisControl', () => {
     button.click();
 
     await screen.findByTestId('ai-analysis-pending');
-    expect(mockedCreate).toHaveBeenCalledWith('test-token', {
+    expect(mockedCreate).toHaveBeenCalledWith({
       kind: 'activity',
       activity_id: 'abc-123',
     });
@@ -200,7 +200,7 @@ describe('AIAnalysisControl', () => {
     button.click();
 
     await screen.findByTestId('ai-analysis-pending');
-    expect(mockedCreate).toHaveBeenCalledWith('test-token', {
+    expect(mockedCreate).toHaveBeenCalledWith({
       kind: 'load',
       window_start: '2026-01-05',
       window_days: 28,

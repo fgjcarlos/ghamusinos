@@ -11,7 +11,6 @@ import styles from './ComparisonMode.module.css';
 
 export type ComparisonStatus =
   | { kind: 'loading' }
-  | { kind: 'no-token' }
   | { kind: 'error'; message: string }
   | { kind: 'ready'; data: CompareResponse };
 
@@ -25,11 +24,6 @@ export function ComparisonMode({ trackIds }: ComparisonModeProps) {
   const [status, setStatus] = useState<ComparisonStatus>({ kind: 'loading' });
 
   useEffect(() => {
-    const token = import.meta.env.VITE_AUTH_TOKEN || '';
-    if (!token) {
-      setStatus({ kind: 'no-token' });
-      return;
-    }
     if (trackIds.length < 2 || trackIds.length > MAX_TRACKS) {
       setStatus({
         kind: 'error',
@@ -40,7 +34,7 @@ export function ComparisonMode({ trackIds }: ComparisonModeProps) {
     let cancelled = false;
     setStatus({ kind: 'loading' });
 
-    compareGpxTracks(token, trackIds)
+    compareGpxTracks(trackIds)
       .then((data: CompareResponse) => {
         if (cancelled) return;
         setStatus({ kind: 'ready', data });
@@ -86,17 +80,6 @@ export function ComparisonMode({ trackIds }: ComparisonModeProps) {
     return (
       <section className={styles.skeleton} data-testid="comparison-status-loading" role="status">
         Cargando comparación…
-      </section>
-    );
-  }
-
-  if (status.kind === 'no-token') {
-    return (
-      <section className={styles.error} role="alert" data-testid="comparison-status-no-token">
-        <p>
-          No se encontró token de autenticación. Configura <code>VITE_AUTH_TOKEN</code> en tu
-          archivo <code>.env</code>.
-        </p>
       </section>
     );
   }

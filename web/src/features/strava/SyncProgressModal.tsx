@@ -9,7 +9,6 @@ import { SyncSession } from '../../lib/api/types';
 import { getSyncStatus } from '../../lib/api/strava';
 
 interface SyncProgressModalProps {
-  token: string;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -51,7 +50,7 @@ function getStatusColor(status: string): string {
   return colors[status] || '#64748b';
 }
 
-export function SyncProgressModal({ token, isOpen, onClose }: SyncProgressModalProps) {
+export function SyncProgressModal({ isOpen, onClose }: SyncProgressModalProps) {
   const [syncSession, setSyncSession] = useState<SyncSession | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +64,7 @@ export function SyncProgressModal({ token, isOpen, onClose }: SyncProgressModalP
       setLoading(true);
       setError(null);
       try {
-        const session = await getSyncStatus(token);
+        const session = await getSyncStatus();
         setSyncSession(session);
 
         // Stop polling if status is terminal
@@ -95,7 +94,7 @@ export function SyncProgressModal({ token, isOpen, onClose }: SyncProgressModalP
     return () => {
       if (intervalId) clearInterval(intervalId);
     };
-  }, [token, isOpen]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

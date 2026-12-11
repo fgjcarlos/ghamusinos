@@ -75,6 +75,10 @@ async function mockApi(page: Page) {
   await page.route('**/api/v1/**', (route) =>
     route.fulfill({ status: 404, json: { title: 'Not Found', status: 404 } }),
   );
+  // Signed in as with AUTH_DISABLED: no Clerk, no Authorization header.
+  await page.route('**/api/config', (route) =>
+    route.fulfill({ json: { auth: { mode: 'disabled' } } }),
+  );
   await page.route(`**/api/v1/activities/${ACTIVITY_ID}`, (route) =>
     route.fulfill({ json: ACTIVITY }),
   );

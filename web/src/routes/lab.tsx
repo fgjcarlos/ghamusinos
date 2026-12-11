@@ -23,40 +23,33 @@ export default function Lab() {
   const [offset, setOffset] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
-  // TODO(#90): Replace with actual Clerk auth token once Clerk SDK is integrated
-  const token = import.meta.env.VITE_AUTH_TOKEN || '';
-
-  const refresh = useCallback(
-    async (newOffset: number) => {
-      setLoading(true);
-      setError(null);
-      try {
-        const page = await listGpxTracks(token, PAGE_SIZE, newOffset);
-        setTracks(page.data);
-        setHasNext(page.has_next);
-        setOffset(newOffset);
-      } catch (e) {
-        setError(e instanceof ApiError ? e.message : String(e));
-      } finally {
-        setLoading(false);
-      }
-    },
-    [token],
-  );
+  const refresh = useCallback(async (newOffset: number) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const page = await listGpxTracks(PAGE_SIZE, newOffset);
+      setTracks(page.data);
+      setHasNext(page.has_next);
+      setOffset(newOffset);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : String(e));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!token) return;
     void refresh(0);
     // noImplicitReturns: cleanup explícito
     return undefined;
-  }, [refresh, token]);
+  }, [refresh]);
 
   const onUpload = useCallback(
     async (file: File) => {
       setUploading(true);
       setError(null);
       try {
-        await uploadGpx(token, file);
+        await uploadGpx(file);
         await refresh(0);
       } catch (e) {
         setError(e instanceof ApiError ? e.message : String(e));
@@ -64,20 +57,20 @@ export default function Lab() {
         setUploading(false);
       }
     },
-    [token, refresh],
+    [refresh],
   );
 
   const onDelete = useCallback(
     async (id: string) => {
       if (!window.confirm('Delete this track?')) return;
       try {
-        await deleteGpxTrack(token, id);
+        await deleteGpxTrack(id);
         await refresh(offset);
       } catch (e) {
         setError(e instanceof ApiError ? e.message : String(e));
       }
     },
-    [token, offset, refresh],
+    [offset, refresh],
   );
 
   const toggleSelected = (id: string) => {
@@ -88,14 +81,6 @@ export default function Lab() {
       return next;
     });
   };
-
-  if (!token) {
-    return (
-      <div style={errorBox}>
-        <strong>Error de autenticación:</strong> configura <code>VITE_AUTH_TOKEN</code>.
-      </div>
-    );
-  }
 
   return (
     <div style={{ padding: '20px', maxWidth: '900px', margin: '0 auto' }}>

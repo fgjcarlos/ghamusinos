@@ -7,8 +7,8 @@ import { ef, pace, percent, periodLabel } from './report-format';
 import { useReportsData } from './useReports';
 import styles from './Reports.module.css';
 
-export function ReportDetailPanel({ auth, id }: { auth: string; id: string }) {
-  const load = useCallback((signal: AbortSignal) => getReport(auth, id, signal), [auth, id]);
+export function ReportDetailPanel({ id }: { id: string }) {
+  const load = useCallback((signal: AbortSignal) => getReport(id, signal), [id]);
   const { result, refresh } = useReportsData(load);
   const payload = result.phase === 'ready' ? result.data.payload : null;
 

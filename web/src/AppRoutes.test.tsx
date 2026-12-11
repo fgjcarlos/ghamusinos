@@ -7,6 +7,26 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from './AppRoutes';
+import { AuthModeContext, type AuthMode } from './auth';
+
+vi.mock('@clerk/react', () => ({
+  useAuth: () => ({ isLoaded: true, isSignedIn: false, userId: null }),
+  SignIn: () => <p>formulario de Clerk</p>,
+  SignUp: () => <p>registro de Clerk</p>,
+  UserButton: () => <button type="button">Cuenta</button>,
+  SignOutButton: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+// The routes read the sign-in mode that AuthRoot provides in the app.
+function renderAt(path: string, mode: AuthMode = 'disabled') {
+  return render(
+    <AuthModeContext.Provider value={mode}>
+      <MemoryRouter initialEntries={[path]}>
+        <AppRoutes />
+      </MemoryRouter>
+    </AuthModeContext.Provider>,
+  );
+}
 
 vi.mock('./lib/api/workouts', () => ({
   listWorkouts: vi
@@ -39,23 +59,40 @@ describe('AppRoutes', () => {
   const LAZY_TIMEOUT = { timeout: 5000 };
 
   it('mounts the activity detail at /actividades/:id', async () => {
-    vi.stubEnv('VITE_AUTH_TOKEN', '');
-    render(
-      <MemoryRouter initialEntries={['/actividades/123']}>
-        <AppRoutes />
-      </MemoryRouter>,
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => {})),
     );
-    // Without a token the container stops before any request.
-    expect(await screen.findByText(/VITE_AUTH_TOKEN/)).toBeInTheDocument();
-    vi.unstubAllEnvs();
+    renderAt('/actividades/123');
+    expect(await screen.findByText('Cargando actividad…')).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
+  it('sends a signed-out Clerk user from a private page to /entrar', async () => {
+    renderAt('/carreras', 'clerk');
+    expect(await screen.findByText('formulario de Clerk')).toBeInTheDocument();
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+  });
+
+  it('serves the sign-up page at /registro', async () => {
+    renderAt('/registro', 'clerk');
+    expect(await screen.findByText('registro de Clerk')).toBeInTheDocument();
+  });
+
+  it('skips the sign-in page when auth is disabled', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => {})),
+    );
+    renderAt('/entrar');
+    // "/" goes on to the lab inside the shell: no Clerk form.
+    expect(await screen.findByRole('banner')).toBeInTheDocument();
+    expect(screen.queryByText('formulario de Clerk')).not.toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 
   it('mounts planned workouts at the SPA route', async () => {
-    render(
-      <MemoryRouter initialEntries={['/entrenos']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+    renderAt('/entrenos');
     expect(await screen.findByText(/Próximas sesiones:/)).toBeInTheDocument();
     expect(document.querySelectorAll('main')).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Entrenos' })).toBeInTheDocument();
@@ -65,11 +102,7 @@ describe('AppRoutes', () => {
   });
 
   it('mounts the interactive calendar at /calendario inside the shell navigation', async () => {
-    render(
-      <MemoryRouter initialEntries={['/calendario']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+    renderAt('/calendario');
     expect(
       await screen.findByRole('heading', { name: 'Calendario' }, LAZY_TIMEOUT),
     ).toBeInTheDocument();
@@ -79,11 +112,7 @@ describe('AppRoutes', () => {
   });
 
   it('mounts race goals and exposes the mobile and desktop links', async () => {
-    render(
-      <MemoryRouter initialEntries={['/carreras']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+    renderAt('/carreras');
     expect(await screen.findByRole('heading', { name: 'Carreras' })).toBeInTheDocument();
     expect(screen.getByTestId('bottom-nav').querySelector('a[href="/carreras"]')).toHaveTextContent(
       'Carreras',
@@ -94,33 +123,21 @@ describe('AppRoutes', () => {
   });
 
   it('mounts the dashboard page on /dashboard', async () => {
-    render(
-      <MemoryRouter initialEntries={['/dashboard']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+    renderAt('/dashboard');
     expect(
       await screen.findByTestId('period-selector', undefined, LAZY_TIMEOUT),
     ).toBeInTheDocument();
   });
 
   it('redirects the legacy /rendimiento route to /dashboard', async () => {
-    render(
-      <MemoryRouter initialEntries={['/rendimiento']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+    renderAt('/rendimiento');
     expect(
       await screen.findByTestId('period-selector', undefined, LAZY_TIMEOUT),
     ).toBeInTheDocument();
   });
 
   it('keeps the dashboard inside the AppShell navigation', async () => {
-    render(
-      <MemoryRouter initialEntries={['/dashboard']}>
-        <AppRoutes />
-      </MemoryRouter>,
-    );
+    renderAt('/dashboard');
     const nav = screen.getByTestId('bottom-nav');
     expect(nav.querySelector('a[href="/dashboard"]')).not.toBeNull();
   });

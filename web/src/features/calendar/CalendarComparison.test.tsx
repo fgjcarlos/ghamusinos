@@ -8,7 +8,7 @@ import { CalendarComparison } from './CalendarComparison';
 vi.mock('../../lib/api/calendar', () => ({ loadCalendarComparison: vi.fn() }));
 vi.mock('../dashboard/useEChart', () => ({ useEChart: vi.fn(() => ({ current: null })) }));
 
-const props = { token: 'token', from: '2026-11-23', to: '2026-11-29', group: 'day' } as const;
+const props = { from: '2026-11-23', to: '2026-11-29', group: 'day' } as const;
 const period = {
   period_start: '2026-11-23',
   planned: { duration_seconds: 3600, distance_m: 5000, elevation_gain_m: 300 },
@@ -40,7 +40,6 @@ it('shows failed requests and retries the same range', async () => {
   expect(await screen.findByLabelText('Métrica')).toBeInTheDocument();
   expect(vi.mocked(loadCalendarComparison)).toHaveBeenNthCalledWith(
     2,
-    'token',
     props.from,
     props.to,
     'day',

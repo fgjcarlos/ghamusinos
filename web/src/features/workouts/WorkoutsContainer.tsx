@@ -15,7 +15,6 @@ const errorMessage = (error: unknown, fallback: string) =>
     : fallback;
 
 export function WorkoutsContainer() {
-  const token = import.meta.env.VITE_AUTH_TOKEN || '';
   const [dateWindow] = useState(() => getWorkoutWindow(new Date()));
   const [items, setItems] = useState<Workout[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,14 +31,9 @@ export function WorkoutsContainer() {
   const mounted = useRef(false);
 
   const refresh = useCallback(
-    (offset: number, signal?: AbortSignal) => {
-      if (!token)
-        return Promise.reject(
-          new Error('No se encontró token de autenticación. Configura VITE_AUTH_TOKEN.'),
-        );
-      return listWorkouts(token, dateWindow.from, dateWindow.to, PAGE_SIZE, offset, signal);
-    },
-    [token, dateWindow],
+    (offset: number, signal?: AbortSignal) =>
+      listWorkouts(dateWindow.from, dateWindow.to, PAGE_SIZE, offset, signal),
+    [dateWindow],
   );
 
   useEffect(() => {
@@ -113,11 +107,7 @@ export function WorkoutsContainer() {
     setBusy(true);
     setError('');
     try {
-      if (!token)
-        throw new Error('No se encontró token de autenticación. Configura VITE_AUTH_TOKEN.');
-      const saved = form?.id
-        ? await updateWorkout(token, form.id, input)
-        : await createWorkout(token, input);
+      const saved = form?.id ? await updateWorkout(form.id, input) : await createWorkout(input);
       setForm(undefined);
       await reloadFirstPage(saved);
     } catch (reason) {
@@ -139,9 +129,7 @@ export function WorkoutsContainer() {
     setBusy(true);
     setError('');
     try {
-      if (!token)
-        throw new Error('No se encontró token de autenticación. Configura VITE_AUTH_TOKEN.');
-      await deleteWorkout(token, workout.id);
+      await deleteWorkout(workout.id);
       await reloadFirstPage();
     } catch (reason) {
       if (mounted.current)

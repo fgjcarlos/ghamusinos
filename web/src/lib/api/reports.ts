@@ -1,7 +1,8 @@
 // Client for the reports API (fase 2.4, #320 · docs/api/reports.md).
-// Same shape as lib/api/races.ts: the module owns the bearer token and
-// throws ApiError on any non-2xx response.
+// Same shape as lib/api/races.ts: requests go through apiFetch (session
+// token) and any non-2xx response throws ApiError.
 
+import { apiFetch } from './http';
 import { ApiError } from './types';
 
 export type ReportKind = 'week' | 'month' | 'block';
@@ -119,25 +120,24 @@ export interface QueuedReport {
 
 const base = '/api/v1/reports';
 
-async function request<T>(token: string, path: string, init: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
-  headers.set('Authorization', `Bearer ${token}`);
   if (init.body) headers.set('Content-Type', 'application/json');
-  const res = await fetch(path, { ...init, headers });
+  const res = await apiFetch(path, { ...init, headers });
   if (!res.ok) throw new ApiError(res.status, `HTTP ${res.status}`);
   return res.status === 204 ? (undefined as T) : (res.json() as Promise<T>);
 }
 
 const options = (signal?: AbortSignal): RequestInit => (signal ? { signal } : {});
 
-export const listReports = (token: string, kind: ReportKind, signal?: AbortSignal) =>
-  request<ReportPage>(token, `${base}?kind=${kind}&limit=20&offset=0`, options(signal));
+export const listReports = (kind: ReportKind, signal?: AbortSignal) =>
+  request<ReportPage>(`${base}?kind=${kind}&limit=20&offset=0`, options(signal));
 
-export const getReport = (token: string, id: string, signal?: AbortSignal) =>
-  request<ReportDetail>(token, `${base}/${encodeURIComponent(id)}`, options(signal));
+export const getReport = (id: string, signal?: AbortSignal) =>
+  request<ReportDetail>(`${base}/${encodeURIComponent(id)}`, options(signal));
 
-export const generateReport = (token: string, input: GenerateReportInput) =>
-  request<QueuedReport>(token, `${base}/generate`, {
+export const generateReport = (input: GenerateReportInput) =>
+  request<QueuedReport>(`${base}/generate`, {
     method: 'POST',
     body: JSON.stringify(input),
   });
