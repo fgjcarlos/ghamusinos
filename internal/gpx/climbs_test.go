@@ -164,3 +164,29 @@ func TestFindKmVerticalReturnsNilForEmptyTrack(t *testing.T) {
 	require.NoError(t, err)
 	require.Nil(t, result)
 }
+
+// Regression (#365): after a long descent the next climb starts at the valley
+// bottom, not at the last 30 m reset on the way down.
+func TestFindAllClimbsStartsAtValleyBottomAfterLongDescent(t *testing.T) {
+	var points []Point
+	distance := 0.0
+	add := func(elevation float64) {
+		points = append(points, testPoint(distance, elevation))
+		distance += 100
+	}
+	for e := 500.0; e <= 620; e += 20 { // climb to 620
+		add(e)
+	}
+	for e := 600.0; e >= 470; e -= 10 { // descend 150 m in 10 m steps
+		add(e)
+	}
+	for e := 480.0; e <= 770; e += 10 { // climb 300 m from 470
+		add(e)
+	}
+
+	climbs, err := (ClimbService{}).FindAllClimbs(&Track{Points: points})
+	require.NoError(t, err)
+	require.Len(t, climbs, 2)
+	require.InDelta(t, 300, climbs[1].GainM, 0.001)
+	require.InDelta(t, 470, *points[climbs[1].StartIdx].Ele, 0.001)
+}

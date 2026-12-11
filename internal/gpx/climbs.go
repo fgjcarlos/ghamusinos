@@ -36,6 +36,14 @@ func (s ClimbService) FindAllClimbs(track *Track) ([]Climb, error) {
 		if drop > climbDropThresholdM {
 			climbs = s.appendClimb(climbs, points, start, peak)
 			start, peak = i, i
+			continue
+		}
+		// While descending (or after a bump too small to be a climb), keep
+		// the start at the lowest point so far: a climb starts at the
+		// bottom of the valley, not at the last 30 m reset on the way
+		// down, which under-reported D+ by up to climbDropThresholdM.
+		if *points[i].Ele < *points[start].Ele {
+			start, peak = i, i
 		}
 	}
 	climbs = s.appendClimb(climbs, points, start, peak)
