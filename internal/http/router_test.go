@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -467,4 +468,53 @@ func (m *mockQuerier) UpsertTrainingLoadDaily(ctx context.Context, arg sqlc.Upse
 
 func (m *mockQuerier) GetUserByID(ctx context.Context, id pgtype.UUID) (sqlc.User, error) {
 	return sqlc.User{}, nil
+}
+
+// TestRouterAPIConfigPublic: GET /api/config responde sin token (la SPA lo
+// necesita antes de iniciar sesión) mientras el resto de /api sigue
+// protegido (issue #306).
+func TestRouterAPIConfigPublic(t *testing.T) {
+	srv := nuevoServidor(t)
+
+	resp := testGet(t, srv.URL+"/api/config")
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("GET /api/config sin token quería 200, obtuvo %d", resp.StatusCode)
+	}
+
+	me := testGet(t, srv.URL+"/api/v1/me")
+	defer func() { _ = me.Body.Close() }()
+	if me.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("GET /api/v1/me sin token quería 401, obtuvo %d", me.StatusCode)
+	}
+}
+
+// TestRouterCSPClerkSoloConAuth: la CSP solo se abre a Clerk cuando la SPA
+// lo usa; con AUTH_DISABLED se queda self-only aunque haya clave (#306).
+func TestRouterCSPClerkSoloConAuth(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		authDisabled bool
+		wantClerk    bool
+	}{
+		{"clerk", false, true},
+		{"auth disabled", true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := &config.Config{
+				ClerkJWKSURL:        "https://clerk.example.com/.well-known/jwks.json",
+				ClerkPublishableKey: "pk_test_x",
+				ClerkFrontendAPI:    "clerk.example.com",
+				AuthDisabled:        tc.authDisabled,
+			}
+			srv := httptest.NewServer(NewServer(nil, &mockQuerier{}, cfg).Router())
+			t.Cleanup(srv.Close)
+			resp := testGet(t, srv.URL+"/api/config")
+			defer func() { _ = resp.Body.Close() }()
+			got := strings.Contains(resp.Header.Get("Content-Security-Policy"), "https://clerk.example.com")
+			if got != tc.wantClerk {
+				t.Errorf("CSP con Clerk = %v, quería %v: %q", got, tc.wantClerk, resp.Header.Get("Content-Security-Policy"))
+			}
+		})
+	}
 }

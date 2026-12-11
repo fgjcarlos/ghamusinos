@@ -189,8 +189,9 @@ func (s *Server) Router() http.Handler {
 	// Security headers (CSP, X-Frame-Options, Referrer-Policy,
 	// Permissions-Policy, HSTS opcional). Issue #26.
 	r.Use(SecurityHeaders(SecurityHeadersConfig{
-		HSTSEnabled:   s.cfg.Security.HSTSEnabled,
-		CSPReportOnly: s.cfg.Security.CSPReportOnly,
+		HSTSEnabled:      s.cfg.Security.HSTSEnabled,
+		CSPReportOnly:    s.cfg.Security.CSPReportOnly,
+		ClerkFrontendAPI: clerkCSPHost(s.cfg),
 	}))
 	// Límite global del cuerpo HTTP. Cada handler que lea r.Body debe
 	// usar handlers.IsBodyLimitError para responder 413. Issue #26.
@@ -223,6 +224,15 @@ func (s *Server) Router() http.Handler {
 		r.Get("/strava/callback", strava.CallbackHandler(
 			s.stravaClient, s.stravaStore, s.stravaEnqueuer, s.stravaCipherKey, s.cfg.FrontendURL))
 	}
+
+	// Configuración pública de la SPA (issue #306): con qué arrancar el login.
+	// Es la única ruta bajo /api sin autenticación, porque la SPA la necesita
+	// antes de tener sesión. Solo expone datos públicos (la publishable key
+	// de Clerk ya viaja en cualquier página que use Clerk).
+	if !s.cfg.AuthDisabled && s.cfg.ClerkPublishableKey == "" {
+		slog.Warn("CLERK_PUBLISHABLE_KEY vacía: la SPA no podrá iniciar sesión con Clerk")
+	}
+	r.Get("/api/config", handlers.AppConfig(s.cfg.AuthDisabled, s.cfg.ClerkPublishableKey).ServeHTTP)
 
 	// Grupo de API. TODAS las rutas /api/* están protegidas por autenticación.
 	// Las rutas específicas de cada versión (v1, v2, etc.) se definen dentro.
@@ -383,6 +393,15 @@ func (s *Server) Router() http.Handler {
 	r.Handle("/*", frontend.Handler())
 
 	return r
+}
+
+// clerkCSPHost devuelve el host de Clerk que la CSP debe autorizar: ninguno
+// con AUTH_DISABLED, porque entonces la SPA no carga Clerk aunque haya clave.
+func clerkCSPHost(cfg *config.Config) string {
+	if cfg.AuthDisabled {
+		return ""
+	}
+	return cfg.ClerkFrontendAPI
 }
 
 // devUserMiddleware inyecta un usuario sintético en el contexto para

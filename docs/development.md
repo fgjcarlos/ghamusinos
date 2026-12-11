@@ -81,6 +81,9 @@ Ver `.env.example`. Las principales:
 | `POSTGRES_USER` | Usuario de la DB (default: `ghamusinos`) |
 | `POSTGRES_PASSWORD` | Contraseña de la DB — **sin valor por defecto, obligatoria** |
 | `POSTGRES_DB` | Nombre de la DB (default: `ghamusinos`) |
+| `CLERK_JWKS_URL` / `CLERK_ISSUER` | Validación de los JWT de Clerk en `/api/*` (obligatorias) |
+| `CLERK_PUBLISHABLE_KEY` | Clave pública (`pk_test_…` / `pk_live_…`) con la que la SPA inicia sesión. Se lee en tiempo de ejecución desde `GET /api/config` (ruta pública) y el backend autoriza su Frontend API en la CSP. Si es inválida, el servidor no arranca |
+| `AUTH_DISABLED` | Solo desarrollo local: `/api/*` usa el usuario sintético `dev@local` y la SPA no pide login |
 | `REPORTS_SCHEDULE_ENABLED` | Registra el cron de reportes (fan-out semanal en River). `true` por defecto; cualquier otro valor lo apaga |
 | `REPORTS_SCHEDULE_INTERVAL` | Intervalo entre fan-outs de reportes, en formato Go (`1h`, `30m`). Default `1h`, debe ser > 0 con el cron activo |
 

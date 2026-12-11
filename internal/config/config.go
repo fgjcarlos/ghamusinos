@@ -46,6 +46,15 @@ type Config struct {
 	ClerkIssuer string
 	// ClerkAudience es el valor esperado del claim 'aud' en Clerk JWTs (opcional).
 	ClerkAudience string
+	// ClerkPublishableKey es la clave pública (pk_test_… / pk_live_…) con la
+	// que la SPA arranca el SDK de Clerk (issue #306). Se sirve en tiempo de
+	// ejecución por GET /api/config, así que el mismo binario vale para
+	// cualquier entorno. Opcional: sin ella la SPA avisa de que falta.
+	ClerkPublishableKey string
+	// ClerkFrontendAPI es el host del Frontend API de Clerk, derivado de
+	// ClerkPublishableKey (vacío si no hay clave). La CSP lo autoriza para
+	// cargar clerk-js y hablar con Clerk.
+	ClerkFrontendAPI string
 	// FrontendURL es la URL base del frontend para redirecciones OAuth (default http://localhost:5173).
 	FrontendURL string
 	// TrustedProxies lista de CIDRs de proxies de confianza para parsear
@@ -276,15 +285,16 @@ func Load() (*Config, error) {
 	}
 
 	cfg := &Config{
-		Env:            getEnv("ENV", "development"),
-		Port:           getEnv("PORT", "8080"), // validado abajo: debe ser entero positivo
-		DatabaseURL:    os.Getenv("DATABASE_URL"),
-		Pool:           pool,
-		ClerkJWKSURL:   os.Getenv("CLERK_JWKS_URL"),
-		ClerkIssuer:    os.Getenv("CLERK_ISSUER"),
-		ClerkAudience:  getEnv("CLERK_AUDIENCE", ""),
-		FrontendURL:    getEnv("FRONTEND_URL", "http://localhost:5173"),
-		TrustedProxies: parseTrustedProxies(os.Getenv("TRUSTED_PROXIES")),
+		Env:                 getEnv("ENV", "development"),
+		Port:                getEnv("PORT", "8080"), // validado abajo: debe ser entero positivo
+		DatabaseURL:         os.Getenv("DATABASE_URL"),
+		Pool:                pool,
+		ClerkJWKSURL:        os.Getenv("CLERK_JWKS_URL"),
+		ClerkIssuer:         os.Getenv("CLERK_ISSUER"),
+		ClerkAudience:       getEnv("CLERK_AUDIENCE", ""),
+		ClerkPublishableKey: strings.TrimSpace(os.Getenv("CLERK_PUBLISHABLE_KEY")),
+		FrontendURL:         getEnv("FRONTEND_URL", "http://localhost:5173"),
+		TrustedProxies:      parseTrustedProxies(os.Getenv("TRUSTED_PROXIES")),
 		Security: SecurityHeadersConfig{
 			HSTSEnabled:   getEnv("SECURITY_HSTS_ENABLED", "") == "true",
 			CSPReportOnly: getEnv("SECURITY_CSP_REPORT_ONLY", "") == "true",
@@ -301,6 +311,13 @@ func Load() (*Config, error) {
 	}
 	if cfg.ClerkIssuer == "" {
 		return nil, errors.New("config: CLERK_ISSUER es obligatoria y está vacía")
+	}
+	if cfg.ClerkPublishableKey != "" {
+		host, err := ClerkFrontendAPIHost(cfg.ClerkPublishableKey)
+		if err != nil {
+			return nil, err
+		}
+		cfg.ClerkFrontendAPI = host
 	}
 	// PORT debe ser un entero válido entre 1 y 65535 (issue #34).
 	// Sin esta validación, PORT="abc" pasaba sin error y luego fallaba
@@ -620,4 +637,49 @@ func parseBool(raw string) bool {
 		return true
 	}
 	return false
+}
+
+// ClerkFrontendAPIHost extrae el host del Frontend API de Clerk de una
+// publishable key. El formato es `pk_test_` o `pk_live_` seguido del host
+// en base64 terminado en `$` (p. ej. "clerk.example.com$"). El host se
+// valida porque acaba dentro de la cabecera CSP.
+func ClerkFrontendAPIHost(key string) (string, error) {
+	var encoded string
+	switch {
+	case strings.HasPrefix(key, "pk_test_"):
+		encoded = strings.TrimPrefix(key, "pk_test_")
+	case strings.HasPrefix(key, "pk_live_"):
+		encoded = strings.TrimPrefix(key, "pk_live_")
+	default:
+		return "", errors.New("config: CLERK_PUBLISHABLE_KEY debe empezar por pk_test_ o pk_live_")
+	}
+	raw, err := base64.RawStdEncoding.DecodeString(strings.TrimRight(encoded, "="))
+	if err != nil {
+		return "", fmt.Errorf("config: CLERK_PUBLISHABLE_KEY no es base64 válido: %w", err)
+	}
+	host, ok := strings.CutSuffix(string(raw), "$")
+	if !ok || !validHost(host) {
+		return "", errors.New("config: CLERK_PUBLISHABLE_KEY no contiene un host de Clerk válido")
+	}
+	return host, nil
+}
+
+// validHost acepta nombres DNS con al menos un punto: letras, dígitos,
+// guiones y puntos, sin etiquetas vacías.
+func validHost(host string) bool {
+	if len(host) == 0 || len(host) > 253 || !strings.Contains(host, ".") {
+		return false
+	}
+	for _, label := range strings.Split(host, ".") {
+		if label == "" || len(label) > 63 || strings.HasPrefix(label, "-") || strings.HasSuffix(label, "-") {
+			return false
+		}
+		for _, c := range label {
+			alnum := c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
+			if !alnum && c != '-' {
+				return false
+			}
+		}
+	}
+	return true
 }
