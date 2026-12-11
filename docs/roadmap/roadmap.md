@@ -7,9 +7,18 @@ Plan de construcción por fases del producto consolidado. Cada fase es entregabl
 | Versión | Objetivo | Fases |
 |---|---|---|
 | **V1** | Analizar: rutas GPX, actividades Strava y estado de forma | 1.1 → 1.6 |
-| **V2** | Planificar: entrenos, calendario, carreras y reportes | 2.1 → 2.5 |
+| **V2** | Planificar: entrenos, calendario, carreras y reportes | 2.1 → 2.4 |
+| **V3** | Conectar y entrenar: MCP, agente entrenador, móvil, clubs, otras fuentes | 3.1 → 3.7 |
 
-Principio rector: **V1 analiza, V2 planifica**. La IA es opcional en todo el producto.
+Principio rector: **V1 analiza, V2 planifica, V3 conecta y entrena**. La IA es opcional en todo el producto y se activa por usuario.
+
+## Estado (2026-12-11)
+
+| Fases | Estado |
+|---|---|
+| 1.1 → 1.6, 2.1 → 2.4 | Hechas (salvo #306, login con Clerk en el frontend, que pasa a la 3.2). La 2.4 se entregó en #355 |
+| 2.5 | Absorbida por la 3.4 (#305 → #380) |
+| 3.x | Pendientes (epics #367, #370, #375, #380, #384, #387, #388) |
 
 ## V1 — Análisis
 
@@ -77,8 +86,57 @@ Carrera objetivo con fecha/distancia/desnivel/prioridad (A/B/C), asociación de 
 ### Fase 2.4 — Reportes avanzados
 Reportes semanales y mensuales, evolución de carga/fatiga/desnivel/rendimiento, resúmenes por bloque, cron de reporte y snapshots unificados.
 
-### Fase 2.5 — IA aplicada a planificación
-Lectura del bloque de entrenamiento, explicación de riesgos de fatiga, sugerencias orientativas (opt-in) y resúmenes antes/después de una carrera objetivo.
+### Fase 2.5 — IA aplicada a planificación (absorbida por la 3.4)
+Lectura del bloque de entrenamiento, explicación de riesgos de fatiga, sugerencias orientativas (opt-in) y resúmenes antes/después de una carrera objetivo. **Se implementa dentro del agente entrenador (Fase 3.4).** Sus issues (#321, #322, #323) quedan cubiertas por #378 y #379.
+
+## V3 — Conectar y entrenar
+
+### Fase 3.1 — Subidas clave en entrenos (#367)
+**Objetivo:** en cada actividad, las 3 subidas con más D+.
+
+Entregables: adaptador streams → `gpx.Track` reutilizando `ClimbService`, `GET /api/v1/activities/{id}/climbs` (#365), tarjeta de subidas clave sincronizada con perfil y mapa (#366).
+
+Criterio de cierre: abrir una actividad con altitud muestra sus 3 subidas principales.
+
+### Fase 3.2 — Acceso móvil: Clerk + PWA (#370)
+**Objetivo:** usar la app desde el móvil y el escritorio como app instalada.
+
+Entregables: login real con Clerk en el frontend (#306), PWA instalable con service worker y shell offline (#368), layout responsive con navegación inferior (#369).
+
+Criterio de cierre: un usuario invitado inicia sesión desde el móvil, instala la app y la usa con navegación móvil.
+
+### Fase 3.3 — Servidor MCP (#375)
+**Objetivo:** cualquier cliente MCP consulta y planifica con los datos del corredor.
+
+Entregables: ADR 0005 (#371), servidor `/mcp` (Streamable HTTP, SDK oficial de Go) con tokens personales y scopes (#372), herramientas de lectura: actividades, subidas, carga, carreras, calendario, GPX (#373), herramientas de escritura: sesiones y carreras, con validación de dominio e idempotencia (#374).
+
+Criterio de cierre: desde Claude Desktop/Code se consultan carga, carreras y subidas, y se crean o mueven entrenos.
+
+### Fase 3.4 — Agente entrenador (#380)
+**Objetivo:** un supervisor que actúa como entrenador: revisa, avisa de riesgos y recomienda estrategia, estructura y entrenos.
+
+Entregables: ADR 0006 (#376), runtime con tool-use sobre el registro de herramientas del MCP y memoria del atleta (#377), revisión semanal, estrategia de carrera y estructura de bloque (#378), pantalla del entrenador con propuestas aceptables y chat (#379).
+
+Reglas: nunca escribe en el calendario sin aceptación explícita; las métricas salen de `internal/metrics`; opt-in por usuario.
+
+Criterio de cierre: con IA activada hay revisión semanal y propuestas aceptables; con IA desactivada todo lo demás funciona igual.
+
+### Fase 3.5 — Clubs y calendario general de carreras (#384)
+**Objetivo:** servir a un club: calendario común de carreras y quién va a cada una.
+
+Entregables: clubs, membresía y roles (#381), catálogo compartido de carreras e inscripciones separado de las carreras objetivo (#382), calendario general con filtros Mis carreras / Club / Todas y exportación iCal (#383).
+
+Criterio de cierre: varios corredores ven un calendario común, se apuntan y conservan sus datos privados.
+
+### Fase 3.6 — Importación FIT y COROS (#387)
+**Objetivo:** no depender solo de Strava.
+
+Entregables: importación FIT/GPX con deduplicación contra Strava (#385), investigación y, si se concede acceso de partner, integración directa con la API de COROS (#386).
+
+Criterio de cierre: los entrenos del reloj COROS se cargan sin duplicados.
+
+### Fase 3.7 (opcional) — App de escritorio con Tauri (#388)
+Shell Tauri sobre el servidor, solo si aporta más que la PWA (importación por USB, notificaciones nativas). Se decide en un ADR.
 
 ## Dependencias entre fases
 
@@ -92,6 +150,16 @@ Lectura del bloque de entrenamiento, explicación de riesgos de fatiga, sugerenc
 - 1.4 depende de 1.2 (necesita actividades) y de las métricas.
 - 1.5 depende de 1.4 (consume métricas calculadas).
 - V2 depende de toda la V1.
+
+```text
+3.1 (independiente) ──────────────┐
+3.2 (Clerk + PWA) ────────────────┤
+3.3 (MCP) ──> 3.4 (entrenador) <──┘  (2.4 reportes → entrada del entrenador)
+3.5 (clubs) depende de 3.2
+3.6 (FIT/COROS) independiente; 3.7 depende de 3.2 y 3.6
+```
+
+Orden recomendado: 3.1 → 3.2 → 3.3 → 3.4 → 3.5 → 3.6 → 3.7.
 
 ## Estado de partida (reutilización)
 
