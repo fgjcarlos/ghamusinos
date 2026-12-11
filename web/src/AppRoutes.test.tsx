@@ -38,6 +38,18 @@ describe('AppRoutes', () => {
   // 1s wait: the assertions below allow 5s.
   const LAZY_TIMEOUT = { timeout: 5000 };
 
+  it('mounts the activity detail at /actividades/:id', async () => {
+    vi.stubEnv('VITE_AUTH_TOKEN', '');
+    render(
+      <MemoryRouter initialEntries={['/actividades/123']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+    // Without a token the container stops before any request.
+    expect(await screen.findByText(/VITE_AUTH_TOKEN/)).toBeInTheDocument();
+    vi.unstubAllEnvs();
+  });
+
   it('mounts planned workouts at the SPA route', async () => {
     render(
       <MemoryRouter initialEntries={['/entrenos']}>

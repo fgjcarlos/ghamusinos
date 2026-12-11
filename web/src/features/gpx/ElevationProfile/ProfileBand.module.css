@@ -16,3 +16,23 @@
   stroke-width: 0.5;
   stroke-dasharray: 3 2;
 }
+
+.interactive {
+  cursor: pointer;
+}
+
+.climb.active {
+  fill: var(--gh-warn);
+  fill-opacity: 0.24;
+  stroke: var(--gh-warn);
+  stroke-opacity: 0.9;
+  stroke-width: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .climb {
+    transition:
+      fill 120ms ease-out,
+      fill-opacity 120ms ease-out;
+  }
+}

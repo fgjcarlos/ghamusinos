@@ -13,12 +13,29 @@ export interface ProfileBandProps {
   height: number;
   /** Optional human-readable label, exposed as aria-label and <title>. */
   label?: string;
+  /** Emphasise the band (selected or hovered elsewhere on the page). */
+  active?: boolean;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
+  onClick?: () => void;
 }
 
 const DEFAULT_BAND_TOP = 12;
 
-export function ProfileBand({ band, y = DEFAULT_BAND_TOP, height, label }: ProfileBandProps) {
-  const className = band.type === 'climb' ? styles.climb : styles.risk;
+export function ProfileBand({
+  band,
+  y = DEFAULT_BAND_TOP,
+  height,
+  label,
+  active = false,
+  onMouseEnter,
+  onMouseLeave,
+  onClick,
+}: ProfileBandProps) {
+  const base = band.type === 'climb' ? styles.climb : styles.risk;
+  const className = [base, active ? styles.active : '', onClick ? styles.interactive : '']
+    .filter(Boolean)
+    .join(' ');
   return (
     <rect
       x={band.x}
@@ -28,6 +45,10 @@ export function ProfileBand({ band, y = DEFAULT_BAND_TOP, height, label }: Profi
       className={className}
       role="img"
       aria-label={label}
+      data-active={active || undefined}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      onClick={onClick}
     >
       <title>{label}</title>
     </rect>

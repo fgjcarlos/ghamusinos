@@ -3,14 +3,10 @@
 // surface is the navigation target). Issue 158.
 
 import { Link } from 'react-router-dom';
-import type { Activity, PgTypeNumeric } from '../../../lib/api/types';
+import type { Activity } from '../../../lib/api/types';
+import { formatDate, formatDuration, pgNumericToNumber } from '../format';
 import { HRZoneBars } from '../HRZoneBars/HRZoneBars';
 import styles from './ActivityRow.module.css';
-
-function pgNumericToNumber(n: PgTypeNumeric | null): number | null {
-  if (!n || !n.valid) return null;
-  return Number(BigInt(n.bigint)) * Math.pow(10, -n.exp) * n.sign;
-}
 
 function formatDistance(m: number | null): string {
   if (m === null) return '—';
@@ -20,24 +16,6 @@ function formatDistance(m: number | null): string {
 function formatElevation(m: number | null): string {
   if (m === null) return '—';
   return `${m.toFixed(0)} m`;
-}
-
-function formatDuration(totalSeconds: number): string {
-  const h = Math.floor(totalSeconds / 3600);
-  const m = Math.floor((totalSeconds % 3600) / 60);
-  const s = totalSeconds % 60;
-  if (h > 0) {
-    return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  }
-  return `${m}:${s.toString().padStart(2, '0')}`;
-}
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('es-ES', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
 }
 
 export interface ActivityRowProps {

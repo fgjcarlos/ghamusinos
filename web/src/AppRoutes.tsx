@@ -5,6 +5,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import Activities from './routes/activities';
+import ActivityDetailRoute from './routes/activity-detail';
 import Lab from './routes/lab';
 import LabCompare from './routes/lab-compare';
 import Profile from './routes/profile';
@@ -44,6 +45,7 @@ export function AppRoutes() {
         <Route path="/lab/:id" element={<RouteDetailWithId />} />
         <Route path="/lab/compare" element={<LabCompare />} />
         <Route path="/actividades" element={<Activities />} />
+        <Route path="/actividades/:id" element={<ActivityDetailRoute />} />
         <Route path="/entrenos" element={<WorkoutsContainer />} />
         <Route path="/carreras" element={<RacesPage />} />
         <Route path="/carreras/:id" element={<RaceDetailRoute />} />
