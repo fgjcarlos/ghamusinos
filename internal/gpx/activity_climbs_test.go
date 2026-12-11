@@ -221,3 +221,28 @@ func TestParseActivityStreams(t *testing.T) {
 	_, err = ParseActivityStreams(map[string]json.RawMessage{"altitude": json.RawMessage(`{"bad":1}`)})
 	require.Error(t, err)
 }
+
+func TestParseActivityStreams_NullSamplesAndBadOptionalStreams(t *testing.T) {
+	s, err := ParseActivityStreams(map[string]json.RawMessage{
+		"latlng":    json.RawMessage(`[[42.1,-8.1],[42.2,-8.2],[42.3,-8.3]]`),
+		"altitude":  json.RawMessage(`[100,null,120]`),
+		"time":      json.RawMessage(`"nope"`),
+		"heartrate": json.RawMessage(`{"bad":1}`),
+	})
+	require.NoError(t, err)
+	require.Len(t, s.LatLng, 3)
+	require.Nil(t, s.Altitude, "an altitude stream with gaps must not be zero-filled")
+	require.Nil(t, s.Time)
+	require.Nil(t, s.HeartRate)
+	_, reason := s.Track(climbsTestStart)
+	require.Equal(t, ClimbsReasonNoAltitude, reason)
+
+	s, err = ParseActivityStreams(map[string]json.RawMessage{
+		"latlng":   json.RawMessage(`[[42.1,-8.1],null]`),
+		"altitude": json.RawMessage(`[100,120]`),
+	})
+	require.NoError(t, err)
+	require.Nil(t, s.LatLng)
+	_, reason = s.Track(climbsTestStart)
+	require.Equal(t, ClimbsReasonNoStreams, reason)
+}

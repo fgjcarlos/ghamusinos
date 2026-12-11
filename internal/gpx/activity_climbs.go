@@ -61,19 +61,41 @@ func ParseActivityStreams(raw map[string]json.RawMessage) (ActivityStreams, erro
 		}
 		return nil
 	}
-	if err := decode("latlng", &s.LatLng); err != nil {
+	// latlng and altitude carry the profile: a null sample inside them would
+	// decode as 0 and invent distance or climbs, so a stream with gaps is
+	// treated as missing (Track then reports the matching reason) instead of
+	// being silently zero-filled.
+	var latlng []*[2]float64
+	if err := decode("latlng", &latlng); err != nil {
 		return s, err
 	}
-	if err := decode("altitude", &s.Altitude); err != nil {
+	s.LatLng = derefAll(latlng)
+	var altitude []*float64
+	if err := decode("altitude", &altitude); err != nil {
 		return s, err
 	}
+	s.Altitude = derefAll(altitude)
+	// time and heartrate are optional enrichments: a malformed one is
+	// dropped so the climbs are still computed.
 	if err := decode("time", &s.Time); err != nil {
-		return s, err
+		s.Time = nil
 	}
 	if err := decode("heartrate", &s.HeartRate); err != nil {
-		return s, err
+		s.HeartRate = nil
 	}
 	return s, nil
+}
+
+// derefAll returns the values, or nil when any sample is null.
+func derefAll[T any](in []*T) []T {
+	out := make([]T, 0, len(in))
+	for _, v := range in {
+		if v == nil {
+			return nil
+		}
+		out = append(out, *v)
+	}
+	return out
 }
 
 func isNullJSON(data json.RawMessage) bool {
