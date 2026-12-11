@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -485,5 +486,35 @@ func TestRouterAPIConfigPublic(t *testing.T) {
 	defer func() { _ = me.Body.Close() }()
 	if me.StatusCode != http.StatusUnauthorized {
 		t.Fatalf("GET /api/v1/me sin token quería 401, obtuvo %d", me.StatusCode)
+	}
+}
+
+// TestRouterCSPClerkSoloConAuth: la CSP solo se abre a Clerk cuando la SPA
+// lo usa; con AUTH_DISABLED se queda self-only aunque haya clave (#306).
+func TestRouterCSPClerkSoloConAuth(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		authDisabled bool
+		wantClerk    bool
+	}{
+		{"clerk", false, true},
+		{"auth disabled", true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := &config.Config{
+				ClerkJWKSURL:        "https://clerk.example.com/.well-known/jwks.json",
+				ClerkPublishableKey: "pk_test_x",
+				ClerkFrontendAPI:    "clerk.example.com",
+				AuthDisabled:        tc.authDisabled,
+			}
+			srv := httptest.NewServer(NewServer(nil, &mockQuerier{}, cfg).Router())
+			t.Cleanup(srv.Close)
+			resp := testGet(t, srv.URL+"/api/config")
+			defer func() { _ = resp.Body.Close() }()
+			got := strings.Contains(resp.Header.Get("Content-Security-Policy"), "https://clerk.example.com")
+			if got != tc.wantClerk {
+				t.Errorf("CSP con Clerk = %v, quería %v: %q", got, tc.wantClerk, resp.Header.Get("Content-Security-Policy"))
+			}
+		})
 	}
 }

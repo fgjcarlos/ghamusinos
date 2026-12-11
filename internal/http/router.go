@@ -191,7 +191,7 @@ func (s *Server) Router() http.Handler {
 	r.Use(SecurityHeaders(SecurityHeadersConfig{
 		HSTSEnabled:      s.cfg.Security.HSTSEnabled,
 		CSPReportOnly:    s.cfg.Security.CSPReportOnly,
-		ClerkFrontendAPI: s.cfg.ClerkFrontendAPI,
+		ClerkFrontendAPI: clerkCSPHost(s.cfg),
 	}))
 	// Límite global del cuerpo HTTP. Cada handler que lea r.Body debe
 	// usar handlers.IsBodyLimitError para responder 413. Issue #26.
@@ -393,6 +393,15 @@ func (s *Server) Router() http.Handler {
 	r.Handle("/*", frontend.Handler())
 
 	return r
+}
+
+// clerkCSPHost devuelve el host de Clerk que la CSP debe autorizar: ninguno
+// con AUTH_DISABLED, porque entonces la SPA no carga Clerk aunque haya clave.
+func clerkCSPHost(cfg *config.Config) string {
+	if cfg.AuthDisabled {
+		return ""
+	}
+	return cfg.ClerkFrontendAPI
 }
 
 // devUserMiddleware inyecta un usuario sintético en el contexto para
