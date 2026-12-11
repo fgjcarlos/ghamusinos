@@ -55,6 +55,20 @@ const errorMessage = (reason: unknown, fallback: string) =>
 
 type View = 'week' | 'month';
 
+// On a phone a month grid does not fit: start on the week, which renders as
+// a day-by-day agenda there (#369). Without matchMedia (jsdom) it is month.
+const PHONE_QUERY = '(max-width: 767px)';
+function initialView(): View {
+  return typeof window.matchMedia === 'function' && window.matchMedia(PHONE_QUERY).matches
+    ? 'week'
+    : 'month';
+}
+
+const weekdayName = (date: string) =>
+  new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' }).format(
+    new Date(`${date}T00:00:00Z`),
+  );
+
 export interface CalendarContainerProps {
   /** Reference clock so tests can pin "today" deterministically. */
   now?: Date;
@@ -63,7 +77,7 @@ export interface CalendarContainerProps {
 export function CalendarContainer({ now = new Date() }: CalendarContainerProps) {
   const [zone, setZone] = useState('');
   const [anchor, setAnchor] = useState<string | null>(null);
-  const [view, setView] = useState<View>('month');
+  const [view, setView] = useState<View>(initialView);
   const [sessions, setSessions] = useState<Workout[]>([]);
   const [activities, setActivities] = useState<CalendarActivity[]>([]);
   const [loading, setLoading] = useState(true);
@@ -348,7 +362,7 @@ export function CalendarContainer({ now = new Date() }: CalendarContainerProps) 
               cada sesión. Todo también se puede hacer con teclado.
             </p>
           </section>
-          <div className={styles.gridWrap}>
+          <div className={styles.gridWrap} data-view={view}>
             <ol className={styles.weekdays} aria-hidden="true">
               {weekdayHeaders.map((label) => (
                 <li key={label}>{label}</li>
@@ -365,6 +379,9 @@ export function CalendarContainer({ now = new Date() }: CalendarContainerProps) 
                   onDrop={(e) => onDayDrop(e, date)}
                 >
                   <div className={styles.cellHead}>
+                    <span className={styles.weekdayName} aria-hidden="true">
+                      {weekdayName(date)}
+                    </span>
                     <time
                       dateTime={date}
                       className={date === today ? styles.today : styles.dateNum}

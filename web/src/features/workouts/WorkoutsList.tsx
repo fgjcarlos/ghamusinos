@@ -1,19 +1,9 @@
 import type { Workout } from '../../lib/api/workout-types';
 import { Button, Chip } from '../../ui';
-import { groupWorkouts } from './workout-model';
+import { groupWorkouts, WORKOUT_TYPE_LABELS } from './workout-model';
 import styles from './Workouts.module.css';
 
-const typeLabels: Record<Workout['workout_type'], string> = {
-  rodaje: 'Rodaje',
-  tirada_larga: 'Tirada larga',
-  series: 'Series',
-  cuestas: 'Cuestas',
-  tempo: 'Tempo',
-  fartlek: 'Fartlek',
-  fuerza: 'Fuerza',
-  recuperacion: 'Recuperación',
-  otro: 'Otro',
-};
+const typeLabels = WORKOUT_TYPE_LABELS;
 const dayLabel = (date: string) =>
   new Intl.DateTimeFormat('es-ES', {
     weekday: 'long',

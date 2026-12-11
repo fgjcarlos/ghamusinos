@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import topBarCss from './TopBar.module.css?raw';
-import shellCss from './AppShell.module.css?raw';
+import bottomNavCss from './BottomNav.module.css?raw';
 import workoutsCss from '../../features/workouts/Workouts.module.css?raw';
 
 describe('mobile layout styles', () => {
@@ -10,9 +10,10 @@ describe('mobile layout styles', () => {
     );
   });
 
-  it('allows the four bottom links and long workout content to shrink and wrap', () => {
-    expect(shellCss).toMatch(/\.bottomNav\s*>\s*a\s*\{[^}]*flex:\s*1\s+1\s+0/);
-    expect(shellCss).toMatch(/\.bottomNav\s*>\s*a\s*\{[^}]*min-width:\s*0/);
+  it('fits the five bottom entries and lets long workout content wrap', () => {
+    expect(bottomNavCss).toMatch(/grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
+    expect(bottomNavCss).toMatch(/\.item\s*\{[^}]*min-width:\s*0/);
+    expect(bottomNavCss).toMatch(/env\(safe-area-inset-bottom\)/);
     expect(workoutsCss).toMatch(/\.sessionActions\s*\{[^}]*flex-wrap:\s*wrap/);
     expect(workoutsCss).toMatch(/\.sessionActions\s*>\s*button\s*\{[^}]*overflow-wrap:\s*anywhere/);
     expect(workoutsCss).toMatch(/\.notes\s*\{[^}]*overflow-wrap:\s*anywhere/);

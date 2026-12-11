@@ -96,9 +96,8 @@ describe('AppRoutes', () => {
     expect(await screen.findByText(/Próximas sesiones:/)).toBeInTheDocument();
     expect(document.querySelectorAll('main')).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Entrenos' })).toBeInTheDocument();
-    expect(
-      screen.getByTestId('bottom-nav').querySelector('a[href="/entrenos"]'),
-    ).toBeInTheDocument();
+    // On a phone Entrenos lives in the "Más" sheet of the bottom nav.
+    expect(document.querySelector('dialog a[href="/entrenos"]')).toHaveTextContent('Entrenos');
   });
 
   it('mounts the interactive calendar at /calendario inside the shell navigation', async () => {
@@ -138,7 +137,8 @@ describe('AppRoutes', () => {
 
   it('keeps the dashboard inside the AppShell navigation', async () => {
     renderAt('/dashboard');
-    const nav = screen.getByTestId('bottom-nav');
-    expect(nav.querySelector('a[href="/dashboard"]')).not.toBeNull();
+    expect(await screen.findByTestId('period-selector', undefined, LAZY_TIMEOUT)).toBeVisible();
+    expect(screen.getByTestId('bottom-nav')).toBeInTheDocument();
+    expect(document.querySelector('dialog a[href="/dashboard"]')).toHaveTextContent('Rendimiento');
   });
 });

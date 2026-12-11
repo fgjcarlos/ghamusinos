@@ -38,6 +38,9 @@
 }
 
 .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   align-self: flex-start;
   font-family: var(--gh-font-body);
   font-size: 13px;

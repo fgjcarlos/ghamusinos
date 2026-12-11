@@ -19,6 +19,8 @@ export function NavLink({ to, icon, children, end = true }: NavLinkProps) {
     <RouterNavLink
       to={to}
       end={end}
+      // Tooltip for the icon-only bar on mid-size screens (#369).
+      {...(typeof children === 'string' ? { title: children } : {})}
       className={({ isActive }) => (isActive ? styles.active : styles.link)}
     >
       <span className={styles.icon} aria-hidden="true">

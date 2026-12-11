@@ -284,9 +284,8 @@ it('mounts the reports screen at /reportes inside the shell navigation', async (
   expect(
     await screen.findByRole('heading', { name: 'Reportes' }, { timeout: 5000 }),
   ).toBeInTheDocument();
-  expect(screen.getByTestId('bottom-nav').querySelector('a[href="/reportes"]')).toHaveTextContent(
-    'Reportes',
-  );
+  expect(screen.getByTestId('bottom-nav')).toBeInTheDocument();
+  expect(document.querySelector('dialog a[href="/reportes"]')).toHaveTextContent('Reportes');
 });
 
 it('edits a block and refreshes the list', async () => {

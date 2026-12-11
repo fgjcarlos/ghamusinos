@@ -3,8 +3,9 @@
 
 .offline {
   padding: var(--gh-s-2) var(--gh-s-4);
-  background: var(--gh-warn-deep);
-  color: var(--gh-text);
+  background: var(--gh-warn);
+  color: var(--gh-bg);
+  font-weight: 500;
   font-family: var(--gh-font-body);
   font-size: 14px;
   text-align: center;

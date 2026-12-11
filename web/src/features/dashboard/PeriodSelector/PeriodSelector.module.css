@@ -11,6 +11,8 @@
 
 .option,
 .active {
+  min-width: 44px;
+  min-height: 44px;
   padding: var(--gh-s-1) var(--gh-s-3);
   font-family: var(--gh-font-mono);
   font-size: 0.8125rem;

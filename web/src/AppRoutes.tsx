@@ -15,6 +15,7 @@ import { AppShell } from './ui/AppShell';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { WorkoutsContainer } from './features/workouts/WorkoutsContainer';
 import { RaceDetailRoute, RacesPage } from './features/races/RacesPage';
+import { TodayContainer } from './features/today';
 
 // Load the chart routes lazily so other routes do not pay for ECharts.
 const Dashboard = lazy(() => import('./routes/dashboard'));
@@ -46,7 +47,8 @@ export function AppRoutes() {
         <Route
           element={<AppShell lastSync={null} {...(clerk ? { account: <AccountButton /> } : {})} />}
         >
-          <Route path="/" element={<Navigate to="/rutas" replace />} />
+          <Route path="/" element={<Navigate to="/hoy" replace />} />
+          <Route path="/hoy" element={<TodayContainer />} />
           <Route path="/rutas" element={<Lab />} />
           <Route path="/rutas/:id" element={<RouteDetailWithId />} />
           <Route path="/lab" element={<Lab />} />

@@ -25,3 +25,38 @@ a {
 a:hover {
   color: var(--gh-accent-dim);
 }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--gh-accent) 35%, transparent);
+  color: var(--gh-text);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--gh-accent);
+}
+
+/* Phones (#369): form controls are thumb-sized and use 16 px text, below
+   which iOS Safari zooms the page on focus. Checkboxes and radios grow
+   to 24 px; their label (usually wrapping them) carries the rest of the
+   44 px target. Components can still go bigger. */
+@media (max-width: 767px) {
+  select,
+  textarea,
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden']) {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 24px;
+    height: 24px;
+  }
+}

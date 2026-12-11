@@ -1,0 +1,228 @@
+/* "Hoy" (issue #369). Colours from tokens.css.
+ * One column that reads top to bottom on a phone; on wide screens it keeps
+ * a readable measure instead of stretching. */
+
+.page {
+  display: grid;
+  gap: var(--gh-s-7);
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--gh-s-4) 0 var(--gh-s-6);
+  color: var(--gh-text);
+  font-family: var(--gh-font-body);
+}
+
+.header {
+  display: grid;
+  gap: var(--gh-s-1);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--gh-font-display);
+  font-size: clamp(32px, 9vw, 44px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.date {
+  margin: 0;
+  color: var(--gh-text-2);
+  font-size: 16px;
+}
+
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+.section {
+  display: grid;
+  gap: var(--gh-s-3);
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--gh-text-2);
+  font-family: var(--gh-font-body);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stack {
+  display: grid;
+  gap: var(--gh-s-3);
+}
+
+.session,
+.linkBlock {
+  display: grid;
+  gap: var(--gh-s-2);
+  padding: var(--gh-s-4);
+  border: 1px solid var(--gh-line);
+  border-radius: var(--gh-r-panel);
+  background: var(--gh-surface);
+}
+
+.linkBlock {
+  position: relative;
+  padding-right: calc(var(--gh-s-4) + 28px);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.linkBlock:hover {
+  border-color: var(--gh-line-2);
+  background: var(--gh-surface-2);
+}
+
+.linkBlock:active {
+  background: var(--gh-surface-2);
+}
+
+.linkBlock:focus-visible,
+.more:focus-visible {
+  outline: 2px solid var(--gh-accent);
+  outline-offset: 2px;
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: var(--gh-s-3);
+  width: 22px;
+  height: 22px;
+  color: var(--gh-text-3);
+  transform: translateY(-50%);
+}
+
+.chevron svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gh-s-2);
+  margin: 0;
+  color: var(--gh-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status {
+  padding: 1px var(--gh-s-2);
+  border-radius: var(--gh-r-chip);
+  background: var(--gh-bg-2);
+  color: var(--gh-text-2);
+  font-weight: 500;
+}
+
+.sessionTitle,
+.blockTitle {
+  margin: 0;
+  font-family: var(--gh-font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.countdown {
+  color: var(--gh-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gh-s-2) var(--gh-s-5);
+  margin: var(--gh-s-1) 0 0;
+}
+
+.fact {
+  display: grid;
+  gap: 2px;
+}
+
+.fact dt {
+  color: var(--gh-text-2);
+  font-size: 12px;
+}
+
+.fact dd {
+  margin: 0;
+  color: var(--gh-text);
+  font-family: var(--gh-font-mono);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.notes {
+  margin: 0;
+  color: var(--gh-text-2);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.rest {
+  margin: 0;
+  font-family: var(--gh-font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.muted,
+.empty {
+  margin: 0;
+  color: var(--gh-text-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.empty a,
+.muted a {
+  color: var(--gh-accent);
+  text-underline-offset: 3px;
+}
+
+.strong {
+  color: var(--gh-text);
+  font-weight: 600;
+}
+
+.error {
+  margin: 0;
+  color: var(--gh-risk);
+  font-size: 15px;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 var(--gh-s-1);
+  border-radius: var(--gh-r-control);
+  color: var(--gh-accent);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
