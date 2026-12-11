@@ -468,3 +468,22 @@ func (m *mockQuerier) UpsertTrainingLoadDaily(ctx context.Context, arg sqlc.Upse
 func (m *mockQuerier) GetUserByID(ctx context.Context, id pgtype.UUID) (sqlc.User, error) {
 	return sqlc.User{}, nil
 }
+
+// TestRouterAPIConfigPublic: GET /api/config responde sin token (la SPA lo
+// necesita antes de iniciar sesión) mientras el resto de /api sigue
+// protegido (issue #306).
+func TestRouterAPIConfigPublic(t *testing.T) {
+	srv := nuevoServidor(t)
+
+	resp := testGet(t, srv.URL+"/api/config")
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("GET /api/config sin token quería 200, obtuvo %d", resp.StatusCode)
+	}
+
+	me := testGet(t, srv.URL+"/api/v1/me")
+	defer func() { _ = me.Body.Close() }()
+	if me.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("GET /api/v1/me sin token quería 401, obtuvo %d", me.StatusCode)
+	}
+}

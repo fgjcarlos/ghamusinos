@@ -26,20 +26,51 @@ type SecurityHeadersConfig struct {
 	// porque el binario en local corre sobre http://; en prod debe estar
 	// detrás de un proxy TLS.
 	HSTSEnabled bool
+	// ClerkFrontendAPI es el host del Frontend API de Clerk (derivado de la
+	// publishable key). Si no está vacío, la CSP autoriza lo que el SDK de
+	// Clerk necesita en la SPA (issue #306); vacío, la CSP sigue self-only.
+	ClerkFrontendAPI string
+}
+
+// buildCSP compone la CSP de la SPA. La base es self-only, sin scripts
+// inline, sin objetos y con frame-ancestors 'none'. Con Clerk se añaden las
+// fuentes que pide su guía de CSP:
+// https://clerk.com/docs/guides/secure/best-practices/csp-headers
+//   - script-src / connect-src: el Frontend API (clerk-js y su API), el
+//     CAPTCHA de Cloudflare y la protección antifraude *.protect.clerk.com
+//     (que sirve en puertos distintos de 443, de ahí el :*).
+//   - img-src: avatares de img.clerk.com.
+//   - frame-src: el CAPTCHA y protect.clerk.com.
+//   - worker-src: clerk-js arranca workers desde blob:.
+//   - style-src 'unsafe-inline': los componentes de Clerk inyectan estilos
+//     en tiempo de ejecución (CSS-in-JS). Afecta solo a estilos; los
+//     scripts inline siguen prohibidos.
+func buildCSP(clerkFrontendAPI string) string {
+	if clerkFrontendAPI == "" {
+		return "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+	}
+	fapi := "https://" + clerkFrontendAPI
+	return "default-src 'self'" +
+		"; script-src 'self' " + fapi + " https://challenges.cloudflare.com https://*.protect.clerk.com" +
+		"; style-src 'self' 'unsafe-inline'" +
+		"; img-src 'self' data: https://img.clerk.com" +
+		"; font-src 'self'" +
+		"; connect-src 'self' " + fapi + " https://*.protect.clerk.com:*" +
+		"; frame-src https://challenges.cloudflare.com https://*.protect.clerk.com" +
+		"; worker-src 'self' blob:" +
+		"; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 }
 
 // SecurityHeaders añade cabeceras defensivas a cada respuesta.
 // Lista: X-Content-Type-Options, X-Frame-Options, Referrer-Policy,
 // Content-Security-Policy (SPA), Permissions-Policy, y HSTS opcional.
 func SecurityHeaders(cfg SecurityHeadersConfig) func(http.Handler) http.Handler {
+	csp := buildCSP(cfg.ClerkFrontendAPI)
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("X-Content-Type-Options", "nosniff")
 			w.Header().Set("X-Frame-Options", "DENY")
 			w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
-			// CSP mínima para la SPA: self-only, sin scripts inline,
-			// sin objetos, frame-ancestors 'none'.
-			csp := "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
 			if cfg.CSPReportOnly {
 				w.Header().Set("Content-Security-Policy-Report-Only", csp)
 			} else {

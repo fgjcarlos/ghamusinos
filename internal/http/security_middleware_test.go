@@ -128,3 +128,43 @@ func TestBodyLimit_BloqueaBodyExcedido(t *testing.T) {
 	rec := &httptest.ResponseRecorder{}
 	handler.ServeHTTP(rec, req)
 }
+
+// TestSecurityHeaders_CSPConClerk: con el host del Frontend API de Clerk,
+// la CSP autoriza lo que pide el SDK (issue #306) sin abrir scripts inline.
+func TestSecurityHeaders_CSPConClerk(t *testing.T) {
+	handler := SecurityHeaders(SecurityHeadersConfig{ClerkFrontendAPI: "clerk.example.com"})(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	req, err := http.NewRequestWithContext(t.Context(), "GET", "/probe", nil)
+	if err != nil {
+		t.Fatalf("new request: %v", err)
+	}
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+
+	directives := map[string]string{}
+	for _, d := range strings.Split(rec.Header().Get("Content-Security-Policy"), ";") {
+		name, value, _ := strings.Cut(strings.TrimSpace(d), " ")
+		directives[name] = value
+	}
+	want := map[string]string{
+		"default-src":     "'self'",
+		"script-src":      "'self' https://clerk.example.com https://challenges.cloudflare.com https://*.protect.clerk.com",
+		"style-src":       "'self' 'unsafe-inline'",
+		"img-src":         "'self' data: https://img.clerk.com",
+		"connect-src":     "'self' https://clerk.example.com https://*.protect.clerk.com:*",
+		"frame-src":       "https://challenges.cloudflare.com https://*.protect.clerk.com",
+		"worker-src":      "'self' blob:",
+		"object-src":      "'none'",
+		"frame-ancestors": "'none'",
+		"form-action":     "'self'",
+	}
+	for name, value := range want {
+		if got := directives[name]; got != value {
+			t.Errorf("%s = %q, quería %q", name, got, value)
+		}
+	}
+	if strings.Contains(directives["script-src"], "unsafe") {
+		t.Errorf("script-src no debe permitir unsafe-*: %q", directives["script-src"])
+	}
+}
