@@ -2,6 +2,7 @@
   "name": "ghamusinos",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "dev": "pnpm maplibre && next dev",
     "build": "pnpm maplibre && next build && cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/",
