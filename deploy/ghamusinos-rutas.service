@@ -1,0 +1,17 @@
+[Unit]
+Description=Ghamusinos routes (listens on the Tailscale address only)
+# The address does not exist until tailscaled is up, so keep retrying at boot.
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=%h/.local/opt/ghamusinos-rutas/current
+Environment=NODE_ENV=production PORT=8781
+# Written by scripts/deploy.sh: HOSTNAME=<Tailscale address>.
+EnvironmentFile=%h/.local/opt/ghamusinos-rutas/host.env
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

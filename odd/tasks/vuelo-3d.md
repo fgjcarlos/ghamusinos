@@ -21,3 +21,5 @@ Prototype of the 3D flyover for one Baiona route: map, live panel, elevation pro
 - L5: Checked with 7 unit tests, typecheck, build and Chromium with software rendering: desktop, 390 px mobile, keyboard scrub, replay, drag to release the camera, running pace, reduced motion, no WebGL. Not measured: frame rate on a real GPU or phone.
 - L6: Two archaeological sites known only from OpenStreetMap were left out on purpose: no documentary source, and exact locations of unsigned sites should not be promoted.
 - L7: Technical difficulty shows "Sen avaliar" until the user records and rates the track.
+- L8: "tiene que ser desplegada para acceder desde la cpn" (read as VPN). Deployed with `scripts/deploy.sh` on the Tailscale address, port 8781; `tailscale serve` was denied without root.
+- L9: "Lo he probado y está bien. Me gusta. SI dale al #1". Host name and address removed from the code and from the branch history: `deploy.sh` asks Tailscale and writes `host.env` outside the repository.

@@ -25,3 +25,9 @@ To replace a track, overwrite `track.gpx`, update `tramos.json` to its distances
 Altitude comes from the Mapterhorn terrain model, not from the GPS, and is smoothed over 70 m before adding up the ascent. Every route uses the same method, so figures are comparable with each other but may differ from other sites.
 
 Map data: PNOA (CC-BY 4.0 scne.es), Mapterhorn, OpenStreetMap contributors (ODbL).
+
+## Deploy
+
+`scripts/deploy.sh` builds and installs the app on this host as the user service `ghamusinos-rutas`, listening only on its Tailscale address, port 8781. The script asks Tailscale for the address and prints the URL. Plain HTTP, already encrypted by Tailscale.
+
+To roll back, swap `~/.local/opt/ghamusinos-rutas/previous` with `current` and restart the service.
