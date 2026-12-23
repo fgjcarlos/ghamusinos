@@ -1,0 +1,49 @@
+{
+  "slug": "petroglifos",
+  "nome": { "gl": "Monte e petróglifos", "es": "Monte y petroglifos" },
+  "provisional": true,
+  "puntos": [
+    {
+      "id": "virxe-da-rocha", "tipo": "historia", "lat": 42.12089, "lon": -8.85861,
+      "nome": { "gl": "Virxe da Rocha", "es": "Virgen de la Roca" },
+      "texto": {
+        "gl": "Quince metros de altura sobre o monte de Sansón. Antonio Palacios tallou a pedra; a primeira colocouse en 1910 e a inauguración non chegou ata 1930. Unha escaleira de caracol sobe ao barco que leva na man, que fai de miradoiro.",
+        "es": "Quince metros de altura sobre el monte Sansón. Antonio Palacios talló la piedra; la primera se colocó en 1910 y la inauguración no llegó hasta 1930. Una escalera de caracol sube al barco que lleva en la mano, que hace de mirador."
+      },
+      "estado": "documentado",
+      "fonte": { "nome": "Concello de Baiona", "url": "https://www.baiona.gal/patrimonio-cultural-y-etnografico/" }
+    },
+    {
+      "id": "outeiro-dos-lameiros", "tipo": "historia", "lat": 42.09706, "lon": -8.84008,
+      "nome": { "gl": "Outeiro dos Lameiros", "es": "Outeiro dos Lameiros" },
+      "texto": {
+        "gl": "Máis de vinte rochas gravadas hai uns 4.000 anos. O gran panel, unha parede de 15 por 5 metros, reúne máis de setenta cuadrúpedes. Está en monte veciñal de Santa Cristina da Ramallosa: non pises nin toques os gravados.",
+        "es": "Más de veinte rocas grabadas hace unos 4.000 años. El gran panel, una pared de 15 por 5 metros, reúne más de setenta cuadrúpedos. Está en monte vecinal de Santa Cristina da Ramallosa: no pises ni toques los grabados."
+      },
+      "estado": "documentado",
+      "fonte": { "nome": "Concello de Baiona", "url": "https://www.baiona.gal/patrimonio-cultural-y-etnografico/" }
+    },
+    {
+      "id": "santisima-trindade", "tipo": "historia", "lat": 42.11668, "lon": -8.84528,
+      "nome": { "gl": "Cruceiro da Santísima Trindade", "es": "Crucero de la Santísima Trinidad" },
+      "texto": {
+        "gl": "Cruz monumental do século XIV, cuberta cun dosel. É unha das tres entradas ao casco vello.",
+        "es": "Cruz monumental del siglo XIV, cubierta con un dosel. Es una de las tres entradas al casco antiguo."
+      },
+      "estado": "documentado",
+      "fonte": { "nome": "Concello de Baiona", "url": "https://www.baiona.gal/patrimonio-cultural-y-etnografico/" }
+    },
+    { "id": "auga-1", "tipo": "auga", "lat": 42.10442, "lon": -8.86501, "nome": { "gl": "Fonte dos Mortos", "es": "Fonte dos Mortos" } },
+    { "id": "auga-2", "tipo": "auga", "lat": 42.09157, "lon": -8.86, "nome": { "gl": "Fonte", "es": "Fuente" } },
+    { "id": "auga-3", "tipo": "auga", "lat": 42.07967, "lon": -8.83972, "nome": { "gl": "Fonte", "es": "Fuente" } },
+    { "id": "auga-4", "tipo": "auga", "lat": 42.11022, "lon": -8.8356, "nome": { "gl": "Fonte dos Gafos", "es": "Fonte dos Gafos" } },
+    { "id": "auga-5", "tipo": "auga", "lat": 42.10941, "lon": -8.83247, "nome": { "gl": "Fonte do Pombal", "es": "Fonte do Pombal" } },
+    { "id": "auga-6", "tipo": "auga", "lat": 42.11713, "lon": -8.84409, "nome": { "gl": "Fonte", "es": "Fuente" } },
+    { "id": "auga-7", "tipo": "auga", "lat": 42.1219, "lon": -8.85194, "nome": { "gl": "Fonte", "es": "Fuente" } }
+  ],
+  "cimas": [
+    { "nome": "Alto da Groba", "alt": 654, "lat": 42.07029, "lon": -8.83215 },
+    { "nome": "Alto da Nueira", "alt": 443, "lat": 42.08009, "lon": -8.86617 },
+    { "nome": "Monte do Boi", "alt": 32, "lat": 42.12439, "lon": -8.84996 }
+  ]
+}

@@ -1,0 +1,135 @@
+export type Lingua = 'gl' | 'es'
+export type Texto = Record<Lingua, string>
+export type TipoTramo = 'sendeiro' | 'pista' | 'urbano' | 'escaleiras'
+export type Modo = 'andar' | 'correr'
+
+/** [lon, lat, altitude, accumulated ascent, accumulated descent], one every PASO metres */
+export type Mostra = [number, number, number, number, number]
+
+export type Punto = {
+  id: string
+  tipo: 'historia' | 'auga'
+  lat: number
+  lon: number
+  nome: Texto
+  texto?: Texto
+  estado?: 'documentado' | 'tradicion' | 'sen-confirmar'
+  fonte?: { nome: string; url: string }
+}
+
+export type Ruta = {
+  slug: string
+  nome: Texto
+  provisional: boolean
+  puntos: (Punto & { d: number })[]
+  cimas: { nome: string; alt: number; lat: number; lon: number }[]
+  tramos: { ata: number; tipo: TipoTramo }[]
+  mostras: Mostra[]
+}
+
+export const PASO = 10
+const RADIO = 6371008.8
+const rad = (g: number) => (g * Math.PI) / 180
+
+export function distancia(a: readonly number[], b: readonly number[]) {
+  const h =
+    Math.sin(rad(b[1] - a[1]) / 2) ** 2 +
+    Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(rad(b[0] - a[0]) / 2) ** 2
+  return 2 * RADIO * Math.asin(Math.sqrt(h))
+}
+
+/** Points every PASO metres along the line. The tail shorter than PASO is dropped. */
+export function remostrar(liña: [number, number][]): [number, number][] {
+  const saida: [number, number][] = [liña[0]]
+  let falta = PASO
+  for (let i = 1; i < liña.length; i++) {
+    const [a, b] = [liña[i - 1], liña[i]]
+    const longo = distancia(a, b)
+    let feito = falta
+    for (; feito <= longo; feito += PASO) {
+      const t = feito / longo
+      saida.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])
+    }
+    falta = feito - longo
+  }
+  return saida
+}
+
+export function suavizar(valores: number[], radio: number) {
+  return valores.map((_, i) => {
+    const xanela = valores.slice(Math.max(0, i - radio), i + radio + 1)
+    return xanela.reduce((s, v) => s + v, 0) / xanela.length
+  })
+}
+
+/** Same method for every route: 70 m moving average over the terrain model, then add every rise and fall. */
+export function conDesnivel(puntos: [number, number][], altitudes: number[]): Mostra[] {
+  let sobe = 0
+  let baixa = 0
+  const alt = suavizar(altitudes, 3)
+  return puntos.map(([lon, lat], i) => {
+    const dif = i ? alt[i] - alt[i - 1] : 0
+    if (dif > 0) sobe += dif
+    else baixa -= dif
+    return [lon, lat, alt[i], sobe, baixa]
+  })
+}
+
+export const lonxitude = (r: Ruta) => (r.mostras.length - 1) * PASO
+
+export function en(mostras: Mostra[], d: number): Mostra {
+  const i = Math.min(Math.max(d / PASO, 0), mostras.length - 1)
+  const a = mostras[Math.floor(i)]
+  const b = mostras[Math.ceil(i)]
+  return a.map((v, k) => v + (b[k] - v) * (i % 1)) as Mostra
+}
+
+/** Slope in %, measured over 60 m. */
+export function pendente(mostras: Mostra[], d: number) {
+  const fin = (mostras.length - 1) * PASO
+  const de = Math.max(0, d - 30)
+  const a = Math.min(fin, d + 30)
+  return ((en(mostras, a)[2] - en(mostras, de)[2]) / (a - de)) * 100
+}
+
+/** MIDE walking time in minutes: 4 km/h, 400 m/h up, 600 m/h down; the larger plus half the smaller. */
+export function minutosAndando(d: number, sobe: number, baixa: number) {
+  const plano = d / 4000
+  const vertical = sobe / 400 + baixa / 600
+  return 60 * (Math.max(plano, vertical) + Math.min(plano, vertical) / 2)
+}
+
+/**
+ * Flat-equivalent metres at each sample, using the running cost on slopes by Minetti et al. (2002).
+ * shortcut: descents never count below 0.85 and terrain is ignored, calibrate with recorded runs.
+ */
+export function metrosEquivalentes(mostras: Mostra[]) {
+  let total = 0
+  return mostras.map((_, k) => {
+    if (k) {
+      const i = Math.min(0.45, Math.max(-0.45, pendente(mostras, (k - 0.5) * PASO) / 100))
+      const custo = 155.4 * i ** 5 - 30.4 * i ** 4 - 43.3 * i ** 3 + 46.3 * i ** 2 + 19.5 * i + 3.6
+      total += PASO * Math.max(0.85, custo / 3.6)
+    }
+    return total
+  })
+}
+
+export function estado(r: Ruta, d: number) {
+  const [lon, lat, altitude, sobe, baixa] = en(r.mostras, d)
+  const seguinte = (tipo: Punto['tipo']) =>
+    r.puntos.filter((p) => p.tipo === tipo && p.d >= d).sort((a, b) => a.d - b.d)[0]
+  return {
+    lon,
+    lat,
+    altitude,
+    sobe,
+    baixa,
+    porSubir: r.mostras.at(-1)![3] - sobe,
+    pendente: pendente(r.mostras, d),
+    tramo: (r.tramos.find((t) => d < t.ata) ?? r.tramos.at(-1)!).tipo,
+    auga: seguinte('auga'),
+    historia: seguinte('historia'),
+    preto: r.puntos.find((p) => p.tipo === 'historia' && Math.abs(p.d - d) <= 150),
+  }
+}
