@@ -9,6 +9,8 @@ pnpm test
 pnpm typecheck
 ```
 
+Pull requests to `main` must pass the tests, type check and build (`.github/workflows/ci.yml`).
+
 ## Routes
 
 Each route lives in `data/rutas/<slug>/`:
