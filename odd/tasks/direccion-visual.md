@@ -21,6 +21,7 @@ Three visual directions for the home and the flight, desktop and mobile, so the 
 - [x] T7 · S9 · Round 4: new home and flight of the Cartel direction · parent
 - [x] T7 · L26 · Trial board: new illustration in the home and the first kilometre, straighter lettering · parent
 - [x] T7 · L28 · Round 5: the new illustration in the whole home and in the cards of the flight · parent
+- [x] T7 · L30 · Logo redrawn from the new character · parent
 - [ ] T4 · S3, S4 · User chooses direction, name, logo and tone · user
 
 ## Log
@@ -51,3 +52,6 @@ Three visual directions for the home and the flight, desktop and mobile, so the 
 - L27: Trial board `07-cartel-ilustrado.html`: the scene drawn again without the Sculta models (`design/baiona/ilustracion/`), wide and tall compositions, one ghamusino for home and walk, walk from km 0 to 1.2. Archivo narrow instead of Mona, with Newsreader as second option behind the "Letra" button. Board 05 is not touched. Not measured on a real phone. Open: extend it to the whole walk and the close, and which lettering.
 - L28 (user, verbatim): "Letras 1, ok me parece bien está chulo" (lettering 1 is Archivo narrow; it also answers yes to extending the drawing to the rest).
 - L29: Round 5 done. `07-cartel-ilustrado.html` is the complete home: whole walk to km 15,6, petroglyphs, cruceiro, dusk, close. `06-cartel-voo.html` has the same lettering and drawn cards and goes back to 07. 05 stays as the previous round. In the walk the heights are real and the distances between stories are compressed. Checked on the served copies: 360 to 2560 px without overflow, scroll, keyboard, calculator, language, reduced motion, links. Not measured on a real phone. Open in T4: name, logo and tone.
+- L30 (user, verbatim): "sí, redibuja el logo a partir del personaje nuevo"
+- L31: Logo done: `08-logo.html` and `design/baiona/logo/`. Used in the header of 07, the marker of the flight and the browser tab of both. Open in T4: name and tone.
+- L32 (user, verbatim): "sí, me vale, haz el commit" (logo approved).

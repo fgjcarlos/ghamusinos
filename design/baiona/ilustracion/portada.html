@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ghamusinos · Rutas de senderismo e trail en Baiona</title>
 <meta name="theme-color" content="#97C1C5">
-<link rel="icon" href="data:,">
+<link rel="icon" href="/* icona */">
 <style>
 @font-face { font-family: Archivo; src: url(letras/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125% }
 :root {
@@ -21,9 +21,9 @@ h1, h2 { font-weight: 730; font-stretch: 74%; letter-spacing: -.018em; word-spac
 :focus-visible { outline: 3px solid var(--toxo); outline-offset: 3px; border-radius: 4px }
 
 #barra { position: fixed; z-index: 9; inset: 0 0 auto; transition: transform .5s var(--saida), color .3s, background .3s; display: flex; align-items: center; gap: 10px; padding: max(14px, env(safe-area-inset-top)) var(--marxe) 10px }
-#barra.fora:not(:focus-within) { transform: translateY(-105%) } #barra.clara { color: var(--pedra); background: rgba(15,42,48,.9) } #barra.papel { background: rgba(240,241,236,.94) } #barra.clara #marca svg { fill: #E8764B }
+#barra.fora:not(:focus-within) { transform: translateY(-105%) } #barra.clara { color: var(--pedra); background: rgba(15,42,48,.9) } #barra.papel { background: rgba(240,241,236,.94) } #barra.clara #marca { --pel: #E8764B; --corno: #F0B934; --nariz: #5E2422 }
 #marca { margin-right: auto; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 720; font-stretch: 84%; font-size: 25px; letter-spacing: -.015em; text-decoration: none }
-#marca svg { width: 30px; fill: #C04F2C }
+#marca { --pel: #C04F2C; --corno: #D99A1E; --nariz: #202722 } #marca svg { width: 38px; margin-block: -4px }
 #barra button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: none; font-weight: 620; font-size: 16px; white-space: nowrap; cursor: pointer }
 #lingua { display: flex } #lingua button[aria-pressed=true] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px }
 #barra button { flex: none } @media (max-width: 380px) { #barra { gap: 4px } #marca { font-size: 22px; gap: 6px } #barra button { padding: 0 7px } }
@@ -126,7 +126,7 @@ footer { background: var(--noite); color: var(--claro); padding: 30px var(--marx
 </head>
 <body>
 <header id="barra">
-  <a id="marca" href="#cartaz"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M9.2 2.6C7.6 5 7.4 8.6 8.6 11.4C7.2 12.6 6.4 14.4 6.5 16.2C6.7 19.6 9.6 21.8 13.2 21.8C16 21.8 18.2 20.6 19.2 18.6C21 18.8 22.6 18 23.2 16.6C22.4 15.2 20.8 14.6 19.4 15C19 13 17.6 11.6 15.8 11C16.8 8 16.6 4.6 15.2 2.4C13 3.4 11.8 6.6 11.9 10.2C11.2 10.1 10.5 10.2 9.9 10.4C10.3 7.4 10.2 4.6 9.2 2.6Z M15.6 14.6A1.1 1.1 0 1 0 15.6 16.8A1.1 1.1 0 1 0 15.6 14.6Z"/></svg>ghamusinos</a>
+  <a id="marca" href="#cartaz"><!-- simbolo -->ghamusinos</a>
   <div id="lingua" role="group" aria-label="Idioma"><button lang="gl" data-l="gl" aria-pressed="true" aria-label="Galego">GL</button><button lang="es" data-l="es" aria-pressed="false" aria-label="Castellano">ES</button></div>
 </header>
 <main>

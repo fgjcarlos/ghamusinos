@@ -6,7 +6,7 @@
 <title>Monte e petróglifos · Voo en 3D · ghamusinos</title>
 <meta name="description" content="Voa a ruta Monte e petróglifos de Baiona sobre o relevo e a foto reais: 15,6 km e 731 m de subida.">
 <meta name="theme-color" content="#161C1A">
-<link rel="icon" href="data:,">
+<link rel="icon" href="/* icona */">
 <style>
 /* letra */
 @view-transition { navigation: auto }
@@ -37,7 +37,7 @@ a { color: inherit }
 #andante { position: absolute; left: 0; top: 0; width: 0; height: 0 }
 #andante i { position: absolute; left: -23px; top: -62px; width: 46px; height: 46px; border-radius: 50%; background: var(--toxo); display: grid; place-items: center; box-shadow: 0 8px 22px rgba(10,16,14,.45) }
 #andante i::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 16px; background: var(--toxo); translate: -50% 0 }
-#andante svg { width: 30px; height: 30px; fill: var(--tinta) }
+#andante svg { width: 34px; height: 34px }
 #andante::before { content: ""; position: absolute; left: -13px; top: -7px; width: 26px; height: 14px; border-radius: 50%; border: 2px solid var(--toxo); animation: onda 2.4s var(--saida) infinite }
 @keyframes onda { from { transform: scale(.3); opacity: 1 } to { transform: scale(1.9); opacity: 0 } }
 
@@ -146,7 +146,7 @@ dd { font-size: 21px; font-weight: 600; letter-spacing: -.01em; margin: 1px 0 0;
 <canvas id="escena" role="img" aria-label="Voo en 3D sobre o monte real de Baiona. Arrastra para mirar arredor."></canvas>
 <div id="plano" aria-hidden="true"></div>
 <div id="veo"></div>
-<div id="etiquetas" aria-hidden="true"><div id="andante" style="display:none"><i><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d=""/></svg></i></div></div>
+<div id="etiquetas" aria-hidden="true"><div id="andante" style="display:none"><i><!-- simbolo --></i></div></div>
 
 <header id="cima">
   <a class="redondo" href="07-cartel-ilustrado.html" aria-label="Volver á portada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
@@ -197,7 +197,6 @@ dd { font-size: 21px; font-weight: 600; letter-spacing: -.01em; margin: 1px 0 0;
 import { montarReal, perseguir, plano } from './mapa/escena-real.js'
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)]
 const MOB = innerWidth <= 760
-for (const p of $$('#andante path')) p.setAttribute('d', SIMBOLO)
 const HIST = DATOS.puntos.filter((p) => p.tipo === 'historia')
 const TIPOS = { sendeiro: ['Sendeiro', 'Sendero', '#8FB08A'], pista: ['Pista', 'Pista', '#D29A55'], urbano: ['Urbano', 'Urbano', '#B9C1BC'], escaleiras: ['Escaleiras', 'Escaleras', '#D0704D'] }
 let L = 'gl', corre = false, ritmo = 6, pechada = null
