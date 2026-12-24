@@ -13,6 +13,8 @@ export type Punto = {
   lon: number
   nome: Texto
   texto?: Texto
+  /** There is a drawing in public/rutas/<slug>/<id>.webp, 784 × 356. */
+  imaxe?: boolean
   estado?: 'documentado' | 'tradicion' | 'sen-confirmar'
   fonte?: { nome: string; url: string }
 }

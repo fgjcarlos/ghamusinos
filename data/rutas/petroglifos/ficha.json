@@ -4,7 +4,7 @@
   "provisional": true,
   "puntos": [
     {
-      "id": "virxe-da-rocha", "tipo": "historia", "lat": 42.12089, "lon": -8.85861,
+      "id": "virxe-da-rocha", "tipo": "historia", "imaxe": true, "lat": 42.12089, "lon": -8.85861,
       "nome": { "gl": "Virxe da Rocha", "es": "Virgen de la Roca" },
       "texto": {
         "gl": "Quince metros de altura sobre o monte de Sansón. Antonio Palacios tallou a pedra; a primeira colocouse en 1910 e a inauguración non chegou ata 1930. Unha escaleira de caracol sobe ao barco que leva na man, que fai de miradoiro.",
@@ -14,7 +14,7 @@
       "fonte": { "nome": "Concello de Baiona", "url": "https://www.baiona.gal/patrimonio-cultural-y-etnografico/" }
     },
     {
-      "id": "outeiro-dos-lameiros", "tipo": "historia", "lat": 42.09706, "lon": -8.84008,
+      "id": "outeiro-dos-lameiros", "tipo": "historia", "imaxe": true, "lat": 42.09706, "lon": -8.84008,
       "nome": { "gl": "Outeiro dos Lameiros", "es": "Outeiro dos Lameiros" },
       "texto": {
         "gl": "Máis de vinte rochas gravadas hai uns 4.000 anos. O gran panel, unha parede de 15 por 5 metros, reúne máis de setenta cuadrúpedes. Está en monte veciñal de Santa Cristina da Ramallosa: non pises nin toques os gravados.",
@@ -24,7 +24,7 @@
       "fonte": { "nome": "Concello de Baiona", "url": "https://www.baiona.gal/patrimonio-cultural-y-etnografico/" }
     },
     {
-      "id": "santisima-trindade", "tipo": "historia", "lat": 42.11668, "lon": -8.84528,
+      "id": "santisima-trindade", "tipo": "historia", "imaxe": true, "lat": 42.11668, "lon": -8.84528,
       "nome": { "gl": "Cruceiro da Santísima Trindade", "es": "Crucero de la Santísima Trinidad" },
       "texto": {
         "gl": "Cruz monumental do século XIV, cuberta cun dosel. É unha das tres entradas ao casco vello.",

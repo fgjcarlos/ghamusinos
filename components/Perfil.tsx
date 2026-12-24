@@ -1,21 +1,20 @@
 import { memo } from 'react'
-import { PASO, en, lonxitude, type Ruta } from '@/lib/ruta'
+import { PASO, en, lonxitude, type Lingua, type Ruta } from '@/lib/ruta'
 
-type Props = { ruta: Ruta; d: number; etiqueta: string; valor: string; onMover: (d: number) => void }
+type Props = { ruta: Ruta; lang: Lingua; d: number; etiqueta: string; valor: string; onMover: (d: number) => void; onIr: (d: number) => void }
 
 const ALTO = 100
 
-const Silueta = memo(function Silueta({ ruta }: { ruta: Ruta }) {
+/** Height of the line, in percent from the top, for an altitude. */
+function escala(ruta: Ruta) {
   const alts = ruta.mostras.map((m) => m[2])
   const [min, max] = [Math.min(...alts), Math.max(...alts)]
-  const fin = lonxitude(ruta)
-  const liña = alts.map((a, i) => `${i * PASO},${(ALTO - 4 - ((a - min) / (max - min)) * (ALTO - 12)).toFixed(1)}`)
-  return (
-    <>
-      <polygon points={`0,${ALTO} ${liña.join(' ')} ${fin},${ALTO}`} />
-      <polyline points={liña.join(' ')} vectorEffect="non-scaling-stroke" />
-    </>
-  )
+  return (a: number) => ALTO - 6 - ((a - min) / (max - min)) * (ALTO - 16)
+}
+
+const Silueta = memo(function Silueta({ ruta }: { ruta: Ruta }) {
+  const y = escala(ruta)
+  return <polygon points={`0,${ALTO} ${ruta.mostras.map((m, i) => `${i * PASO},${y(m[2]).toFixed(1)}`).join(' ')} ${lonxitude(ruta)},${ALTO}`} />
 })
 
 const Tramos = memo(function Tramos({ ruta }: { ruta: Ruta }) {
@@ -28,12 +27,10 @@ const Tramos = memo(function Tramos({ ruta }: { ruta: Ruta }) {
   )
 })
 
-export function Perfil({ ruta, d, etiqueta, valor, onMover }: Props) {
+export function Perfil({ ruta, lang, d, etiqueta, valor, onMover, onIr }: Props) {
   const fin = lonxitude(ruta)
-  const pct = (x: number) => `${(x / fin) * 100}%`
-  const alts = ruta.mostras.map((m) => m[2])
-  const [min, max] = [Math.min(...alts), Math.max(...alts)]
-  const y = ALTO - 4 - ((en(ruta.mostras, d)[2] - min) / (max - min)) * (ALTO - 12)
+  const y = escala(ruta)
+  const sitio = (x: number) => ({ left: `${(x / fin) * 100}%`, top: `${y(en(ruta.mostras, x)[2])}%` })
   return (
     <div className="perfil">
       <div className="grafica">
@@ -43,11 +40,11 @@ export function Perfil({ ruta, d, etiqueta, valor, onMover }: Props) {
         <svg className="feito" viewBox={`0 0 ${fin} ${ALTO}`} preserveAspectRatio="none" aria-hidden style={{ clipPath: `inset(0 ${100 - (d / fin) * 100}% 0 0)` }}>
           <Silueta ruta={ruta} />
         </svg>
-        {ruta.puntos.filter((p) => p.tipo === 'historia').map((p) => (
-          <i key={p.id} className="marca" style={{ left: pct(p.d) }} />
-        ))}
-        <i className="cursor" style={{ left: pct(d), top: `${y}%` }} />
         <input type="range" min={0} max={fin} step={PASO} value={Math.round(d / PASO) * PASO} aria-label={etiqueta} aria-valuetext={valor} onChange={(e) => onMover(Number(e.target.value))} />
+        {ruta.puntos.filter((p) => p.tipo === 'historia').map((p) => (
+          <button key={p.id} type="button" className="fito" style={sitio(p.d)} title={p.nome[lang]} aria-label={`${p.nome[lang]}, km ${(p.d / 1000).toFixed(1).replace('.', ',')}`} onClick={() => onIr(p.d)} />
+        ))}
+        <i className="cursor" style={sitio(d)} />
       </div>
       <Tramos ruta={ruta} />
     </div>
