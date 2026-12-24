@@ -1,0 +1,148 @@
+import { CORRIBLE, SAIDA, SUBIDA } from './dureza.ts'
+import { FREO, type Dificultade } from './ruta.ts'
+import { num } from './formato.ts'
+
+type Niveis = Record<Dificultade, string>
+const porcento = (v: number) => `${num((v - 1) * 100)} %`
+
+const gl = {
+  titulo: 'Canto custa',
+  descricion: 'Tempo, valoración MIDE, quilómetros de esforzo, subidas e saídas da ruta.',
+  voar: 'Voar a ruta',
+  provisional: 'Trazado provisional, sen comprobar no monte. Estes números cambiarán cando gravemos a ruta.',
+  distancia: 'Distancia',
+  subida: 'Subida',
+  baixada: 'Baixada',
+  cume: 'Punto máis alto',
+  perfil: 'Perfil da ruta coas subidas clave numeradas',
+  lenda: 'En escuro, as subidas clave. A raia de abaixo marca onde a ruta pisa rúa ou estrada.',
+  andando: 'Andando',
+  marcha: 'de marcha, sen paradas',
+  de5: 'de 5',
+  senAvaliar: 'Sen avaliar',
+  mide: { medio: 'Medio', itinerario: 'Itinerario', desprazamento: 'Desprazamento', esforzo: 'Esforzo' },
+  niveis: {
+    medio: { 1: 'Algún risco, como en todo monte', 2: 'Máis dun factor de risco', 3: 'Varios factores de risco', 4: 'Bastantes factores de risco', 5: 'Moitos factores de risco' } as Niveis,
+    itinerario: { 1: 'Camiños e cruces ben definidos', 2: 'Sendas ou sinais que indican por onde seguir', 3: 'Hai que saber ler o terreo e os puntos cardinais', 4: 'Hai que orientarse fóra de camiño', 5: 'Hai que rodear obstáculos que cortan o paso' } as Niveis,
+    esforzo: { 1: 'Ata 1 hora de marcha', 2: 'Entre 1 e 3 horas de marcha', 3: 'Entre 3 e 6 horas de marcha', 4: 'Entre 6 e 10 horas de marcha', 5: 'Máis de 10 horas de marcha' } as Niveis,
+  },
+  pendentes: { medio: 'Hai que valoralo no monte', itinerario: 'Hai que valoralo no monte', desprazamento: 'Faltan tramos por valorar no monte' },
+  correndo: 'Correndo',
+  kmEsforzo: 'km de esforzo',
+  corrible: 'da ruta pódese correr',
+  corribleParcial: 'Conta só a pendente e as escaleiras: falta valorar o chan.',
+  ritmo: 'Ritmo en chan',
+  tempo: 'Tempo aproximado',
+  senContrastar: 'Aínda sen contrastar cunha saída real.',
+  subidas: 'Subidas clave',
+  senSubidas: `Ningunha chega aos ${SUBIDA.minimo} m.`,
+  subidaDetalle: (m: string, km: string, p: string) => `${m} m en ${km}, ao ${p} % de media`,
+  saidas: 'Onde podes saír',
+  saidasDetalle: 'Tramos en rúa ou estrada, onde podes deixar a ruta ou te poden recoller.',
+  senSaidas: 'A ruta non pisa ningunha rúa nin estrada.',
+  illado: (n: string, de: string, a: string) => `O treito máis longo sen saída son ${n}, do km ${de} ao ${a}.`,
+  entre: (de: string, a: string) => (de === a ? `Km ${de}` : `Km ${de} a ${a}`),
+  metodo: 'Como calculamos cada dato',
+  metodoDescricion: 'De onde sae cada número das nosas rutas e o que aínda non sabemos.',
+  metodoEntrada: 'Todas as rutas se miden igual, para que poidas comparalas. Outras webs poden dar cifras distintas para o mesmo camiño.',
+  seccions: [
+    ['Distancia', ['Medimos a liña gravada, cun punto cada 10 metros.']],
+    ['Subida e baixada', [
+      'A altitude non sae do GPS, que se equivoca moito, senón dun modelo do terreo (Mapterhorn). Suavizámola en 70 metros e sumamos todo o que sobe e todo o que baixa.',
+      'Por iso adoita dar algo menos que un reloxo.',
+    ]],
+    ['Tempo andando', [
+      'É o horario do MIDE para alguén que camiña a miúdo e vai con pouco peso: 4 km por hora, 400 m de subida por hora e 600 m de baixada por hora. Calculamos por separado o tempo da distancia e o do desnivel, collemos o maior e sumámoslle a metade do menor.',
+      'Non conta as paradas.',
+    ]],
+    ['Valoración MIDE', [
+      'O MIDE é o método que recomenda a federación de montaña. Dá catro notas do 1 ao 5; non se suman nin se fai a media.',
+      'O esforzo sae do tempo de marcha. O desprazamento é a nota do tramo con peor chan, e só aparece cando están valorados todos. O medio e o itinerario ten que valoralos unha persona no monte.',
+      '«Sen avaliar» quere dicir que aínda non o comprobamos, non que sexa doado.',
+    ]],
+    ['Quilómetros de esforzo', ['Os quilómetros da ruta máis un por cada 100 metros de subida. É a medida habitual nas carreiras de montaña.']],
+    ['Que parte se pode correr', [
+      `Contamos como corrible o chan que non sube máis do ${CORRIBLE.subida} % nin baixa máis do ${CORRIBLE.baixada} %, sen escaleiras e cun ${CORRIBLE.dificultade} ou menos de dificultade técnica.`,
+      'Os límites son criterio noso, pensados para alguén que adestra algo. Un tramo sen valorar conta como se tivese bo chan, así que a cifra pode baixar.',
+    ]],
+    ['Tempo correndo', [
+      'Partimos do teu ritmo en chan. Cada tramo custa máis ou menos segundo a pendente, co gasto de enerxía que mediron Minetti e outros investigadores en 2002.',
+      `Despois engadimos o chan. Se o tramo ten nota: do 1 ao 5, un ${Object.values(FREO.nivel).map(porcento).join(', ')} máis. Se non a ten: rúa ${porcento(FREO.tipo.urbano)}, pista ${porcento(FREO.tipo.pista)}, sendeiro ${porcento(FREO.tipo.sendeiro)}, empedrado ${porcento(FREO.tipo.empedrado)} e escaleiras ${porcento(FREO.tipo.escaleiras)}.`,
+      'Estas porcentaxes son un punto de partida noso. Aínda non as contrastamos con ningunha saída real.',
+    ]],
+    ['Subidas clave', [`As que gañan polo menos ${SUBIDA.minimo} metros. Un descanso no que se baixan menos de ${SUBIDA.respiro} metros non corta a subida.`]],
+    ['Onde podes saír', [`Os tramos en rúa ou estrada. Se hai menos de ${SAIDA} metros entre dous, contan como un só. Non comprobamos se hai cobertura nin se cabe un coche.`]],
+  ] as [string, string[]][],
+}
+
+const es: typeof gl = {
+  titulo: 'Cuánto cuesta',
+  descricion: 'Tiempo, valoración MIDE, kilómetros de esfuerzo, subidas y salidas de la ruta.',
+  voar: 'Volar la ruta',
+  provisional: 'Trazado provisional, sin comprobar en el monte. Estos números cambiarán cuando grabemos la ruta.',
+  distancia: 'Distancia',
+  subida: 'Subida',
+  baixada: 'Bajada',
+  cume: 'Punto más alto',
+  perfil: 'Perfil de la ruta con las subidas clave numeradas',
+  lenda: 'En oscuro, las subidas clave. La raya de abajo marca dónde la ruta pisa calle o carretera.',
+  andando: 'Andando',
+  marcha: 'de marcha, sin paradas',
+  de5: 'de 5',
+  senAvaliar: 'Sin evaluar',
+  mide: { medio: 'Medio', itinerario: 'Itinerario', desprazamento: 'Desplazamiento', esforzo: 'Esfuerzo' },
+  niveis: {
+    medio: { 1: 'Algún riesgo, como en todo monte', 2: 'Más de un factor de riesgo', 3: 'Varios factores de riesgo', 4: 'Bastantes factores de riesgo', 5: 'Muchos factores de riesgo' },
+    itinerario: { 1: 'Caminos y cruces bien definidos', 2: 'Sendas o señales que indican por dónde seguir', 3: 'Hay que saber leer el terreno y los puntos cardinales', 4: 'Hay que orientarse fuera de camino', 5: 'Hay que rodear obstáculos que cortan el paso' },
+    esforzo: { 1: 'Hasta 1 hora de marcha', 2: 'Entre 1 y 3 horas de marcha', 3: 'Entre 3 y 6 horas de marcha', 4: 'Entre 6 y 10 horas de marcha', 5: 'Más de 10 horas de marcha' },
+  },
+  pendentes: { medio: 'Hay que valorarlo en el monte', itinerario: 'Hay que valorarlo en el monte', desprazamento: 'Faltan tramos por valorar en el monte' },
+  correndo: 'Corriendo',
+  kmEsforzo: 'km de esfuerzo',
+  corrible: 'de la ruta se puede correr',
+  corribleParcial: 'Cuenta solo la pendiente y las escaleras: falta valorar el suelo.',
+  ritmo: 'Ritmo en llano',
+  tempo: 'Tiempo aproximado',
+  senContrastar: 'Aún sin contrastar con una salida real.',
+  subidas: 'Subidas clave',
+  senSubidas: `Ninguna llega a los ${SUBIDA.minimo} m.`,
+  subidaDetalle: (m, km, p) => `${m} m en ${km}, al ${p} % de media`,
+  saidas: 'Dónde puedes salir',
+  saidasDetalle: 'Tramos en calle o carretera, donde puedes dejar la ruta o te pueden recoger.',
+  senSaidas: 'La ruta no pisa ninguna calle ni carretera.',
+  illado: (n, de, a) => `El trecho más largo sin salida son ${n}, del km ${de} al ${a}.`,
+  entre: (de, a) => (de === a ? `Km ${de}` : `Km ${de} a ${a}`),
+  metodo: 'Cómo calculamos cada dato',
+  metodoDescricion: 'De dónde sale cada número de nuestras rutas y lo que todavía no sabemos.',
+  metodoEntrada: 'Todas las rutas se miden igual, para que puedas compararlas. Otras webs pueden dar cifras distintas para el mismo camino.',
+  seccions: [
+    ['Distancia', ['Medimos la línea grabada, con un punto cada 10 metros.']],
+    ['Subida y bajada', [
+      'La altitud no sale del GPS, que se equivoca mucho, sino de un modelo del terreno (Mapterhorn). La suavizamos en 70 metros y sumamos todo lo que sube y todo lo que baja.',
+      'Por eso suele dar algo menos que un reloj.',
+    ]],
+    ['Tiempo andando', [
+      'Es el horario del MIDE para alguien que camina a menudo y va con poco peso: 4 km por hora, 400 m de subida por hora y 600 m de bajada por hora. Calculamos por separado el tiempo de la distancia y el del desnivel, cogemos el mayor y le sumamos la mitad del menor.',
+      'No cuenta las paradas.',
+    ]],
+    ['Valoración MIDE', [
+      'El MIDE es el método que recomienda la federación de montaña. Da cuatro notas del 1 al 5; no se suman ni se hace la media.',
+      'El esfuerzo sale del tiempo de marcha. El desplazamiento es la nota del tramo con peor suelo, y solo aparece cuando están valorados todos. El medio y el itinerario tiene que valorarlos una persona en el monte.',
+      '«Sin evaluar» quiere decir que aún no lo hemos comprobado, no que sea fácil.',
+    ]],
+    ['Kilómetros de esfuerzo', ['Los kilómetros de la ruta más uno por cada 100 metros de subida. Es la medida habitual en las carreras de montaña.']],
+    ['Qué parte se puede correr', [
+      `Contamos como corrible el suelo que no sube más del ${CORRIBLE.subida} % ni baja más del ${CORRIBLE.baixada} %, sin escaleras y con un ${CORRIBLE.dificultade} o menos de dificultad técnica.`,
+      'Los límites son criterio nuestro, pensados para alguien que entrena algo. Un tramo sin valorar cuenta como si tuviera buen suelo, así que la cifra puede bajar.',
+    ]],
+    ['Tiempo corriendo', [
+      'Partimos de tu ritmo en llano. Cada tramo cuesta más o menos según la pendiente, con el gasto de energía que midieron Minetti y otros investigadores en 2002.',
+      `Después añadimos el suelo. Si el tramo tiene nota: del 1 al 5, un ${Object.values(FREO.nivel).map(porcento).join(', ')} más. Si no la tiene: calle ${porcento(FREO.tipo.urbano)}, pista ${porcento(FREO.tipo.pista)}, sendero ${porcento(FREO.tipo.sendeiro)}, empedrado ${porcento(FREO.tipo.empedrado)} y escaleras ${porcento(FREO.tipo.escaleiras)}.`,
+      'Estos porcentajes son un punto de partida nuestro. Aún no los hemos contrastado con ninguna salida real.',
+    ]],
+    ['Subidas clave', [`Las que ganan al menos ${SUBIDA.minimo} metros. Un descanso en el que se bajan menos de ${SUBIDA.respiro} metros no corta la subida.`]],
+    ['Dónde puedes salir', [`Los tramos en calle o carretera. Si hay menos de ${SAIDA} metros entre dos, cuentan como uno solo. No comprobamos si hay cobertura ni si cabe un coche.`]],
+  ],
+}
+
+export const textosDureza = { gl, es }
