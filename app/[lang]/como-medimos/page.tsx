@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation'
 import { Folla } from '@/components/Folla'
 import type { Lingua } from '@/lib/ruta'
 import { rutas } from '@/lib/rutas'
-import { LINGUAS } from '@/lib/textos'
-import { textosDureza } from '@/lib/textos-dureza'
+import { LINGUAS, textos } from '@/lib/textos'
+import { textosFicha } from '@/lib/textos-ficha'
 
 type Props = { params: Promise<{ lang: string }> }
 
@@ -14,7 +14,7 @@ export const generateStaticParams = () => LINGUAS.map((lang) => ({ lang }))
 async function ler(params: Props['params']) {
   const lang = (await params).lang as Lingua
   if (!LINGUAS.includes(lang)) notFound()
-  return { lang, t: textosDureza[lang] }
+  return { lang, t: textosFicha[lang] }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -41,7 +41,7 @@ export default async function Page({ params }: Props) {
         ))}
       </div>
       <p className="seguir">
-        {rutas.map((r) => <a key={r.slug} href={`/${lang}/rutas/${r.slug}/dureza`}>{r.nome[lang]}: {t.titulo.toLowerCase()}</a>)}
+        {rutas.map((r) => <a key={r.slug} href={`/${lang}/rutas/${r.slug}`}>{textos[lang].ficha}: {r.nome[lang]}</a>)}
       </p>
     </Folla>
   )

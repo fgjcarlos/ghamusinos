@@ -1,6 +1,6 @@
 # Design system
 
-Rules for every screen, taken from the chosen direction (Cartel, #7). Implemented in `app/globals.css`; the flight (`components/Voo.tsx`) is the reference screen. Reasons and history: `design/baiona/README.md`, `odd/tasks/direccion-visual.md`.
+Rules for every screen, taken from the chosen direction (Cartel, #7). Implemented in `app/globals.css`; the flight (`components/Voo.tsx`) is the reference for dark screens and the route page for light ones. Reasons and history: `design/baiona/README.md`, `odd/tasks/direccion-visual.md`.
 
 **Idea.** The drawn hill tells the story, the real hill is the map. Drawings go on covers and cards, never on top of the real map as fake terrain.
 

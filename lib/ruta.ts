@@ -12,6 +12,10 @@ export type Dificultade = (typeof NIVEIS)[number]
 /** Parts of MIDE that only a person can rate, on the hill. */
 export type Mide = Partial<Record<'medio' | 'itinerario', Dificultade>>
 
+/** What to know before going. What is missing shows as not confirmed: never guess it. */
+export const ASPECTOS = ['acceso', 'aparcamento', 'auga', 'cobertura', 'cans', 'nenos', 'epoca'] as const
+export type Practico = Partial<Record<(typeof ASPECTOS)[number], Texto>>
+
 /** Up to metre `ata`. Without `dificultade` nobody has rated it yet. */
 export type Tramo = { ata: number; tipo: TipoTramo; dificultade?: Dificultade }
 export type Modo = 'andar' | 'correr'
@@ -40,6 +44,7 @@ export type Ruta = {
   cimas: { nome: string; alt: number; lat: number; lon: number }[]
   tramos: Tramo[]
   mide?: Mide
+  practico?: Practico
   mostras: Mostra[]
   fondo: Fondo
 }
@@ -105,9 +110,11 @@ export function errosTramos(tramos: Tramo[], fin: number) {
   return erros
 }
 
-/** Same for `mide` in ficha.json. */
-export const errosMide = (mide: Mide = {}) =>
-  Object.entries(mide).filter(([k, v]) => !['medio', 'itinerario'].includes(k) || !NIVEIS.includes(v)).map(([k, v]) => `mide.${k}: ${v}`)
+/** Same for the optional parts of ficha.json. */
+export const errosFicha = ({ mide = {}, practico = {} }: Pick<Ruta, 'mide' | 'practico'>) => [
+  ...Object.entries(mide).filter(([k, v]) => !['medio', 'itinerario'].includes(k) || !NIVEIS.includes(v)).map(([k, v]) => `mide.${k}: ${v} (medio and itinerario, 1 to 5)`),
+  ...Object.entries(practico).filter(([k, v]) => !(ASPECTOS as readonly string[]).includes(k) || !v.gl || !v.es).map(([k]) => `practico.${k}: ${ASPECTOS.join(', ')}, each with gl and es`),
+]
 
 export const lonxitude = (r: Ruta) => (r.mostras.length - 1) * PASO
 

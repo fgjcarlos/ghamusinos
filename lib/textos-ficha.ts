@@ -6,8 +6,18 @@ type Niveis = Record<Dificultade, string>
 const porcento = (v: number) => `${num((v - 1) * 100)} %`
 
 const gl = {
-  titulo: 'Canto custa',
-  descricion: 'Tempo, valoración MIDE, quilómetros de esforzo, subidas e saídas da ruta.',
+  descricion: (km: string, m: string) => `${km} e ${m} m de subida en Baiona: canto custa, que levar sabido e que historia hai no camiño.`,
+  circular: 'Circular: empeza e acaba no mesmo sitio, en Baiona.',
+  lineal: 'De ida: empeza en Baiona e acaba noutro sitio.',
+  antes: 'Antes de ir',
+  practico: { acceso: 'Como chegar', aparcamento: 'Aparcamento', auga: 'Auga', cobertura: 'Cobertura', cans: 'Cans', nenos: 'Nenos', epoca: 'Mellor época' },
+  saida: 'Saída',
+  verSaida: 'Ver o punto de saída no mapa',
+  fontes: (kms: string) => `Fontes no km ${kms}. Non comprobamos se botan auga nin se é potable: leva a túa.`,
+  senFontes: 'Non hai fontes no mapa. Leva a túa.',
+  senConfirmar: 'Sen confirmar',
+  senConfirmarDetalle: 'Aínda non o comprobamos. Preferimos dicilo a inventalo.',
+  historia: 'Que hai no camiño',
   voar: 'Voar a ruta',
   provisional: 'Trazado provisional, sen comprobar no monte. Estes números cambiarán cando gravemos a ruta.',
   distancia: 'Distancia',
@@ -76,8 +86,18 @@ const gl = {
 }
 
 const es: typeof gl = {
-  titulo: 'Cuánto cuesta',
-  descricion: 'Tiempo, valoración MIDE, kilómetros de esfuerzo, subidas y salidas de la ruta.',
+  descricion: (km, m) => `${km} y ${m} m de subida en Baiona: cuánto cuesta, qué llevar sabido y qué historia hay en el camino.`,
+  circular: 'Circular: empieza y acaba en el mismo sitio, en Baiona.',
+  lineal: 'De ida: empieza en Baiona y acaba en otro sitio.',
+  antes: 'Antes de ir',
+  practico: { acceso: 'Cómo llegar', aparcamento: 'Aparcamiento', auga: 'Agua', cobertura: 'Cobertura', cans: 'Perros', nenos: 'Niños', epoca: 'Mejor época' },
+  saida: 'Salida',
+  verSaida: 'Ver el punto de salida en el mapa',
+  fontes: (kms) => `Fuentes en el km ${kms}. No hemos comprobado si echan agua ni si es potable: lleva la tuya.`,
+  senFontes: 'No hay fuentes en el mapa. Lleva la tuya.',
+  senConfirmar: 'Sin confirmar',
+  senConfirmarDetalle: 'Aún no lo hemos comprobado. Preferimos decirlo a inventarlo.',
+  historia: 'Qué hay en el camino',
   voar: 'Volar la ruta',
   provisional: 'Trazado provisional, sin comprobar en el monte. Estos números cambiarán cuando grabemos la ruta.',
   distancia: 'Distancia',
@@ -145,4 +165,4 @@ const es: typeof gl = {
   ],
 }
 
-export const textosDureza = { gl, es }
+export const textosFicha = { gl, es }
