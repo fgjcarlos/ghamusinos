@@ -4,14 +4,14 @@
 // Assets fill themselves; assets that cut (destination-out) must render isolated, so the
 // page composes them through the stamp cache (selo/estampa) and never straight on a shared canvas.
 
-const TINTA = { cobalto: '#1C3FAA', gorse: '#FFC91F', pino: '#0F6B4F', coral: '#FF6B4A', papel: '#F4F7FA' }
+const TINTA = { cobalto: '#2C3A36', gorse: '#E3B431', pino: '#5A7359', coral: '#A9573A', papel: '#F0F1EC' }
 // Precomputed overprints (multiply of two inks) and useful mixes.
 const MESTURA = {
-  fondo: '#1c3215',     // cobalt x gorse: deep green
-  laranxa: '#ff5409',   // coral x gorse
-  noite: '#021a35',     // pine x cobalt: darkest ground ink
-  pinoFondo: '#0f540a', // pine x gorse
-  sombra: '#1c1a31',    // cobalt x coral
+  fondo: '#202722',     // cobalt x gorse: deep green
+  laranxa: '#A9701A',   // coral x gorse
+  noite: '#191F1D',     // pine x cobalt: darkest ground ink
+  pinoFondo: '#485C46', // pine x gorse
+  sombra: '#24211F',    // cobalt x coral
 }
 function mesturar(a, b, t) {
   const p = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]
@@ -913,23 +913,23 @@ function ghamusino(ctx, o = {}) {
 // ---- gravado stamps (3D models printed as flat ink) ------------------------------------
 // Ink table checked by the art direction: light, mid, shade per material.
 const TINTAS_G = {
-  '*': ['#F4F7FA', '#A9B7E0', '#6F86C9'],
-  rocha: ['#6F86C9', '#1C3FAA', '#021A33'],
-  toxo: ['#FFC91F', '#FFC91F', '#E09A00'],
+  '*': ['#F0F1EC', '#BFC5BF', '#838D88'],
+  rocha: ['#838D88', '#2C3A36', '#191F1D'],
+  toxo: ['#E3B431', '#E3B431', '#BC8F1C'],
   // back-row houses print in blues, so the coral walker always stands out
-  lonxeTella: ['#8FA0D8', '#6F86C9', '#4A66BC'],
-  lonxeTinta: ['#4A66BC', '#4A66BC', '#1C3FAA'],
-  pena: ['#A9B7E0', '#6F86C9', '#1C3FAA'],
-  tella: ['#FF6B4A', '#E8431F', '#8E2A2A'],
-  tinta: ['#1C3FAA', '#1C3FAA', '#021A33'],
-  pino: ['#2C8F6C', '#0F6B4F', '#0A3D3A'],
-  folla: ['#2C8F6C', '#0F6B4F', '#0A3D3A'],
-  tronco: ['#021A33', '#021A33', '#021A33'],
-  dorna: ['#FF6B4A', '#E8431F', '#8E2A2A'],
-  auga: ['#1C3FAA', '#1C3FAA', '#1C3FAA'],
-  nube: ['#F4F7FA', '#F4F7FA', '#A9B7E0'],
-  pel: ['#FF6B4A', '#FF6B4A', '#E8431F'],
-  claro: ['#F4F7FA', '#FFC91F', '#FFC91F'],
+  lonxeTella: ['#A3ABA5', '#838D88', '#55645E'],
+  lonxeTinta: ['#55645E', '#55645E', '#2C3A36'],
+  pena: ['#BFC5BF', '#838D88', '#2C3A36'],
+  tella: ['#A9573A', '#8A442C', '#5A2E20'],
+  tinta: ['#2C3A36', '#2C3A36', '#191F1D'],
+  pino: ['#87A07F', '#5A7359', '#33463B'],
+  folla: ['#87A07F', '#5A7359', '#33463B'],
+  tronco: ['#191F1D', '#191F1D', '#191F1D'],
+  dorna: ['#A9573A', '#8A442C', '#5A2E20'],
+  auga: ['#2C3A36', '#2C3A36', '#2C3A36'],
+  nube: ['#F0F1EC', '#F0F1EC', '#BFC5BF'],
+  pel: ['#A9573A', '#A9573A', '#8A442C'],
+  claro: ['#F0F1EC', '#E3B431', '#E3B431'],
 }
 const _grav = new Map()
 /** Print a model once per (model, size, turn, tilt) and reuse the stamp. */
@@ -941,7 +941,7 @@ function seloGravado(nome, partes, alto, { xiro = 0.6, picado = 0.2 } = {}) {
   if (!g) {
     g = gravado(partes, { alto, xiro: xi, picado: pi, tintas: TINTAS_G })
     _grav.set(clave, g)
-    if (_grav.size > 90) _grav.delete(_grav.keys().next().value)
+    if (_grav.size > 220) _grav.delete(_grav.keys().next().value)
   }
   return g
 }

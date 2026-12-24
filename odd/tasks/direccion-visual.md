@@ -10,6 +10,7 @@ Three visual directions for the home and the flight, desktop and mobile, so the 
 - S6: Boards use real route data; anything not real yet is labelled. Keyboard, AA contrast and reduced motion work in every board.
 - S7: L16: "el mapa no es necesario que sea un dibujo, buscaba algo realiasta en ese caso. por el resto las ideas estan bien, yo haria otra ronda"
 - S8: L19, L20: direction Cartel chosen; colours "un poco infantil"; flight without 3D houses and trees.
+- S9: L23: palette Toxo e granito; drawing style approved; "mas modernidad, elegancia [...] para el 2027".
 
 ## Tasks
 - [x] T1 · S1, S2, S5, S6 · Direction "Maqueta": home and flight · parent
@@ -17,6 +18,7 @@ Three visual directions for the home and the flight, desktop and mobile, so the 
 - [x] T3 · S1, S2, S5, S6 · Direction "Cartel": home and flight · parent
 - [x] T5 · S7, S6 · Round 2: realistic map in the three flights and the Maqueta home · parent
 - [x] T6 · S8 · Round 3: Cartel in three adult palettes, relief and photo only in the flight · parent
+- [x] T7 · S9 · Round 4: new home and flight of the Cartel direction · parent
 - [ ] T4 · S3, S4 · User chooses direction, name, logo and tone · user
 
 ## Log
@@ -40,3 +42,6 @@ Three visual directions for the home and the flight, desktop and mobile, so the 
 - L20 (user, verbatim): "1. si probamos a quitarlas, si un poco infantil me parece, leugo en el movil no me dehja entrar me dice conexion insegura, probe con varios navegadores"
 - L21: Round 3 done. Palettes in `design/baiona/paletas.json`, one built copy each; Barlow Condensed instead of Londrina, plain sun, straight panels, ghamusino head as the profile handle. Play, end, wheel and links checked on the served copies. Open in T4: palette, name, logo, tone.
 - L22: The phone asks for HTTPS (TLS handshakes in the server log) and the boards are HTTP only. `tailscale serve` needs root: waits for the user. Frame rate on a real phone still not measured.
+- L23 (user, verbatim): "Toxo e granito, en el movil bien, bueno. Me gustaria seguir con el diseño. Digamos que el estilo asi de dibujos lo doy por bueno, pero tiene que tener mas modernidad, elegancia, una app a la altura de estos ultimos tiempo, parece que esta hecha en los años 90, que no está mal, pero para el 2027 yo creo que podemos hacerlo mejor y darle un toque mas"
+- L24: The user opened the boards on the phone: "en el movil bien".
+- L25: Round 4 done. 18 checks on the served copies (scroll walk, stories, focus, calculator, language, play, end, keyboard, sweep) and screenshots from 360 to 1920 px. Without a GPU the walk is slow here (about 1 fps, emulated); its own work is about 1 ms and 28 stamps a frame, and it lowers its resolution if a device falls behind. Not measured on a real phone. Open in T4: name, logo and tone.
