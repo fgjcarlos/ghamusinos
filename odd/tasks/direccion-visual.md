@@ -22,7 +22,14 @@ Three visual directions for the home and the flight, desktop and mobile, so the 
 - [x] T7 · L26 · Trial board: new illustration in the home and the first kilometre, straighter lettering · parent
 - [x] T7 · L28 · Round 5: the new illustration in the whole home and in the cards of the flight · parent
 - [x] T7 · L30 · Logo redrawn from the new character · parent
-- [ ] T4 · S3, S4 · User chooses direction, name, logo and tone · user
+- [x] T4 · S3, S4 · User chooses direction, name, logo and tone · user
+
+## Decision
+- **Direction: Cartel**, boards `07-cartel-ilustrado`, `06-cartel-voo` and `08-logo`. Why: it is the one the user liked (L19); the drawing tells the story and the flight shows the real hill, as asked in L16; the drawing style, the colours (L23) and the lettering (L28) are approved.
+- **Colours:** Toxo e granito. **Lettering:** Archivo, narrow.
+- **Visible name:** ghamusinos, in lower case.
+- **Logo:** head of the ghamusino in profile (`design/baiona/logo/`).
+- **Tone:** close, informal "ti"/"tú", short sentences, dry humour. The joke stays in headlines and closings; route data, warnings and history are always plain.
 
 ## Log
 - L1: "Dale a esa, pero en esta necesitamos ser meticulosos, darle la mejor ui/ux, utilizar animaciones, ilustraciones, iconos, hay un mcp tipo blender por si lo necesitas, etc. Algo visualmente atractivo."
@@ -55,3 +62,4 @@ Three visual directions for the home and the flight, desktop and mobile, so the 
 - L30 (user, verbatim): "sí, redibuja el logo a partir del personaje nuevo"
 - L31: Logo done: `08-logo.html` and `design/baiona/logo/`. Used in the header of 07, the marker of the flight and the browser tab of both. Open in T4: name and tone.
 - L32 (user, verbatim): "sí, me vale, haz el commit" (logo approved).
+- L33 (user, verbatim): "sí, me valen los dos, prepara el pull request" (visible name and tone as proposed; T4 done).
