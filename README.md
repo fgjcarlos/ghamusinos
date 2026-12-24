@@ -111,4 +111,6 @@ The privacy page says there are no cookies, no statistics and no access log, tha
 
 `scripts/deploy.sh` builds and installs the app on this host as the user service `ghamusinos-rutas`, listening only on its Tailscale address, port 8781. The script asks Tailscale for the address and prints the URL. Plain HTTP, already encrypted by Tailscale.
 
-To roll back, swap `~/.local/opt/ghamusinos-rutas/previous` with `current` and restart the service.
+After starting, the script asks for a route page and one of its files. If they do not come, it puts the previous version back by itself, exits with an error and leaves the new one in `failed/`. To go back by hand: `scripts/deploy.sh volver`.
+
+`.github/workflows/vixiar.yml` looks at the public website from GitHub every 15 minutes or so. When it does not answer it opens an issue, and closes it when it is back; GitHub emails both. It waits for the repository variable `SITIO` with the public address. GitHub switches off scheduled jobs after 60 days without changes in the repository: turn it back on in the Actions tab.
