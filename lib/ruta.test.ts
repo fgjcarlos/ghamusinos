@@ -6,7 +6,7 @@ import { xeometria } from './paseo.ts'
 import { camara } from './camara.ts'
 import { dureza, esforzo, metrosCorribles, saidas, subidasClave } from './dureza.ts'
 import {
-  PASO, conDesnivel, distancia, en, errosFicha, errosTramos, estado, lonxitude, metrosEquivalentes, minutosAndando, remostrar, type Ruta,
+  PASO, conDesnivel, distancia, en, errosFicha, errosHistoria, errosTramos, estado, lonxitude, metrosEquivalentes, minutosAndando, remostrar, type Ruta,
   type Tramo,
 } from './ruta.ts'
 
@@ -101,6 +101,12 @@ test('mistakes in the optional parts of ficha.json are found', () => {
   assert.equal(errosFicha(mal as never).length, 4)
 })
 
+test('history needs both languages, a state and a source', () => {
+  const ben = { id: 'x', nome: { gl: 'a', es: 'a' }, texto: { gl: 'b', es: 'b' }, estado: 'tradicion' as const, fonte: { nome: 'c', url: 'https://x.gal' } }
+  assert.deepEqual(errosHistoria([ben]), [])
+  assert.equal(errosHistoria([{ ...ben, texto: { gl: 'b', es: '' } }, { ...ben, estado: 'certo' as never }, { ...ben, fonte: undefined }]).length, 3)
+})
+
 test('key climbs: a short dip does not cut one, a long descent does', () => {
   // Up 100, down 20, up 100, down 100, up 90, up 20 more after a flat.
   const cotas = [0, 100, 80, 180, 80, 170, 170]
@@ -144,7 +150,7 @@ test('MIDE: effort by hours, ground only when every section is rated', () => {
 test('petroglifos: real data is coherent and the camera never jerks', () => {
   const r: Ruta = JSON.parse(readFileSync(new URL('../data/rutas/petroglifos/ruta.json', import.meta.url), 'utf8'))
   assert.deepEqual(errosTramos(r.tramos, lonxitude(r)), [])
-  for (const p of r.puntos) assert.ok(p.tipo !== 'historia' || (p.fonte && p.estado && p.texto), p.id)
+  assert.deepEqual(errosHistoria([...r.puntos.filter((p) => p.tipo === 'historia'), ...r.arredor!]), [])
   const vista = camara(r.mostras)
   for (let d = PASO; d <= lonxitude(r); d += PASO) {
     perto(vista(d).rumbo, vista(d - PASO).rumbo, 6)

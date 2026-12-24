@@ -8,8 +8,8 @@
       "id": "virxe-da-rocha", "tipo": "historia", "imaxe": true, "lat": 42.12089, "lon": -8.85861,
       "nome": { "gl": "Virxe da Rocha", "es": "Virgen de la Roca" },
       "texto": {
-        "gl": "Quince metros de altura sobre o monte de Sansón. Antonio Palacios tallou a pedra; a primeira colocouse en 1910 e a inauguración non chegou ata 1930. Unha escaleira de caracol sobe ao barco que leva na man, que fai de miradoiro.",
-        "es": "Quince metros de altura sobre el monte Sansón. Antonio Palacios talló la piedra; la primera se colocó en 1910 y la inauguración no llegó hasta 1930. Una escalera de caracol sube al barco que lleva en la mano, que hace de mirador."
+        "gl": "Quince metros de altura sobre o monte de Sansón. A primeira pedra colocouse en 1910 e a inauguración non chegou ata 1930. A pedra tallouna Antonio Palacios; a cara e as mans, de mármore de Carrara, son de Ángel García Díaz. Unha escaleira de caracol sobe ao barco que leva na man, que fai de miradoiro.",
+        "es": "Quince metros de altura sobre el monte Sansón. La primera piedra se colocó en 1910 y la inauguración no llegó hasta 1930. La piedra la talló Antonio Palacios; la cara y las manos, de mármol de Carrara, son de Ángel García Díaz. Una escalera de caracol sube al barco que lleva en la mano, que hace de mirador."
       },
       "estado": "documentado",
       "fonte": { "nome": "Concello de Baiona", "url": "https://www.baiona.gal/patrimonio-cultural-y-etnografico/" }
@@ -34,6 +34,36 @@
       "estado": "documentado",
       "fonte": { "nome": "Concello de Baiona", "url": "https://www.baiona.gal/patrimonio-cultural-y-etnografico/" }
     },
+    {
+      "id": "cruceiro-santo-anton", "tipo": "historia", "imaxe": true, "lat": 42.11514, "lon": -8.86178,
+      "nome": { "gl": "Cruceiro de Santo Antón", "es": "Crucero de Santo Antón" },
+      "texto": {
+        "gl": "Cóntase que a xente deste barrio enterraba os seus mortos en Baredo, a parroquia da que formou parte. Do cruceiro non atopamos nin data nin autor.",
+        "es": "Se cuenta que la gente de este barrio enterraba a sus muertos en Baredo, la parroquia de la que formó parte. Del crucero no hemos encontrado ni fecha ni autor."
+      },
+      "estado": "tradicion",
+      "fonte": { "nome": "Clube Espeleolóxico Maúxo, Revista de Estudos Miñoráns (2020)", "url": "https://dialnet.unirioja.es/descarga/articulo/9463881.pdf" }
+    },
+    {
+      "id": "san-cosme", "tipo": "historia", "imaxe": true, "lat": 42.08704, "lon": -8.85336,
+      "nome": { "gl": "San Cosme", "es": "San Cosme" },
+      "texto": {
+        "gl": "O mosteiro de Oia tivo nesta aldea unha capela con romaría. Contra 1605 xa estaba moi maltratada, e en xuño de 1785 mandouna derrubar o propio abade. Queda a Fonte Santa, cunha inscrición de 1752 que di quen a pagou: Bartolomé Losada, o crego que coidaba a capela.",
+        "es": "El monasterio de Oia tuvo en esta aldea una capilla con romería. Hacia 1605 ya estaba muy maltratada, y en junio de 1785 la mandó derribar el propio abad. Queda la Fonte Santa, con una inscripción de 1752 que dice quién la pagó: Bartolomé Losada, el cura que cuidaba la capilla."
+      },
+      "estado": "documentado",
+      "fonte": { "nome": "Anxo Rodríguez Lemos, Revista de Estudos Miñoráns (2016)", "url": "https://dialnet.unirioja.es/descarga/articulo/9464356.pdf" }
+    },
+    {
+      "id": "arribada", "tipo": "historia", "imaxe": true, "lat": 42.11907, "lon": -8.84802,
+      "nome": { "gl": "A Arribada da Pinta", "es": "La Arribada de la Pinta" },
+      "texto": {
+        "gl": "O 1 de marzo de 1493 entrou neste porto a carabela Pinta, ao mando de Martín Alonso Pinzón. Baiona foi o primeiro porto de Europa en saber da viaxe a América. No porto hai unha réplica da carabela.",
+        "es": "El 1 de marzo de 1493 entró en este puerto la carabela Pinta, al mando de Martín Alonso Pinzón. Baiona fue el primer puerto de Europa en saber del viaje a América. En el puerto hay una réplica de la carabela."
+      },
+      "estado": "documentado",
+      "fonte": { "nome": "Turismo Rías Baixas", "url": "https://turismoriasbaixas.com/es/node/5207" }
+    },
     { "id": "auga-1", "tipo": "auga", "lat": 42.10442, "lon": -8.86501, "nome": { "gl": "Fonte dos Mortos", "es": "Fonte dos Mortos" } },
     { "id": "auga-2", "tipo": "auga", "lat": 42.09157, "lon": -8.86, "nome": { "gl": "Fonte", "es": "Fuente" } },
     { "id": "auga-3", "tipo": "auga", "lat": 42.07967, "lon": -8.83972, "nome": { "gl": "Fonte", "es": "Fuente" } },
@@ -41,6 +71,68 @@
     { "id": "auga-5", "tipo": "auga", "lat": 42.10941, "lon": -8.83247, "nome": { "gl": "Fonte do Pombal", "es": "Fonte do Pombal" } },
     { "id": "auga-6", "tipo": "auga", "lat": 42.11713, "lon": -8.84409, "nome": { "gl": "Fonte", "es": "Fuente" } },
     { "id": "auga-7", "tipo": "auga", "lat": 42.1219, "lon": -8.85194, "nome": { "gl": "Fonte", "es": "Fuente" } }
+  ],
+  "arredor": [
+    {
+      "id": "burras",
+      "nome": { "gl": "As burras do monte", "es": "Las burras del monte" },
+      "texto": {
+        "gl": "Así lles chaman aquí aos cabalos que viven ceibes na Groba. Cada un ten dono: a marca de ferro pasa de pais a fillos. Unha vez ao ano, entre maio e xuño, xúntanos nos curros da Valga, Torroña, Mougás e San Cibrán para raparlles as crinas e marcar as crías.",
+        "es": "Así llaman aquí a los caballos que viven sueltos en A Groba. Cada uno tiene dueño: la marca de hierro pasa de padres a hijos. Una vez al año, entre mayo y junio, los juntan en los curros de A Valga, Torroña, Mougás y San Cibrán para cortarles las crines y marcar las crías."
+      },
+      "estado": "documentado",
+      "fonte": { "nome": "Xilberte Manso, Revista de Estudos Miñoráns (2016)", "url": "https://dialnet.unirioja.es/descarga/articulo/9464359.pdf" }
+    },
+    {
+      "id": "caza",
+      "nome": { "gl": "Cervos ou cabalos?", "es": "¿Ciervos o caballos?" },
+      "texto": {
+        "gl": "Xosé Lois Vilar Pedreira ve no gran panel do Outeiro dos Lameiros unha escena de caza, con dous homes a cabalo cos brazos en alto. Os animais que foxen non teñen cornos e levan a cola espesa: tamén poderían ser cabalos.",
+        "es": "Xosé Lois Vilar Pedreira ve en el gran panel de Outeiro dos Lameiros una escena de caza, con dos hombres a caballo con los brazos en alto. Los animales que huyen no tienen cuernos y llevan la cola espesa: también podrían ser caballos."
+      },
+      "estado": "sen-confirmar",
+      "fonte": { "nome": "Vilar Pedreira, Revista de Estudos Miñoráns (2014)", "url": "https://iem.gal/docs/REM/REM_12-13/06.pdf" }
+    },
+    {
+      "id": "gafos",
+      "nome": { "gl": "Os gafos do Burgo", "es": "Los gafos de O Burgo" },
+      "texto": {
+        "gl": "Gafo era o nome dos leprosos. En 1389 leuse en Baiona o testamento dun crego: se os seus compañeiros non lle dicían a misa de cada ano, os seis marabedís eran para os gafos de San Estevo. A ermida xa non existe; a Fonte dos Gafos, na rúa do Burgo, si.",
+        "es": "Gafo era el nombre de los leprosos. En 1389 se leyó en Baiona el testamento de un cura: si sus compañeros no le decían la misa de cada año, los seis maravedís eran para los gafos de San Estevo. La ermita ya no existe; la Fonte dos Gafos, en la calle de O Burgo, sí."
+      },
+      "estado": "documentado",
+      "fonte": { "nome": "Xulián Maure Rivas, Revista de Estudos Miñoráns (2020)", "url": "https://dialnet.unirioja.es/descarga/articulo/9463869.pdf" }
+    },
+    {
+      "id": "silleiro",
+      "nome": { "gl": "Os canóns de Silleiro", "es": "Los cañones de Silleiro" },
+      "texto": {
+        "gl": "Na Guerra Civil puxéronse dous canóns xunto ao antigo faro de cabo Silleiro. Ao acabar levantouse outra batería máis arriba, na parroquia de Baredo: dúas pezas en 1941, a terceira en 1945 e a cuarta un ano despois. Esta ruta non pasa por alí.",
+        "es": "En la Guerra Civil se pusieron dos cañones junto al antiguo faro de cabo Silleiro. Al acabar se levantó otra batería más arriba, en la parroquia de Baredo: dos piezas en 1941, la tercera en 1945 y la cuarta un año después. Esta ruta no pasa por allí."
+      },
+      "estado": "documentado",
+      "fonte": { "nome": "Alejandra González Aguilera, Universidade de Santiago (2025)", "url": "https://minerva.usc.gal/bitstreams/cfd7bfd1-a913-4f40-aa7b-9ed081a558a2/download" }
+    },
+    {
+      "id": "via",
+      "nome": { "gl": "Unha vía romana?", "es": "¿Una vía romana?" },
+      "texto": {
+        "gl": "O Concello fala dunha vía romana que cruza a Groba cara a Vigo. Non atopamos ningún estudo que diga por onde pasaba, nin de cando son os empedrados desta ruta.",
+        "es": "El Concello habla de una vía romana que cruza A Groba hacia Vigo. No hemos encontrado ningún estudio que diga por dónde pasaba, ni de cuándo son los empedrados de esta ruta."
+      },
+      "estado": "sen-confirmar",
+      "fonte": { "nome": "Concello de Baiona", "url": "https://www.baiona.gal/patrimonio-cultural-y-etnografico/" }
+    },
+    {
+      "id": "minas",
+      "nome": { "gl": "Minas, só de auga", "es": "Minas, solo de agua" },
+      "texto": {
+        "gl": "Quen explora as covas de Baiona non coñece aquí ningunha mina de ouro nin doutro mineral, aínda que tampouco a descarta. As que si hai son galerías para sacar auga. Non entres en ningunha.",
+        "es": "Quienes exploran las cuevas de Baiona no conocen aquí ninguna mina de oro ni de otro mineral, aunque tampoco la descartan. Las que sí hay son galerías para sacar agua. No entres en ninguna."
+      },
+      "estado": "sen-confirmar",
+      "fonte": { "nome": "Clube Espeleolóxico Maúxo, Revista de Estudos Miñoráns (2020)", "url": "https://dialnet.unirioja.es/descarga/articulo/9463881.pdf" }
+    }
   ],
   "cimas": [
     { "nome": "Alto da Groba", "alt": 654, "lat": 42.07029, "lon": -8.83215 },

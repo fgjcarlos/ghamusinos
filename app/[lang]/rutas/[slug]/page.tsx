@@ -198,6 +198,22 @@ export default async function Page({ params }: Props) {
         </div>
       </section>
 
+      {ruta.arredor && (
+        <section className="bloque">
+          <h2>{t.arredor}</h2>
+          <p className="nota">{t.arredorNota}</p>
+          <div className="historias">
+            {ruta.arredor.map((r) => (
+              <article key={r.id}>
+                <h3>{r.nome[lang]}</h3>
+                <p>{r.texto[lang]}</p>
+                <p className="nota">{textos[lang].estados[r.estado]} · <a href={r.fonte.url}>{r.fonte.nome}</a></p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       <p className="seguir">
         <a className="accion" href={`/${lang}/rutas/${ruta.slug}/voo`}>{t.voar}</a>
         <a href={`/${lang}/como-medimos`}>{t.metodo}</a>
