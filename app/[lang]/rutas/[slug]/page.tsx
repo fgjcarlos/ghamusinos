@@ -8,6 +8,7 @@ import { Silueta, escala } from '@/components/Perfil'
 import { Plano } from '@/components/Plano'
 import { Rico } from '@/components/Rico'
 import { Tempo } from '@/components/Tempo'
+import { FORMATOS, descargable, type Formato } from '@/lib/descargas'
 import { dureza } from '@/lib/dureza'
 import { horas, km, num } from '@/lib/formato'
 import { meta } from '@/lib/meta'
@@ -16,6 +17,7 @@ import { ASPECTOS, PASO, distancia, en } from '@/lib/ruta'
 import { lerRuta, todas, type Props } from '@/lib/rutas'
 import { textos } from '@/lib/textos'
 import { textosFicha } from '@/lib/textos-ficha'
+import { textosDescargas } from '@/lib/textos-descargas'
 import { textosGardar } from '@/lib/textos-gardar'
 
 const RITMOS = [5, 6, 7]
@@ -48,7 +50,7 @@ export default async function Page({ params }: Props) {
   const fontes = ruta.puntos.filter((p) => p.tipo === 'auga').map((p) => enKm(p.d))
   const sabido = (a: (typeof ASPECTOS)[number]) => ruta.practico?.[a]?.[lang] ?? (a === 'auga' ? (fontes.length ? t.fontes(fontes.join(' · ')) : t.senFontes) : undefined)
   const senConfirmar = ASPECTOS.filter((a) => !sabido(a))
-  const tg = textosGardar[lang]
+  const [tg, td] = [textosGardar[lang], textosDescargas[lang]]
   const { ancho, alto } = ruta.plano
   const [liña, historias] = [ruta.mostras.map(([a, b]) => sitio(ruta.plano, a, b)), ruta.puntos.filter((p) => p.tipo === 'historia')]
   const en100 = ([a, b]: readonly [number, number]) => ({ left: `${((a / ancho) * 100).toFixed(2)}%`, top: `${((b / alto) * 100).toFixed(2)}%` })
@@ -104,6 +106,18 @@ export default async function Page({ params }: Props) {
             {ruta.provisional && <p className="nota"><b>{tg.provisional}</b></p>}
             <p className="nota">{tg.orixe} <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> <a href="https://www.ign.es">ign.es</a></p>
             <Gardar lang={lang} slug={ruta.slug} nome={ruta.nome} ocupa={num(ocupa / 1e6)} />
+            <div className="gardar">
+              <h3>{td.titulo}</h3>
+              <p>{descargable(ruta) ? td.explica : td.aindaNon}</p>
+              {descargable(ruta) && (
+                <>
+                  <ul className="formatos">
+                    {(Object.keys(FORMATOS) as Formato[]).map((f) => <li key={f}><a href={`/${lang}/rutas/${ruta.slug}/descarga/${ruta.slug}.${f}`}><b>{f === 'geojson' ? 'GeoJSON' : f.toUpperCase()}</b> {td.para[f]}</a></li>)}
+                  </ul>
+                  <p className="nota"><Rico texto={td.condicions(`/${lang}/legal`)} /></p>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </section>
