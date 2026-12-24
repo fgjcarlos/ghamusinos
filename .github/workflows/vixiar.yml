@@ -1,0 +1,40 @@
+# Looks at the public website from outside the server, so it also notices when the whole server is down.
+# It opens an issue when the website stops answering and closes it when it is back: GitHub emails both.
+# It does nothing until the repository variable SITIO has the address, for example https://ghamusinos.es
+name: Vixiar a web
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency: vixiar
+
+jobs:
+  vixiar:
+    if: vars.SITIO != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITIO: ${{ vars.SITIO }}
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      TITULO: A web non responde
+    steps:
+      - run: |
+          # A restart is not a fall: three tries, a minute apart.
+          estado=caida
+          for i in 1 2 3; do
+            if curl -fsS -m 20 "$SITIO/gl/rutas/petroglifos" | grep -q 'Outeiro dos Lameiros'; then estado=ben; break; fi
+            [ "$i" = 3 ] || sleep 60
+          done
+          aberta=$(gh issue list --state open --app github-actions --json number,title --jq "map(select(.title == \"$TITULO\"))[0].number // empty")
+          echo "$estado, issue: ${aberta:-none}"
+          if [ "$estado" = caida ] && [ -z "$aberta" ]; then
+            gh issue create --title "$TITULO" --body "@$GITHUB_REPOSITORY_OWNER: $SITIO non respondeu en tres intentos. Esta issue péchase soa cando volva."
+          elif [ "$estado" = ben ] && [ -n "$aberta" ]; then
+            gh issue close "$aberta" --comment "@$GITHUB_REPOSITORY_OWNER: $SITIO volve responder."
+          fi
