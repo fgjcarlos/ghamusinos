@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ghamusinos · Rutas de senderismo e trail en Baiona — Maqueta</title>
+<meta name="description" content="Rutas de senderismo e trail en Baiona que se poden voar antes de camiñalas. Maqueta de papel do relevo: Monte e petróglifos, 15,6 km.">
+<style>
+  :root{
+    --surface:#E4EDF2; --papel:#FBFDFE; --tinta:#12303B; --tinta70:rgba(18,48,59,.72); --tinta45:rgba(18,48,59,.45);
+    --toxo:#FFD21E; --tellado:#F0683C; --sombra:0 14px 34px rgba(18,48,59,.20);
+    --redondo:ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", Quicksand, Manjari, system-ui, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--redondo); color:var(--tinta); background:#E4EDF2}
+  canvas#escena{position:fixed; inset:0; width:100%; height:100vh; display:block; touch-action:pan-y; z-index:0}
+  #etiquetas{position:fixed; inset:0; pointer-events:none; z-index:2; overflow:hidden}
+  .eti{position:absolute; background:var(--papel); border:1.5px solid var(--tinta); border-radius:5px; padding:2px 7px; font-size:11.5px; font-weight:700; white-space:nowrap; box-shadow:2px 3px 0 rgba(18,48,59,.14)}
+  .eti small{font-weight:600; color:var(--tinta70)}
+  .eti::after{content:""; position:absolute; left:50%; bottom:-5px; width:7px; height:7px; background:var(--tinta); border-radius:50%; transform:translateX(-50%)}
+  .eti.cima{background:transparent; border-color:transparent; box-shadow:none; text-shadow:0 1px 0 var(--papel),0 -1px 0 var(--papel),1px 0 0 var(--papel),-1px 0 0 var(--papel)}
+  .eti.cima::after{width:5px; height:5px}
+  .folla{background:var(--papel); border-radius:5px; box-shadow:var(--sombra); position:relative; padding:26px 28px; width:min(476px, 92vw)}
+  .folla::before{content:""; position:absolute; top:-8px; left:50%; width:15px; height:15px; border-radius:50%; background:var(--tellado); border:2px solid var(--tinta); transform:translateX(-50%) rotate(8deg)}
+  button, .btn{font:inherit; min-height:44px; border:2px solid var(--tinta); background:var(--papel); color:var(--tinta); border-radius:9px; cursor:pointer; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:9px; padding:0 20px}
+  button:active, .btn:active{transform:translate(1px,2px)}
+  :is(button,a,input,[tabindex]):focus-visible{outline:3px solid var(--toxo); outline-offset:2px}
+  a{color:var(--tinta)}
+  .oculto{position:absolute!important; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+
+  /* header sits directly on the table: no boxes */
+  #barra{position:fixed; top:0; left:0; right:0; padding:10px 22px; background:#E4EDF2; display:flex; gap:14px; align-items:center; z-index:6; pointer-events:none}
+  #barra>*{pointer-events:auto}
+  #marca{display:flex; align-items:center; gap:9px; text-decoration:none; text-shadow:0 1px 0 rgba(228,237,242,.95), 0 0 14px rgba(228,237,242,.95), 0 0 3px rgba(228,237,242,1)}
+  #marca b{font-size:22px; line-height:1}
+  #idiomas{margin-left:auto; display:flex; gap:14px; align-items:center; text-shadow:0 1px 0 rgba(228,237,242,.95), 0 0 12px rgba(228,237,242,.95)}
+  #idiomas a{text-decoration:none; font-weight:800; font-size:15px; padding:10px 2px; border-bottom:3px solid transparent}
+  #idiomas a[aria-current]{border-bottom-color:var(--toxo)}
+  #idiomas a[aria-disabled]{color:var(--tinta45); cursor:default}
+
+  main{position:relative; z-index:3; pointer-events:none}
+  main a, main button{pointer-events:auto}
+  .tela{min-height:100vh; display:flex; align-items:center; padding:110px 5vw 60px; position:relative}
+  .dir-esq{justify-content:flex-start}
+  .dir-dir{justify-content:flex-end}
+  .dir-centro{justify-content:center}
+  #s2 .folla{transform:rotate(-.5deg)} #s3 .folla{transform:rotate(.45deg)} #s4 .folla{transform:rotate(-.4deg)} #s5 .folla{transform:rotate(.5deg)}
+
+  /* hero: type directly on the clean table, left 45 % */
+  #s0{align-items:flex-start; padding-top:clamp(84px, 13vh, 150px)}
+  #hero{max-width:36vw; pointer-events:auto}
+  #hero h1{font-size:clamp(34px, 3.95vw, 76px); line-height:1.02; letter-spacing:-.015em; margin:0 0 16px}
+  #hero h1 span{display:block}
+  #hero h1 svg{overflow:visible; display:inline-block; vertical-align:baseline}
+  #hero p.chapeu{font-size:clamp(16px, 1.35vw, 20px); line-height:1.5; font-weight:600; max-width:30em; margin-bottom:24px}
+  #hero .accoes{display:flex; gap:16px; flex-wrap:wrap; align-items:center}
+  #voar{background:var(--toxo); font-size:19px; padding:0 26px; min-height:56px}
+  #pista{font-size:13px; color:var(--tinta70); font-weight:700}
+
+  h2.tit{font-size:clamp(27px, 2.5vw, 40px); line-height:1.04; margin-bottom:4px; letter-spacing:-.01em}
+  h2.tit svg{overflow:visible}
+  .sub{color:var(--tinta70); font-size:14.5px; font-weight:700; margin-bottom:6px}
+  /* figures: one typographic line, numbers ≥ 44 px, no boxes */
+  .stats{display:flex; flex-wrap:wrap; gap:14px 26px; margin:16px 0 6px; align-items:baseline}
+  .stat b{display:block; font-size:46px; line-height:1; font-variant-numeric:tabular-nums}
+  .stat b svg{overflow:visible}
+  .stat > span{font-size:12px; font-weight:800; color:var(--tinta70)}
+  #mapaRuta{width:100%; height:auto; display:block; margin:10px 0 2px}
+  #perfilCasa{width:100%; height:auto; display:block; margin-top:10px}
+  .chip{display:inline-block; font-size:11.5px; font-weight:800; border:2px solid var(--tinta); border-radius:999px; padding:2px 10px; background:var(--toxo)}
+  .chip.gris{background:var(--papel)}
+  .aviso{font-size:12px; color:var(--tinta70); line-height:1.5; margin-top:12px}
+  .fonteLi{font-size:13px; margin-top:10px; color:var(--tinta70)}
+  .fonteLi a{font-weight:800}
+  .estadoChip{font-weight:800; font-size:12px; color:var(--tinta70)}
+
+  #listaPrep{list-style:none; margin:14px 0 4px; display:grid; gap:9px}
+  #listaPrep li{display:flex; align-items:center; gap:10px; border-bottom:2px dashed var(--tinta45); padding:6px 2px 9px; font-weight:800; font-size:16px}
+  #listaPrep li .chip{margin-left:auto}
+
+  #s6 .folla{background:none; box-shadow:none; width:36vw; padding:0}
+  #s6 .folla::before{display:none}
+  #ghaGran{height:min(26vh, 230px); width:auto; display:block; margin:0 0 14px}
+  #s6 h2{font-size:clamp(30px, 3.8vw, 52px); line-height:1.02; margin-bottom:10px}
+  #s6 h2 svg{overflow:visible}
+  #s6 p{font-size:17px; font-weight:600; color:var(--tinta70); margin-bottom:18px}
+  #contados{font-size:14px; font-weight:800; padding:6px 0; display:inline-block; margin-bottom:14px}
+
+  footer{position:relative; z-index:3; pointer-events:auto; background:var(--tinta); color:#DCE9EF; padding:26px 5vw 34px; font-size:13px; line-height:1.6}
+  footer b{color:#fff}
+  footer .pe{display:flex; gap:18px; flex-wrap:wrap; align-items:center; justify-content:space-between}
+
+  #sen-gl{position:fixed; inset:0; z-index:1; display:none; pointer-events:none}
+  #sen-gl canvas{position:absolute; right:5vw; top:50%; width:min(48vw, 78vh); translate:0 -50%; border-radius:4px; box-shadow:var(--sombra)}
+
+  @media (max-width:700px){
+    canvas#escena{touch-action:pan-y} /* up and down scrolls the page, sideways turns the model */
+    .tela{min-height:auto; padding:22px 5vw}
+    #s0{min-height:40vh; align-items:flex-start; padding-top:14px; padding-bottom:30px}
+    main{margin-top:60vh}
+    #hero{max-width:100%}
+    #hero h1{font-size:clamp(34px, 9.4vw, 60px)}
+    #hero p.chapeu{font-size:15px; margin-bottom:16px}
+    .dir-esq, .dir-dir{justify-content:center}
+    /* text without a sheet gets its own ground, and every sheet leaves the model in view above it */
+    #s0, #s6{background:#E4EDF2}
+    #s6{margin-top:52vh; padding-top:26px}
+    #s1, #s2, #s3, #s4, #s5{padding-top:50vh}
+    #s6 .folla{width:92vw}
+    #sen-gl canvas{right:auto; left:50%; top:calc(30vh + 24px); width:min(88vw, 50vh); translate:-50% -50%}
+    #barra{padding:4px 12px}
+    #marca b{font-size:16px}
+    #marca{gap:6px}
+    #idiomas{gap:10px}
+    #idiomas a{font-size:12.5px; padding:12px 1px}
+    .stat b{font-size:44px}
+  }
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<canvas id="escena" tabindex="0" role="application"
+  aria-label="Maqueta tridimensional do relevo de Baiona. Use as frechas para xirar o modelo, máis e menos para achegalo."
+  aria-describedby="axudaOrbita"></canvas>
+<p id="axudaOrbita" class="oculto">Frechas esquerda e dereita xiran a maqueta; arriba e abaixo inclínana; máis e menos achegan; Inicio devolve a vista.</p>
+<div id="etiquetas" aria-hidden="true"></div>
+<div id="sen-gl" aria-hidden="true"></div>
+
+<header id="barra">
+  <a id="marca" href="#s0"><svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><!-- head profile path: SIMBOLO from kit/cartel.js (Direction C), copied with credit --><path fill="#F0683C" fill-rule="evenodd" d="M9.2 2.6C7.6 5 7.4 8.6 8.6 11.4C7.2 12.6 6.4 14.4 6.5 16.2C6.7 19.6 9.6 21.8 13.2 21.8C16 21.8 18.2 20.6 19.2 18.6C21 18.8 22.6 18 23.2 16.6C22.4 15.2 20.8 14.6 19.4 15C19 13 17.6 11.6 15.8 11C16.8 8 16.6 4.6 15.2 2.4C13 3.4 11.8 6.6 11.9 10.2C11.2 10.1 10.5 10.2 9.9 10.4C10.3 7.4 10.2 4.6 9.2 2.6Z M15.6 14.6A1.1 1.1 0 1 0 15.6 16.8A1.1 1.1 0 1 0 15.6 14.6Z"/></svg><b data-letras="anybody">ghamusinos</b></a>
+  <nav id="idiomas" aria-label="Idioma">
+    <a href="#" aria-current="page">Galego</a>
+    <a href="#" aria-disabled="true" title="Castellano en preparación">Castellano</a>
+  </nav>
+</header>
+
+<main>
+  <section class="tela" id="s0" aria-label="Presentación">
+    <div id="hero">
+      <h1><span data-letras="anybody">Saímos á</span><span data-letras="anybody">caza de</span><span data-letras="anybody">ghamusinos.</span></h1>
+      <p class="chapeu">Rutas de senderismo e trail en Baiona que se poden voar antes de camiñalas. Esta é a maqueta de papel do monte: cada folla de cartón é unha curva de nivel.</p>
+      <div class="accoes">
+        <a id="voar" class="btn" href="02-maqueta-voo.html">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14c4-1 6-4 8-8 1 4 3 7 10 8-4 1-6 3-7 6-1-3-4-5-11-6Z"/></svg>
+          Voar a ruta
+        </a>
+        <span id="pista">Arrastra a maqueta para xirala</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="tela dir-dir" id="s1" aria-label="A ruta Monte e petróglifos">
+    <div class="folla">
+      <span class="chip">Trazado provisional</span>
+      <h2 class="tit" data-letras="anybody">Monte e petróglifos</h2>
+      <p class="sub">Circular desde Baiona · sendeiro, pista, urbano e escaleiras</p>
+      <div class="stats">
+        <div class="stat"><b data-letras="anybody" data-fixa>15,6</b><span>km de ruta</span></div>
+        <div class="stat"><b data-letras="anybody" data-fixa>731</b><span>metros de suba</span></div>
+        <div class="stat"><b data-letras="anybody" data-fixa>4-524</b><span>altitude, m</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b data-letras="anybody" data-fixa>5 h 26</b><span>andando</span></div>
+        <div class="stat"><b data-letras="anybody" data-fixa>1 h 57</b><span>correndo a 6:00 min/km</span></div>
+        <div class="stat"><b style="font-size:26px; line-height:1.35">Sen avaliar</b><span>dificultade técnica</span></div>
+      </div>
+      <svg id="mapaRuta" viewBox="0 0 380 300" role="img" aria-label="Forma real da ruta sobre o cadrado do terreo"></svg>
+      <svg id="perfilCasa" viewBox="0 0 380 120" role="img" aria-label="Perfil real da ruta como corte da maqueta, con bandas de altitude e tipos de terreo"></svg>
+      <p class="aviso">Calculado sobre camiños de OpenStreetMap, sen comprobar no monte. Non o uses para orientarte.</p>
+    </div>
+  </section>
+
+  <section class="tela dir-esq" id="s2" aria-label="Virxe da Rocha">
+    <div class="folla">
+      <h2 class="tit" data-letras="anybody">Virxe da Rocha</h2>
+      <p id="txt-virxe"></p>
+      <p class="fonteLi">Fonte: <a id="f-virxe" href="#" rel="noopener"></a> · <span class="estadoChip" id="e-virxe"></span></p>
+    </div>
+  </section>
+  <section class="tela dir-dir" id="s3" aria-label="Outeiro dos Lameiros">
+    <div class="folla">
+      <h2 class="tit" data-letras="anybody">Outeiro dos Lameiros</h2>
+      <p id="txt-outeiro"></p>
+      <p class="fonteLi">Fonte: <a id="f-outeiro" href="#" rel="noopener"></a> · <span class="estadoChip" id="e-outeiro"></span></p>
+    </div>
+  </section>
+  <section class="tela dir-esq" id="s4" aria-label="Cruceiro da Santísima Trindade">
+    <div class="folla">
+      <h2 class="tit" data-letras="anybody">Cruceiro da Trindade</h2>
+      <p id="txt-cruceiro"></p>
+      <p class="fonteLi">Fonte: <a id="f-cruceiro" href="#" rel="noopener"></a> · <span class="estadoChip" id="e-cruceiro"></span></p>
+    </div>
+  </section>
+
+  <section class="tela dir-dir" id="s5" aria-label="Rutas en preparación">
+    <div class="folla">
+      <h2 class="tit" data-letras="anybody">Aínda por voar</h2>
+      <p class="sub">Catro rutas máis agardan turno na mesa de traballo: sen datos aínda, só o nome e as ganas.</p>
+      <ul id="listaPrep">
+        <li>Paseo do Monte Boi <span class="chip gris">En preparación</span></li>
+        <li>Virxe da Rocha <span class="chip gris">En preparación</span></li>
+        <li>Baredo e Silleiro <span class="chip gris">En preparación</span></li>
+        <li>Groba e Mougás <span class="chip gris">En preparación</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="tela dir-esq" id="s6" aria-label="Peche">
+    <div class="folla">
+      <canvas id="ghaGran" role="img" aria-label="Un ghamusino de papel, con orellas grandes e rabo longo, mirando de reollo"></canvas>
+      <h2 data-letras="anybody">Aínda non viu ninguén un.</h2>
+      <p>Por iso hai que volver. A maqueta queda na mesa; o monte está alá fóra.</p>
+      <span id="contados">Ghamusinos vistos: 0</span><br>
+      <a class="btn" href="02-maqueta-voo.html" style="background:var(--toxo); font-size:18px; padding:0 24px; min-height:54px">Voar a ruta</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="pe">
+    <span><b>ghamusinos</b> · Baiona · feito con papel, cola e datos abertos</span>
+    <span>Terreo: Mapterhorn · Camiños: © OpenStreetMap</span>
+  </div>
+</footer>
+
+<!-- kit: datos ruta gl modelos terrazas gravado maqueta letras-anybody letras -->
+<script>
+'use strict'
+;(() => {
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches
+const PHONE = matchMedia('(max-width:700px)').matches
+const $ = (id) => document.getElementById(id)
+
+/* head path: SIMBOLO of kit/cartel.js */
+const GHA_HEAD = (s) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path fill="#F0683C" fill-rule="evenodd" d="M9.2 2.6C7.6 5 7.4 8.6 8.6 11.4C7.2 12.6 6.4 14.4 6.5 16.2C6.7 19.6 9.6 21.8 13.2 21.8C16 21.8 18.2 20.6 19.2 18.6C21 18.8 22.6 18 23.2 16.6C22.4 15.2 20.8 14.6 19.4 15C19 13 17.6 11.6 15.8 11C16.8 8 16.6 4.6 15.2 2.4C13 3.4 11.8 6.6 11.9 10.2C11.2 10.1 10.5 10.2 9.9 10.4C10.3 7.4 10.2 4.6 9.2 2.6Z M15.6 14.6A1.1 1.1 0 1 0 15.6 16.8A1.1 1.1 0 1 0 15.6 14.6Z"/></svg>`
+document.querySelectorAll('[data-head]').forEach((el) => { el.innerHTML = GHA_HEAD(el.dataset.head); el.style.display = 'inline-flex' })
+
+const canvas = $('escena')
+const mq0 = new Maqueta(canvas, PHONE ? { n: 200, step: 25 } : { n: 256, step: 20 })
+const mq = mq0.gl ? mq0 : null
+window.mq = mq
+if (mq) mq.propK = 1
+
+/* content */
+for (const p of DATOS.puntos.filter((q) => q.tipo === 'historia')) {
+  const id = p.id === 'virxe-da-rocha' ? 'virxe' : p.id === 'outeiro-dos-lameiros' ? 'outeiro' : 'cruceiro'
+  $('txt-' + id).textContent = p.texto.gl
+  const f = $('f-' + id); f.href = p.fonte.url; f.textContent = p.fonte.nome
+  $('e-' + id).textContent = p.estado
+}
+
+/* route shape + cut-card profile */
+;(function () {
+  const LI = DATOS.ruta.liña, S = mq ? mq.S : 22
+  const svg = $('mapaRuta')
+  let minX = 1, maxX = 0, minY = 1, maxY = 0
+  for (const [x, y] of LI) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y) }
+  const W = 380, H = 300, pad = 26
+  const fx = (x) => pad + ((x - minX) / (maxX - minX)) * (W - pad * 2)
+  const fy = (y) => pad + ((y - minY) / (maxY - minY)) * (H - pad * 2)
+  let d = ''
+  LI.forEach(([x, y], i) => { d += (i ? 'L' : 'M') + fx(x).toFixed(1) + ' ' + fy(y).toFixed(1) + ' ' })
+  svg.innerHTML = `<rect x="6" y="6" width="${W - 12}" height="${H - 12}" fill="#DDEBF2" stroke="#12303B" stroke-width="2" rx="8"/>
+    <path d="${d}Z" fill="none" stroke="#12303B" stroke-width="7" stroke-linejoin="round" opacity=".2"/>
+    <path d="${d}Z" fill="none" stroke="#FFD21E" stroke-width="4.5" stroke-linejoin="round"/>
+    <circle cx="${fx(LI[0][0])}" cy="${fy(LI[0][1])}" r="6" fill="#F0683C" stroke="#12303B" stroke-width="2.4"/>
+    <text x="${fx(LI[0][0]) + 10}" y="${fy(LI[0][1]) + 4}" font-size="12" font-weight="800" fill="#12303B" font-family="inherit">Baiona</text>
+    <text x="${W - 14}" y="${H - 14}" text-anchor="end" font-size="11" fill="rgba(18,48,59,.7)" font-family="inherit">forma real da ruta</text>`
+  const pv = $('perfilCasa'), PH = 120, padB = 22, maxY2 = 560, FINm = (LI.length - 1) * DATOS.ruta.paso
+  const px = (dd) => (dd / FINm) * W
+  const py = (a) => PH - padB - (a / maxY2) * (PH - padB - 8)
+  let dp = `M0 ${PH - padB}`
+  for (let i = 0; i < LI.length; i += 2) dp += ` L${px(i * DATOS.ruta.paso).toFixed(1)} ${py(LI[i][2]).toFixed(1)}`
+  dp += ` L${W} ${PH - padB} Z`
+  let bandas = ''
+  for (let a = 0; a < maxY2; a += S) {
+    const y1 = py(Math.min(a + S, maxY2)), y0 = py(a)
+    bandas += `<rect x="0" y="${y1.toFixed(1)}" width="${W}" height="${(y0 - y1).toFixed(1)}" fill="${Maqueta.hex(a + 1)}"/>`
+  }
+  const cores = { sendeiro: '#4E9A3F', pista: '#B98A4E', urbano: '#8E9AA5', escaleiras: '#F0683C' }
+  let tipos = '', ata = 0
+  for (const t of DATOS.tramos) { tipos += `<rect x="${px(ata).toFixed(1)}" y="${PH - 14}" width="${(px(t.ata) - px(ata)).toFixed(1)}" height="9" fill="${cores[t.tipo]}"><title>${t.tipo}</title></rect>`; ata = t.ata }
+  pv.innerHTML = `<defs><clipPath id="cpc"><path d="${dp}"/></clipPath></defs><g clip-path="url(#cpc)">${bandas}</g><path d="${dp}" fill="none" stroke="#12303B" stroke-width="2.4"/>${tipos}`
+})()
+
+if (mq) $('mapaRuta').remove() // the model beside the sheet already shows the shape
+
+/* closing ghamusino */
+{
+  const c = $('ghaGran'), g = gravado(Object.values(GHAMUSINO).flat(), { alto: 230, xiro: 0.5, picado: 0.12, tintas: { '*': ['#F58A63', '#F0683C', '#B9431F'], tinta: ['#2B5361', '#12303B', '#0B1F27'], claro: ['#FFFFFF', '#F6E3CF', '#D9BFA3'] } })
+  c.width = g.tela.width; c.height = g.tela.height
+  c.getContext('2d').drawImage(g.tela, 0, 0)
+}
+
+/* labels */
+const ETIS = mq ? [
+  ...DATOS.lugares.map((l) => ({ x: l.x, y: l.y, txt: l.nome, pri: 1 })),
+  ...DATOS.cimas.map((c) => ({ x: c.x, y: c.y, txt: c.nome + ' ', sub: c.alt + ' m', cima: true, pri: 0 })),
+].map((e) => {
+  e.p = [mq.wx(e.x), Math.max(0, mq.groundY(e.x, e.y)) + (e.cima ? 30 : 16), mq.wz(e.y)]
+  const d = document.createElement('span')
+  d.className = 'eti' + (e.cima ? ' cima' : '')
+  d.innerHTML = e.sub ? `${e.txt}<small>${e.sub}</small>` : e.txt
+  $('etiquetas').appendChild(d)
+  e.el = d
+  return e
+}) : []
+const cajas = []
+function etiquetas() {
+  cajas.length = 0
+  const W = mq.css[0], H = mq.css[1]
+  const sec = Math.round(scrollProg * 6)
+  const zone = sec === 0 ? [0, 0, W * 0.4, H] : sec === 2 || sec === 4 ? [0, 0, 540, H] : sec === 6 ? [0, 0, W * 0.4, H] : [W - 470, 0, W, H]
+  for (const e of ETIS) {
+    const [sx, sy, w] = mq.screen(e.p)
+    let vis = w > 0 && sx > 30 && sx < W - 30 && sy > 20 && sy < H + 40
+    if (vis && !PHONE && sx > zone[0] && sx < zone[2] && sy > zone[1] && sy < zone[3]) vis = false
+    if (vis) {
+      const r = { x: sx - 44, y: sy - 26, w: 88, h: 26 }
+      for (const c of cajas) if (!(r.x + r.w < c.x || c.x + c.w < r.x || r.y + r.h < c.y || c.y + c.h < r.y)) { vis = false; break }
+      if (vis) cajas.push(r)
+    }
+    if (PHONE && sy > H * 0.56) vis = false
+    e.el.style.display = vis ? '' : 'none'
+    if (vis) e.el.style.transform = `translate(${sx.toFixed(0)}px,${sy.toFixed(0)}px) translate(-50%,-100%)`
+  }
+}
+
+/* no-GL poster */
+if (!mq) {
+  $('sen-gl').append(Maqueta.plano())
+  $('pista').hidden = true
+  $('sen-gl').style.display = 'block'
+}
+
+/* scroll camera keyframes; sh = lateral shift of the aim so the landmark lands in the free area */
+/** Camera behind the route at a history point; lado moves the landmark to the half without the sheet. */
+function perto(id, dist, pitch, lado) {
+  const p = DATOS.puntos.find((q) => q.id === id), [x, y] = mq.sitio(p), r = mq.routePoint(p.d).rumbo - 0.4
+  return { yaw: Math.atan2(-Math.cos(r), Math.sin(r)), pitch, dist, t: [mq.wx(x), mq.groundY(x, y) + 45, mq.wz(y)], sh: 0, lx: PHONE ? 0 : 0.36 * lado }
+}
+const KF = mq ? [
+  { yaw: -2.75, pitch: 0.44, dist: 9600, t: [0, 200, 0], sh: 0, lx: PHONE ? 0 : 0.46, ly: PHONE ? 0 : -0.10 },   // hero: bay and Baiona face the visitor, Groba behind
+  { yaw: -0.15, pitch: 1.02, dist: 9800, t: [-150, 300, 300], sh: 0, lx: PHONE ? 0 : -0.34 },
+  perto('virxe-da-rocha', 660, 0.40, 1), perto('outeiro-dos-lameiros', 640, 0.62, -1), perto('santisima-trindade', 640, 0.42, 1),
+  { yaw: 0.95, pitch: 0.62, dist: 11500, t: [0, 260, 200], sh: 0, lx: PHONE ? 0 : -0.34 },
+  { yaw: -2.2, pitch: 0.44, dist: 9600, t: [0, 200, 0], sh: 0, lx: PHONE ? 0 : 0.46, ly: PHONE ? 0 : -0.10 },
+] : []
+const user = { yaw: 0, pitch: 0, dist: 1, vyaw: 0, vpitch: 0, down: false }
+const ease = (x) => x * x * (3 - 2 * x)
+let scrollProg = 0
+function camBase() {
+  const n = KF.length - 1
+  const s = Math.min(Math.max(scrollProg * n, 0), n)
+  const i = Math.min(Math.floor(s), n - 1), f = ease(s - i)
+  const A = KF[i], B = KF[i + 1]
+  let dy = B.yaw - A.yaw
+  while (dy > Math.PI) dy -= Math.PI * 2
+  while (dy < -Math.PI) dy += Math.PI * 2
+  const yaw = A.yaw + dy * f
+  const t = V.mix(A.t, B.t, f)
+  const sh = A.sh + (B.sh - A.sh) * f
+  const right = [Math.cos(yaw), 0, -Math.sin(yaw)]
+  return { yaw, pitch: A.pitch + (B.pitch - A.pitch) * f, dist: (A.dist + (B.dist - A.dist) * f) * (PHONE ? 1.2 : 1) * user.dist, t: [t[0] + right[0] * sh, t[1], t[2] + right[2] * sh], lente: [(A.lx ?? 0) * (1 - f) + (B.lx ?? 0) * f, (A.ly ?? 0) * (1 - f) + (B.ly ?? 0) * f] }
+}
+const SECCIONS = [...document.querySelectorAll('main .tela')]
+function onScroll() {
+  // each keyframe belongs to one section and is reached when that section is centred
+  const c = SECCIONS.map((e) => { const f = PHONE ? e.firstElementChild : e, r = f.getBoundingClientRect(); return r.top + scrollY + (PHONE ? 0 : r.height / 2) }), y = scrollY + innerHeight * (PHONE ? 0.6 : 0.5)
+  let i = 0
+  while (i < c.length - 2 && y > c[i + 1]) i++
+  scrollProg = (i + Math.min(1, Math.max(0, (y - c[i]) / (c[i + 1] - c[i])))) / (c.length - 1)
+  pedirRender()
+}
+addEventListener('scroll', onScroll, { passive: true })
+
+/* orbit input */
+if (mq) {
+  let lx = 0, ly = 0, id = null
+  canvas.addEventListener('pointerdown', (e) => { id = e.pointerId; lx = e.clientX; ly = e.clientY; user.down = true; canvas.setPointerCapture(id) })
+  canvas.addEventListener('pointermove', (e) => {
+    if (!user.down || e.pointerId !== id) return
+    const dx = e.clientX - lx, dy = e.clientY - ly
+    lx = e.clientX; ly = e.clientY
+    user.yaw -= dx * 0.005; user.vyaw = -dx * 0.005
+    user.pitch += dy * 0.003; user.vpitch = dy * 0.003
+    pedirRender()
+  })
+  const up = (e) => { if (e.pointerId === id) { user.down = false; id = null } }
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up)
+  canvas.addEventListener('wheel', (e) => { if (!e.ctrlKey) return /* the wheel scrolls the page */; e.preventDefault(); user.dist = Math.min(Math.max(user.dist * Math.exp(Math.min(Math.max(e.deltaY, -120), 120) * 0.0012), 0.45), 2.4); pedirRender() }, { passive: false })
+  canvas.addEventListener('keydown', (e) => {
+    const st = 0.07
+    if (e.key === 'ArrowLeft') { user.yaw -= st; user.vyaw = -st * 0.5 }
+    else if (e.key === 'ArrowRight') { user.yaw += st; user.vyaw = st * 0.5 }
+    else if (e.key === 'ArrowUp') user.pitch += st * 0.6
+    else if (e.key === 'ArrowDown') user.pitch -= st * 0.6
+    else if (e.key === '+' || e.key === '=') user.dist *= 0.88
+    else if (e.key === '-' || e.key === '_') user.dist *= 1.14
+    else if (e.key === 'Home') { user.yaw = 0; user.pitch = 0; user.dist = 1 }
+    else return
+    e.preventDefault(); pedirRender()
+  })
+}
+
+/* loop */
+let needs = true
+function pedirRender() { needs = true }
+addEventListener('resize', () => { mq && mq.resize(); pedirRender() })
+document.addEventListener('visibilitychange', pedirRender)
+if (mq) {
+  mq.resize(); onScroll()
+  const t0 = performance.now()
+  let ultimo = t0
+  const FINm = mq.FIN
+  function frame(tms) {
+    requestAnimationFrame(frame)
+    if (document.hidden) { ultimo = tms; return }
+    const dt = Math.min((tms - ultimo) / 1000, 0.5); ultimo = tms
+    const t = (tms - t0) / 1000
+    const intro = REDUCED ? 99 : t
+    const draw = REDUCED ? FINm : FINm * Math.min(1, Math.max(0, (t - 1.55) / 1.0)) ** 0.85
+    const walkD = REDUCED ? 5000 : ((Math.max(0, t - 2.6) * 70) % FINm)
+    if (!user.down) {
+      user.yaw += user.vyaw; user.pitch += user.vpitch
+      user.vyaw *= 0.92; user.vpitch *= 0.92
+      if (!REDUCED && Math.abs(user.vyaw) < 1e-4 && Math.abs(user.vpitch) < 1e-4) user.yaw += 0.00035 * dt * 60
+    }
+    user.pitch = Math.min(Math.max(user.pitch, -0.5), 0.7)
+    const b = camBase()
+    mq.cam.yaw = b.yaw + user.yaw
+    mq.cam.pitch = Math.min(Math.max(b.pitch + user.pitch, 0.08), 1.4)
+    mq.cam.dist = b.dist
+    mq.lente = PHONE ? [0, 0.36] : b.lente // on phones the text takes the lower part
+    mq.cam.tx = b.t[0]; mq.cam.ty = b.t[1]; mq.cam.tz = b.t[2]
+    mq.setGhamusino(walkD, draw > 60, REDUCED ? 0.4 : t * 6, 0, 34)
+    const dCam = b.dist
+    const minW = 4 * (2 * dCam * Math.tan(0.425)) / Math.max(1, mq.css[1])
+    mq.ribW = Math.min(3.2, Math.max(1, minW / 25))
+    if (!REDUCED) needs = true
+    if (!needs) return
+    needs = false
+    mq.updateCamera()
+    mq.render({ t: REDUCED ? 3 : t, intro, draw, done: FINm, clouds: !REDUCED, walkOn: !REDUCED && t > 2.6 })
+    etiquetas()
+  }
+  requestAnimationFrame(frame)
+}
+})()
+</script>
+</body>
+</html>

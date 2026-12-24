@@ -1,0 +1,10 @@
+// Usage: node design/baiona/build.mjs [name...]. Inlines the kit into src/<name>.html and writes design/baiona/<name>.html.
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+const dir = new URL('./', import.meta.url)
+const nomes = process.argv.length > 2 ? process.argv.slice(2) : readdirSync(new URL('src/', dir)).map((f) => f.replace('.html', ''))
+for (const nome of nomes) {
+  const html = readFileSync(new URL(`src/${nome}.html`, dir), 'utf8').replace(/<!-- kit: ([\w -]+) -->/g, (_, pezas) =>
+    pezas.trim().split(' ').map((p) => `<script>\n${readFileSync(new URL(`kit/${p}.js`, dir), 'utf8')}</script>`).join('\n'))
+  writeFileSync(new URL(`${nome}.html`, dir), html)
+  console.log(`${nome}.html ${Math.round(html.length / 1024)} KB`)
+}

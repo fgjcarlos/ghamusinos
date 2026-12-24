@@ -1,0 +1,13 @@
+{
+  "title": "Baiona: portada e voo",
+  "brief": "Home and 3D flight for ghamusinos, hiking and trail routes in Baiona: modern, alive, connected with nature, with animation and illustration. Issue #7.",
+  "feature": "odd/tasks/direccion-visual.md",
+  "artboards": [
+    { "file": "01-maqueta-portada.html", "title": "Maqueta · Portada", "tradeoff": "The most playful and closest to the 3D flight; needs a decent GPU", "width": 1440, "height": 900 },
+    { "file": "02-maqueta-voo.html", "title": "Maqueta · Voo", "tradeoff": "Keeps the aerial flight and adds the real photo as an option", "width": 1440, "height": 900 },
+    { "file": "03-pedra-portada.html", "title": "Pedra · Portada", "tradeoff": "The most singular and tied to the petroglyphs; quieter and less sporty", "width": 1440, "height": 900 },
+    { "file": "04-pedra-voo.html", "title": "Pedra · Voo", "tradeoff": "Light tells the hour of the walk; real ground cover is not visible", "width": 1440, "height": 900 },
+    { "file": "05-cartel-portada.html", "title": "Cartel · Portada", "tradeoff": "The warmest and lightest on phones; every new route needs drawing work", "width": 1440, "height": 900 },
+    { "file": "06-cartel-voo.html", "title": "Cartel · Voo", "tradeoff": "Slope and terrain are felt on foot; gives up the aerial view except for a small map", "width": 1440, "height": 900 }
+  ]
+}

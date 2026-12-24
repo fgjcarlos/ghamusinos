@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="gl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ghamusinos · Cartel — rutas en Baiona</title>
+<meta name="description" content="Rutas de senderismo e trail en Baiona que podes voar antes de camiñar. Dirección Cartel: ilustración impresa en cinco tintas.">
+<style>
+:root {
+  --cobalto: #1C3FAA; --gorse: #FFC91F; --pino: #0F6B4F; --coral: #FF6B4A; --papel: #F4F7FA;
+  --fondo: #1c3215; --noite: #021a35; --laranxa: #ff5409;
+  --pedra: #d5deeb; --pedraS: #a9b8d6;
+  --corpo: Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", source-sans-pro, sans-serif;
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth }
+body {
+  margin: 0; background: var(--papel); color: var(--cobalto);
+  font-family: var(--corpo); font-size: 17px; line-height: 1.5;
+  overflow-x: hidden;
+}
+#lenzo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block }
+main, footer { position: relative; z-index: 1 }
+a { color: inherit }
+:focus-visible { outline: 3px solid var(--gorse); outline-offset: 3px }
+main :focus-visible { outline-color: var(--cobalto) }
+h1, h2, h3 { margin: 0; font-weight: 400 }
+[data-letras] { position: relative; display: inline-block; line-height: 0.94 }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+/* header: its own solid ink band, never overlaps the page */
+header {
+  position: relative; z-index: 5; background: var(--cobalto); color: var(--papel);
+  display: flex; align-items: center; gap: 14px;
+  padding: 8px clamp(14px, 3vw, 40px); min-height: 56px;
+}
+header :focus-visible { outline-color: var(--gorse) }
+.marca { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--papel) }
+.marca svg { width: 30px; height: 30px; fill: var(--coral) }
+.marca [data-letras] { font-size: 25px }
+header nav { margin-left: auto; display: flex; align-items: center; gap: 10px }
+.lang { display: flex; gap: 2px; font-size: 14px }
+.lang a {
+  padding: 9px 10px; min-height: 44px; display: inline-flex; align-items: center;
+  color: var(--papel); text-decoration: none; font-weight: 600;
+}
+.lang [aria-current] { background: var(--gorse); color: var(--fondo) }
+.lang a[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 22px;
+  background: var(--gorse); color: var(--fondo); text-decoration: none; border: 0; cursor: pointer;
+  font: 700 17px/1 var(--corpo); letter-spacing: 0.02em;
+  transition: transform 0.2s ease-out;
+}
+.btn:hover { transform: translate(-2px, -2px) }
+.btn:active { transform: translate(1px, 1px) }
+.btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+.btn.cobalto { background: var(--cobalto); color: var(--papel) }
+
+/* poster: headline set directly on the sky */
+#cartel { min-height: calc(100svh - 56px); display: flex; align-items: flex-start; padding: clamp(28px, 6vh, 72px) clamp(16px, 5vw, 84px) 0 }
+#cartel .titulo { max-width: min(52vw, 860px) }
+#cartel h1 { font-size: clamp(42px, 6.6vw, 116px); color: var(--cobalto) }
+#cartel h1 .li2 { display: block; color: var(--laranxa) }
+#cartel .frase { font-size: clamp(17px, 1.5vw, 23px); max-width: 24em; margin: 16px 0 22px; color: var(--fondo); font-weight: 600 }
+
+/* zones */
+.zona { position: relative; padding: clamp(40px, 8vh, 96px) clamp(16px, 5vw, 84px) }
+/* flat ink fields, part of the picture: no tilt, no shadow */
+.campo { padding: clamp(18px, 2.6vw, 36px); max-width: 980px }
+.campo.gorse.serra { clip-path: polygon(0 0, 100% 0, 100% 94%, 92% 97.5%, 81% 94.5%, 68% 98.5%, 54% 95%, 40% 99%, 26% 95.5%, 13% 98.5%, 0 95%); padding-bottom: 64px }
+.campo.cobalto.torn { clip-path: polygon(0 0, 96% 1%, 100% 9%, 97% 22%, 100% 37%, 96% 52%, 100% 68%, 97% 84%, 100% 96%, 94% 100%, 0 100%) }
+.campo.gorse.duna { clip-path: polygon(0 6%, 10% 2%, 22% 6%, 36% 1%, 50% 5%, 64% 1%, 78% 5%, 90% 2%, 100% 6%, 100% 100%, 0 100%) }
+.campo.cobalto.onda { clip-path: polygon(0 4%, 8% 8%, 18% 3%, 30% 8%, 42% 3%, 55% 8%, 68% 3%, 80% 8%, 91% 4%, 100% 8%, 100% 100%, 0 100%) }
+.campo.gorse { background: var(--gorse); color: var(--fondo) }
+.campo.cobalto { background: var(--cobalto); color: var(--papel) }
+.campo.cobalto a { color: var(--papel) }
+.campo h2 { font-size: clamp(30px, 4vw, 60px); margin-bottom: 12px }
+.campo p { margin: 0 0 10px }
+.dereita { margin-left: auto }
+
+/* route figures: printed table order, big dark numbers */
+.cifras { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 20px 0 6px; border-top: 3px solid var(--fondo) }
+.cifras div { border-bottom: 3px solid var(--fondo); padding: 10px 10px 12px }
+.cifras b { display: block; font-size: clamp(32px, 3.2vw, 46px); font-weight: 400; line-height: 1; color: var(--fondo); white-space: nowrap }
+.cifras div > span { display: block; font-size: 15px; font-weight: 700; letter-spacing: 0.02em; margin-top: 8px }
+@media (max-width: 860px) { .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)) } .cifras b { font-size: 34px } }
+svg.perfil { display: block; width: 100%; height: 150px; margin-top: 16px; overflow: visible }
+.fila-mapa { display: flex; gap: clamp(14px, 2vw, 26px); align-items: center; margin-top: 12px }
+svg.forma { display: block; width: 220px; height: 220px; flex: none }
+.lenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; font-weight: 700; margin: 0 }
+.lenda i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -2px }
+.duas { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(14px, 2vw, 28px); align-items: start }
+
+/* history */
+.historias { display: grid; gap: clamp(30px, 6vh, 72px); max-width: 1180px }
+.historia { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: clamp(16px, 3vw, 44px); align-items: center }
+.historia figure { margin: 0 }
+.historia canvas { display: block; width: 100%; height: auto }
+.historia .texto { background: var(--cobalto); color: var(--papel); padding: clamp(16px, 2.2vw, 30px); clip-path: polygon(0 0, 96% 1%, 100% 8%, 97% 20%, 100% 34%, 96% 48%, 100% 62%, 97% 76%, 100% 90%, 95% 100%, 0 100%) }
+.historia h3 { font-size: clamp(26px, 3vw, 44px); margin: 0 0 10px }
+.historia p { margin: 0 0 12px }
+.historia .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 14px; font-weight: 700; margin: 0 }
+.estado { display: inline-block; padding: 3px 9px; background: var(--gorse); color: var(--fondo); font-size: 12px; font-weight: 800; letter-spacing: 0.07em }
+
+/* preparation list */
+.lista-prepa { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px }
+.lista-prepa li { display: flex; align-items: center; gap: 14px; font-size: clamp(20px, 2.4vw, 34px); font-weight: 700 }
+.lista-prepa .selo-prepa {
+  flex: none; padding: 3px 8px; border: 2.5px solid var(--fondo); color: var(--fondo);
+  font-size: 12px; font-weight: 800; letter-spacing: 0.08em; transform: rotate(-3deg);
+}
+
+/* close */
+#peche .campo { max-width: 680px }
+#peche .vistos { font-size: clamp(22px, 2.6vw, 36px); margin: 8px 0 22px }
+#peche .vistos b { color: var(--gorse); font-size: 1.35em }
+
+footer {
+  position: relative; z-index: 1; background: var(--noite); color: var(--papel);
+  padding: 24px clamp(16px, 5vw, 84px) 36px; font-size: 13.5px; display: grid; gap: 6px;
+}
+footer :focus-visible { outline-color: var(--gorse) }
+footer .aviso { font-weight: 700 }
+
+/* altitude marker */
+#alto {
+  position: fixed; right: clamp(8px, 1.6vw, 26px); top: 50%; transform: translateY(-50%); z-index: 4;
+  display: grid; justify-items: center; gap: 6px; pointer-events: none;
+}
+#alto .num { font-size: clamp(20px, 2.4vw, 34px); color: var(--cobalto); background: var(--papel); padding: 2px 6px }
+#alto .raia { width: 3px; height: clamp(70px, 16vh, 160px); background: var(--cobalto) }
+#alto .punto { width: 13px; height: 13px; background: var(--laranxa); border-radius: 50% }
+@media (max-width: 700px) { #alto { display: none } }
+
+@media (max-width: 860px) {
+  .historia { grid-template-columns: 1fr }
+  .historia figure { max-width: 420px }
+  .duas { grid-template-columns: 1fr }
+  #cartel .titulo { max-width: 100% }
+  #cartel { padding-top: 24px }
+}
+@media (max-width: 560px) {
+  .marca [data-letras] { display: none }
+  .btn { padding: 10px 14px; font-size: 15px }
+  .lang a { padding: 9px 6px }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+  .btn { transition: none }
+}
+</style>
+<body>
+<canvas id="lenzo" aria-hidden="true"></canvas>
+
+<header>
+  <a class="marca" href="#cartel" aria-label="ghamusinos, inicio">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="SIMBOLO_PATH"/></svg>
+    <span data-letras="londrina">ghamusinos</span>
+  </a>
+  <nav aria-label="principal">
+    <div class="lang" role="group" aria-label="Idioma">
+      <a href="#" aria-current="true" lang="gl">Galego</a>
+      <a href="#" aria-disabled="true" lang="es" title="Dispoñible pronto">Castellano</a>
+    </div>
+    <a class="btn" href="06-cartel-voo.html">Voar a ruta
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c4-1 6-9 10-9 3 0 4 3 8 3"/><path d="M17 8l4 3-4 3"/></svg>
+    </a>
+  </nav>
+</header>
+
+<div id="alto" aria-hidden="true">
+  <span class="num" data-letras="londrina" data-fixa>524</span>
+  <span class="raia"></span>
+  <span class="punto"></span>
+</div>
+
+<main>
+  <section id="cartel" aria-label="Cartel">
+    <div class="titulo">
+      <h1><span data-letras="londrina">Saímos á caza</span><span class="li2" data-letras="londrina">de ghamusinos.</span></h1>
+      <p class="frase">Rutas de senderismo e trail en Baiona que podes voar antes de camiñar.</p>
+      <a class="btn cobalto" href="06-cartel-voo.html">Voar a ruta
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c4-1 6-9 10-9 3 0 4 3 8 3"/><path d="M17 8l4 3-4 3"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="zona" id="ruta" aria-labelledby="t-ruta">
+    <div class="campo gorse serra">
+      <h2 id="t-ruta" data-letras="londrina">Monte e petróglifos</h2>
+      <p>Unha volta circular desde Baiona: sobe da beiramar ata os 524 m e volve pasando polos petróglifos de Outeiro dos Lameiros.</p>
+      <div class="cifras">
+        <div><b data-letras="londrina" data-fixa>15,6</b><span>km de ruta circular</span></div>
+        <div><b data-letras="londrina" data-fixa>+731</b><span>metros de subida</span></div>
+        <div><b data-letras="londrina" data-fixa>4–524</b><span>metros de altitude</span></div>
+        <div><b data-letras="londrina" data-fixa>5 h 26</b><span>andando</span></div>
+        <div><b data-letras="londrina" data-fixa>1 h 57</b><span>correndo a 6:00 min/km</span></div>
+      </div>
+      <svg class="perfil" id="svg-perfil" role="img" aria-label="Perfil real da ruta con tipos de terreo e puntos de historia"></svg>
+      <div class="fila-mapa">
+        <svg class="forma" id="svg-forma" role="img" aria-label="Forma real da ruta en planta"></svg>
+        <div>
+          <div class="lenda" id="lenda-terreo"></div>
+          <p style="font-size:13.5px;margin:10px 0 0;font-weight:700">Trazado provisional. Calculado sobre camiños de OpenStreetMap, sen comprobar no monte. Non o uses para orientarte. Dificultade técnica: sen avaliar.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="zona" id="petroglifos" aria-labelledby="t-petro">
+    <div class="campo cobalto torn">
+      <h2 id="t-petro" data-letras="londrina">Tres historias no camiño</h2>
+      <p>Tres lugares con historia documentada polo Concello de Baiona.</p>
+    </div>
+    <div class="historias" id="historias" style="margin-top:clamp(28px,6vh,70px)"></div>
+  </section>
+
+  <section class="zona" id="preparacion" aria-labelledby="t-prepa">
+    <div class="campo gorse duna" style="margin-inline:auto">
+      <h2 id="t-prepa" data-letras="londrina">En preparación</h2>
+      <ul class="lista-prepa">
+        <li><span class="selo-prepa">EN PREPARACIÓN</span>Paseo do Monte Boi</li>
+        <li><span class="selo-prepa">EN PREPARACIÓN</span>Virxe da Rocha</li>
+        <li><span class="selo-prepa">EN PREPARACIÓN</span>Baredo e Silleiro</li>
+        <li><span class="selo-prepa">EN PREPARACIÓN</span>Groba e Mougás</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="zona" id="peche" aria-labelledby="t-peche">
+    <div class="campo cobalto onda">
+      <h2 id="t-peche" data-letras="londrina">O ghamusino</h2>
+      <p>Ninguén viu nunca un. Por iso hai que volver.</p>
+      <p class="vistos">Ghamusinos vistos: <b data-letras="londrina" data-fixa>0</b></p>
+      <a class="btn" href="06-cartel-voo.html">Voar a ruta
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c4-1 6-9 10-9 3 0 4 3 8 3"/><path d="M17 8l4 3-4 3"/></svg>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Terreo: Mapterhorn · Camiños: © OpenStreetMap</span>
+  <span class="aviso">Trazado provisional. Calculado sobre camiños de OpenStreetMap, sen comprobar no monte. Non o uses para orientarte. Dificultade técnica: sen avaliar.</span>
+</footer>
+
+<!-- kit: datos ruta letras-londrina letras gl modelos gravado cartel -->
+<script>
+'use strict'
+/* ============ Cartel home: one printed poster that descends the hill ============ */
+const REDUCIDO_H = matchMedia('(prefers-reduced-motion: reduce)')
+let INTRO = 1
+const lenzo = document.getElementById('lenzo')
+const ctx = lenzo.getContext('2d')
+let W = 0, H = 0, DPR = 1
+
+/* ---- print pipeline ---- */
+const REG = { gorse: [-2, 1.5], coral: [2, -1], pino: [1, 2], cobalto: [-1.5, -2], noite: [-1.5, 1.5], fondo: [1.5, -1.5], outro: [0, 0] }
+const MULTIPLY = { gorse: 1, coral: 1, pino: 1, cobalto: 1 }
+function estampa(dest, w, h, capas, intro = 1) {
+  for (let i = 0; i < capas.length; i++) {
+    const c = capas[i]
+    const t = rascos(w, h), tc = t.getContext('2d')
+    c.pintar(tc)
+    const a = Math.max(0, Math.min(1, intro * (capas.length + 1) - i))
+    if (a <= 0) { devolverRascos(t); continue }
+    const r = REG[c.tinta] || REG.outro
+    const k = (1 - Math.min(1, intro)) * 3
+    dest.save()
+    dest.globalAlpha = a
+    dest.globalCompositeOperation = c.modo === 'sobre' || !MULTIPLY[c.tinta] ? 'source-over' : 'multiply'
+    dest.drawImage(t, r[0] * k, r[1] * k)
+    dest.restore()
+    devolverRascos(t)
+  }
+}
+
+/* ---- stamps ---- */
+const S = (nome, alto, aspect, fn) => selo(nome, alto, aspect, fn)
+const seloPino = (h) => S('pino', h, 1.05, ASSETS.pino)
+const seloToxo = (h) => S('toxo2', h, 1.1, ASSETS.toxo)
+const seloFento = (h) => S('fento', h, 1.5, ASSETS.fento)
+const seloHerba = (h) => S('herba', h, 1.1, ASSETS.herba)
+const seloDorna = (h) => S('dorna', h, 1.15, ASSETS.dorna)
+const seloCasa = (h) => S('casa', h, 1.15, ASSETS.casa)
+const seloMur = (h) => S('mur', h, 1.15, ASSETS.muralla)
+const seloCies = (h) => S('cies2', h * 0.3, 1.42, ASSETS.cies)
+const seloVirxe = (h) => S('virxe', h, 1.1, ASSETS.virxe)
+const seloRoca = (h) => S('roca', h, 1.9, ASSETS.rocaGravada)
+const seloCruz = (h) => S('cruz2', h, 0.8, ASSETS.cruceiro)
+const seloFonte = (h) => S('fonte', h, 0.9, ASSETS.fonte)
+const seloFarola = (h) => S('farola', h, 0.4, ASSETS.farola)
+const seloCabalo = (h, cor) => S('cabalo' + (cor || ''), h, 1.4, (c) => ASSETS.cabalo(c, cor))
+const seloNube = (h, cor) => S('nube' + cor, h, 2.6, (c) => ASSETS.nube(c, cor))
+const seloGavota = (h) => S('gav', h, 2.1, (c) => ASSETS.gavota(c, TINTA.cobalto))
+const seloFito = (h) => S('fito', h, 0.8, ASSETS.fito)
+const seloPena = (h) => S('pena', h, 1.1, ASSETS.pena)
+const blit = (t, s, x, y, flip = false) => { t.save(); t.translate(x, y); if (flip) t.scale(-1, 1); t.drawImage(s.c, -s.w / 2, -(s.h - 1), s.w, s.h); t.restore() }
+
+/* ---- zones ---- */
+const CH = 760
+const zonas = []
+const punteiro = { x: -1e4, y: -1e4 }
+let scrollY = 0, introT = 1, tempo = 0
+
+/* ridge from the real profile, bleeding past both edges */
+function crista(x0, x1, yBase, yCume, dMax = 13000) {
+  const pts = []
+  for (let i = 0; i <= 72; i++) {
+    const t = i / 72
+    const a = chan(t * dMax) / 524
+    pts.push([x0 + (x1 - x0) * t, yBase - a * (yBase - yCume)])
+  }
+  return pts
+}
+function ridgeAt(pts, x) {
+  for (let i = 1; i < pts.length; i++) {
+    if (pts[i][0] >= x) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]
+      return y0 + ((x - x0) / Math.max(1, x1 - x0)) * (y1 - y0)
+    }
+  }
+  return pts.at(-1)[1]
+}
+function trazo(c, pts, dy = 0) {
+  c.beginPath()
+  c.moveTo(pts[0][0], pts[0][1] + dy)
+  for (const p of pts) c.lineTo(p[0], p[1] + dy)
+}
+/* long tapered gouges following a slope */
+function gougasPendente(t, rng, pts, i0, i1, filas, ancho) {
+  // parallel tapered strokes that follow the slope; only perpendicular jitter, never crossing
+  for (let f = 0; f < filas; f++) {
+    const off = 12 + f * 15
+    for (let i = i0; i < i1; i += 2) {
+      const p = pts[i], q = pts[Math.min(pts.length - 1, i + 2)]
+      const q2 = pts[Math.min(pts.length - 1, i + 8)]
+      const ang = Math.atan2(q2[1] - p[1], q2[0] - p[0])
+      const nx = -Math.sin(ang), ny = Math.cos(ang)
+      const j = (rng() - 0.5) * 5
+      gouga(t, p[0] + nx * (off + j), p[1] + ny * (off + j), 96 + (f % 2) * 34, ang, ancho)
+    }
+  }
+}
+
+/* Z0 · the poster (composition in 1440x900 design units, scaled by u,v) */
+const R1 = [[620, 600], [720, 592], [820, 585], [900, 540], [980, 470], [1030, 468], [1120, 330], [1180, 328], [1260, 210], [1330, 150], [1440, 185]]
+const R2 = [[900, 640], [1050, 560], [1200, 500], [1320, 455], [1440, 430]]
+const R3 = [[1040, 760], [1200, 700], [1330, 672], [1440, 640]]
+
+function ry(pts, x) {
+  if (x <= pts[0][0]) return pts[0][1]
+  for (let i = 1; i < pts.length; i++) if (pts[i][0] >= x) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]
+    return y0 + ((x - x0) / Math.max(1, x1 - x0)) * (y1 - y0)
+  }
+  return pts.at(-1)[1]
+}
+// The path zigzags below the ridge line, always on the ground: [x, y, 0..1 from near to far].
+const CAMI = Array.from({ length: 17 }, (_, i) => { const x = 846 + i * 30; return [x + (i % 2 ? -14 : 14), ry(R1, x) + (i % 2 ? 62 - i * 1.6 : 20), i / 16] })
+CAMI.push([1330, 153, 1])
+function poligono(t, pts, w, h, u, v, bx) {
+  t.beginPath()
+  t.moveTo(pts[0][0] * u, pts[0][1] * v)
+  for (let i = 1; i < pts.length; i++) t.lineTo(pts[i][0] * u, pts[i][1] * v)
+  t.lineTo(w + 4, h + 4); t.lineTo(bx * u, h + 4)
+  t.closePath()
+}
+function gougasSombra(t, rng, pts, u, v, desde, ancho) {
+  // short parallel strokes below the ridge line, in a lighter ink of the same slope
+  t.globalCompositeOperation = 'source-over'
+  for (let f = 0; f < 4; f++) for (let x = desde + (f % 2) * 24; x < 1440; x += 48 / Math.max(u, 0.45)) {
+    const a = ry(pts, x), b = ry(pts, x + 30)
+    if (Math.abs(ry(pts, x + 60) - 2 * b + a) > 6) continue // never across a bend of the ridge
+    const ang = Math.atan2((b - a) * v, 30 * u), off = 16 + f * 17
+    gouga(t, x * u - Math.sin(ang) * off, a * v + Math.cos(ang) * off, 34 + rng() * 22, ang, ancho)
+  }
+}
+zonas.push({
+  nome: 'cartel',
+  capas: [
+    { rate: 0, fn(c, w, h) {
+      const u = w / 1440, v = h / 900
+      estampa(c, w, h, [
+        { tinta: 'gorse', modo: 'sobre', pintar(t) {
+          const mob = w < 700
+          const sc = h * (mob ? 0.12 : 0.3)
+          t.save(); t.translate(mob ? w * 0.6 : w * 0.56, (mob ? h * 0.47 : 190 * v) + sc * 0.5); t.scale(sc, sc); ASSETS.sol(t, 0.3); t.restore()
+        } },
+        { tinta: 'outro', pintar(t) {
+          t.save(); t.translate(w * 0.14, h * 0.1); t.scale(w * 0.2, h * 0.07); ASSETS.nube(t, CEO.brétema); t.restore()
+          t.save(); t.translate(w * 0.36, h * 0.065); t.scale(w * 0.13, h * 0.05); ASSETS.nube(t, CEO.brétema); t.restore()
+        } },
+      ], INTRO)
+    } },
+    { rate: 0.28, fn(c, w, h) {
+      const u = w / 1440, v = h / 900, yH = 600 * v
+      estampa(c, w, h, [
+        { tinta: 'outro', modo: 'sobre', pintar(t) {
+          // the Cíes: one path, three islands, cliffs to the ocean, gentle slopes to land, all on the horizon
+          t.fillStyle = '#A9B7E0'
+          t.save(); if (w < 700) { t.translate(0, yH * 0.55); t.scale(1, 0.45) }
+          t.beginPath()
+          t.moveTo(60 * u, yH)
+          t.lineTo(66 * u, 566 * v); t.quadraticCurveTo(76 * u, 548 * v, 96 * u, 546 * v)
+          t.quadraticCurveTo(120 * u, 545 * v, 140 * u, 556 * v); t.quadraticCurveTo(162 * u, 570 * v, 182 * u, yH)
+          t.lineTo(190 * u, yH)
+          t.lineTo(197 * u, 556 * v); t.quadraticCurveTo(206 * u, 532 * v, 230 * u, 528 * v)
+          t.quadraticCurveTo(258 * u, 524 * v, 282 * u, 540 * v); t.quadraticCurveTo(306 * u, 560 * v, 326 * u, yH)
+          t.lineTo(338 * u, yH)
+          t.lineTo(345 * u, 574 * v); t.quadraticCurveTo(353 * u, 558 * v, 373 * u, 556 * v)
+          t.quadraticCurveTo(393 * u, 554 * v, 408 * u, 568 * v); t.quadraticCurveTo(422 * u, 582 * v, 432 * u, yH)
+          t.closePath(); t.fill(); t.restore()
+        } },
+        { tinta: 'cobalto', pintar(t) {
+          const claro = mesturar(TINTA.cobalto, TINTA.papel, 0.24)
+          t.save(); t.beginPath(); t.rect(0, yH, 780 * u, h - yH); t.clip()
+          for (let b = 0; b < 4; b++) {
+            const yb = yH + b * b * h * 0.02 + b * h * 0.034
+            t.fillStyle = b % 2 ? claro : TINTA.cobalto
+            t.beginPath(); t.moveTo(-10, yb)
+            for (let x = 0; x <= w + 60; x += 70) t.quadraticCurveTo(x + 35, yb + (x / 70 % 2 ? -1 : 1) * (3 + b * 2), x + 70, yb)
+            t.lineTo(w + 10, h); t.lineTo(-10, h); t.closePath(); t.fill()
+          }
+          const rng = semilla(12)
+          t.globalCompositeOperation = 'destination-out'; t.fillStyle = '#000'
+          for (let b = 0; b < 5; b++) gougas(t, rng, -20, yH + 10 + b * b * h * 0.018 + b * h * 0.032, 800 * u, 0, 96 - b * 17, 4.2 - b * 0.7, 6)
+          t.restore()
+        } },
+      ], INTRO)
+    } },
+    { rate: 0.52, fn(c, w, h) {
+      const u = w / 1440, v = h / 900
+      estampa(c, w, h, [
+        { tinta: 'pino', modo: 'sobre', pintar(t) {
+          poligono(t, R1, w, h, u, v, 500); t.fillStyle = '#0F6B4F'; t.fill()
+          const rng = semilla(21)
+          t.save(); poligono(t, R1, w, h, u, v, 500); t.clip()
+          t.globalCompositeOperation = 'destination-out'; t.fillStyle = '#17805F'
+          gougasSombra(t, rng, R1, u, v, 1000, 3.4)
+          t.restore()
+        } },
+        { tinta: 'pino', modo: 'sobre', pintar(t) {
+          poligono(t, R2, w, h, u, v, 760); t.fillStyle = '#0A5A46'; t.fill()
+          const rng = semilla(22)
+          t.save(); poligono(t, R2, w, h, u, v, 760); t.clip()
+          t.globalCompositeOperation = 'destination-out'; t.fillStyle = '#0F6B4F'
+          gougasSombra(t, rng, R2, u, v, 1150, 4)
+          t.restore()
+        } },
+        { tinta: 'pino', modo: 'sobre', pintar(t) {
+          poligono(t, R3, w, h, u, v, 920); t.fillStyle = '#0A3D3A'; t.fill()
+          const rng = semilla(23)
+          t.save(); poligono(t, R3, w, h, u, v, 920); t.clip()
+          t.globalCompositeOperation = 'destination-out'; t.fillStyle = '#0F524A'
+          gougasSombra(t, rng, R3, u, v, 1250, 4.6)
+          t.restore()
+        } },
+        { tinta: 'gorse', modo: 'sobre', pintar(t) {
+          // the path: yellow ribbon zigzagging up the clearings, thin far, thick near
+          t.strokeStyle = TINTA.gorse; t.lineCap = 'round'; t.lineJoin = 'round'
+          for (let i = 0; i < CAMI.length - 1; i++) {
+            const f = i / (CAMI.length - 1)
+            t.lineWidth = 9 - 4 * f
+            t.beginPath()
+            t.moveTo(CAMI[i][0] * u, CAMI[i][1] * v)
+            t.lineTo(CAMI[i + 1][0] * u, CAMI[i + 1][1] * v)
+            t.stroke()
+          }
+        } },
+        { tinta: 'outro', modo: 'sobre', pintar(t) {
+          // forest: two woods with clearings, bases on the ridge surface, bigger towards the front
+          const rng = semilla(44)
+          const bos = (pts, x0, x1, n, a0, a1) => {
+            for (let i = 0; i < n; i++) {
+              const x = x0 + rng() * (x1 - x0)
+              const alto = (a0 + rng() * (a1 - a0)) * v
+              const y = ry(pts, x) * v + 4
+              const g = rng() < 0.16 ? GSEL.arbore(alto, { xiro: rng() * 6, picado: 0.25 }) : GSEL.pino(alto, { xiro: rng() * 6, picado: 0.25 })
+              g.debuxar(t, x * u, y)
+            }
+          }
+          bos(R1, 840, 1010, 9, 60, 92)
+          bos(R1, 1040, 1250, 10, 62, 96)
+          bos(R2, 950, 1180, 9, 80, 118)
+          bos(R2, 1240, 1430, 8, 84, 122)
+          bos(R3, 1080, 1420, 12, 110, 150)
+        } },
+      ], INTRO)
+    } },
+    { rate: 0.68, fn(c, w, h) {
+      const u = w / 1440, v = h / 900
+      estampa(c, w, h, [
+        { tinta: 'outro', modo: 'sobre', pintar(t) {
+          // Monterreal: a pile of rocks in the sea with the wall on top
+          const mob = w < 700, k = mob ? 0.62 : 1
+          const X = (x) => (mob ? 128 + (x - 560) * 0.6 : x * u)
+          t.fillStyle = TINTA.papel
+          for (const [x, y, l] of [[455, 668, 70], [520, 678, 90], [600, 680, 60]]) gouga(t, X(x), y * v, l * k, 0, 5)
+          GSEL.penaEscura(72 * v * k, { xiro: 2.4, picado: 0.25 }).debuxar(t, X(610), 660 * v)
+          GSEL.penaEscura(66 * v * k, { xiro: 0.4, picado: 0.25 }).debuxar(t, X(505), 666 * v)
+          GSEL.penaEscura(78 * v * k, { xiro: 1.3, picado: 0.25 }).debuxar(t, X(560), 672 * v)
+          GSEL.muro(40 * v * k, { xiro: 0.15, picado: 0.22 }).debuxar(t, X(618), 626 * v)
+          GSEL.muro(40 * v * k, { xiro: 0.15, picado: 0.22 }).debuxar(t, X(560), 624 * v)
+          GSEL.torre(62 * v * k, { xiro: 0.5, picado: 0.22 }).debuxar(t, X(510), 632 * v)
+        } },
+        { tinta: 'outro', modo: 'sobre', pintar(t) {
+          // village: three rows, shared walls, sorted back to front
+          const rng = semilla(66)
+          const mob = w < 700
+          const filas = mob ? [[588, 2], [614, 3], [644, 2]] : [[588, 5], [612, 6], [640, 5]]
+          const casas = []
+          filas.forEach(([y, n], fi) => {
+            for (let i = 0; i < n; i++) casas.push({ x: mob ? 700 + fi % 2 * -70 + i * 190 : 672 + i * (240 / n) + rng() * 14, y: y + (rng() - 0.5) * 6, a: (58 + fi * 10 + rng() * 8) * (mob ? 0.8 : 1), xi: i % 2 ? 2.1 : 0.5 })
+          })
+          casas.sort((a, b) => a.y - b.y)
+          for (const ca of casas) GSEL.casa(ca.a * v, { xiro: ca.xi, picado: 0.3 }).debuxar(t, ca.x * u, ca.y * v)
+          // pier from the shore into the bay, with a boat moored on each side
+          if (!mob) {
+            t.fillStyle = '#A9B7E0'
+            t.beginPath(); t.moveTo(470 * u, 716 * v); t.lineTo(604 * u, 698 * v); t.lineTo(612 * u, 710 * v); t.lineTo(476 * u, 729 * v); t.closePath(); t.fill()
+            t.fillStyle = '#6F86C9'
+            t.beginPath(); t.moveTo(476 * u, 729 * v); t.lineTo(612 * u, 710 * v); t.lineTo(612 * u, 720 * v); t.lineTo(476 * u, 741 * v); t.closePath(); t.fill()
+            GSEL.dorna(52 * v, { xiro: 0.6, picado: 0.2 }).debuxar(t, 500 * u, 764 * v)
+          }
+        } },
+        { tinta: 'outro', modo: 'sobre', pintar(t) {
+          GSEL.dorna(120 * v, { xiro: 0.7, picado: 0.18 }).debuxar(t, w < 700 ? 60 : 180 * u, 760 * v)
+          GSEL.dorna(80 * v, { xiro: 2.5, picado: 0.18 }).debuxar(t, w < 700 ? 112 : 385 * u, w < 700 ? 716 * v : 690 * v)
+          GSEL.dorna(42 * v, { xiro: 1.2, picado: 0.2 }).debuxar(t, 300 * u, 640 * v)
+        } },
+      ], INTRO)
+    } },
+    { rate: 1, fn(c, w, h) {
+      const u = w / 1440, v = h / 900
+      estampa(c, w, h, [
+        { tinta: 'fondo', modo: 'sobre', pintar(t) {
+          t.beginPath()
+          t.moveTo(0, h); t.lineTo(0, h * 0.94)
+          t.quadraticCurveTo(w * 0.3, h * 0.89, w * 0.6, h * 0.93)
+          t.quadraticCurveTo(w * 0.85, h * 0.97, w, h * 0.92)
+          t.lineTo(w, h); t.closePath()
+          t.fillStyle = MESTURA.noite; t.fill()
+        } },
+        { tinta: 'outro', modo: 'sobre', pintar(t) {
+          // left corner: gorse with many small flowers and smooth ferns
+          t.save(); t.translate(w * 0.045, h * 0.985); t.scale(h * 0.2, h * 0.2); ASSETS.toxo(t); t.restore()
+          t.save(); t.translate(w * 0.15, h * 1.0); t.scale(h * 0.18, h * 0.18); ASSETS.fento(t); t.restore()
+          // right corner: boulders with flowering gorse between; back boulder first
+          if (w < 700) return
+          GSEL.penaEscura(120 * v, { xiro: 0.9, picado: 0.3 }).debuxar(t, 1130 * u, 890 * v)
+          t.save(); t.translate(1200 * u, 896 * v); t.scale(h * 0.13, h * 0.13); ASSETS.toxo(t); t.restore()
+        } },
+      ], INTRO)
+    } },
+  ],
+  over(c, w, y0, h, t) {
+    const u = w / 1440, v = h / 900
+    if (!REDUCIDO_H.matches) {
+      for (let i = 0; i < 3; i++) {
+        const gx = (0.5 + ((t * 0.02 + i * 0.31) % 0.7)) * w
+        const g = seloGavota(16 + i * 5)
+        c.drawImage(g.c, gx, y0 + h * (w < 700 ? 0.52 : 0.3) + i * h * 0.05 + Math.sin(t * 0.9 + i * 2) * 8, g.w, g.h)
+      }
+    }
+    // ghamusino half hidden behind the boulders: head, horns and tail out
+    const hide = peekEstado[0]
+    const mob = w < 700, k = mob ? 0.62 : 1
+    const gx = mob ? w * 0.6 : 1236 * u, gy = y0 + 872 * v + hide * 90 * v
+    c.save()
+    c.beginPath(); c.rect(gx - 150 * v, gy - 220 * v, 300 * v, 215 * v); c.clip()
+    GSEL.ghamusino(190 * v * (mob ? 0.8 : 1), { xiro: 0.9, picado: 0.14 }).debuxar(c, gx, gy, true)
+    c.restore()
+    GSEL.penaEscura(230 * v * k, { xiro: 0.4, picado: 0.3 }).debuxar(c, mob ? w * 0.95 : 1400 * u, y0 + 925 * v)
+    GSEL.penaEscura(130 * v * k, { xiro: 1.6, picado: 0.3 }).debuxar(c, mob ? w * 0.62 : 1262 * u, y0 + 925 * v)
+    // pointer hides it
+    const d = Math.hypot(punteiro.x - gx, punteiro.y - gy)
+    peekEstado[0] += ((d < 160 ? 1 : 0) - peekEstado[0]) * 0.12
+  },
+})
+
+/* Z1 · cume */
+zonas.push({
+  nome: 'cume',
+  capas: [
+    { rate: 1, fn(c, w, h) {
+      estampa(c, w, h, [
+        { tinta: 'outro', pintar(t) {
+          t.fillStyle = CEO.pedraSombra
+          t.beginPath(); t.moveTo(0, h * 0.34)
+          t.quadraticCurveTo(w * 0.3, h * 0.22, w * 0.55, h * 0.3)
+          t.quadraticCurveTo(w * 0.8, h * 0.38, w, h * 0.26)
+          t.lineTo(w, h); t.lineTo(0, h); t.closePath(); t.fill()
+        } },
+        { tinta: 'noite', modo: 'sobre', pintar(t) {
+          t.beginPath(); t.moveTo(0, h * 0.46)
+          t.quadraticCurveTo(w * 0.22, h * 0.34, w * 0.46, h * 0.4)
+          t.quadraticCurveTo(w * 0.72, h * 0.46, w, h * 0.36)
+          t.lineTo(w, h); t.lineTo(0, h); t.closePath()
+          t.fillStyle = MESTURA.noite; t.fill()
+          const rng = semilla(88)
+          t.save(); t.clip(); t.globalCompositeOperation = 'destination-out'; t.fillStyle = '#000'
+          for (let x = -40; x < w; x += 110) gouga(t, x + rng() * 50, h * 0.44 + rng() * h * 0.12, 80 + rng() * 110, 0.12 + (rng() - 0.5) * 0.5, 5)
+          t.restore()
+        } },
+        { tinta: 'outro', pintar(t) {
+          blit(t, seloCabalo(h * 0.12, TINTA.coral), w * 0.3, h * 0.38)
+          blit(t, seloCabalo(h * 0.09, CEO.pedraSombra), w * 0.46, h * 0.41, true)
+          blit(t, seloFito(h * 0.15), w * 0.72, h * 0.43)
+        } },
+        { tinta: 'fondo', modo: 'sobre', pintar(t) {
+          // mid slope so the cloud sea sits on green, not on black
+          t.beginPath(); t.moveTo(0, h * 0.62)
+          t.quadraticCurveTo(w * 0.35, h * 0.54, w * 0.7, h * 0.6)
+          t.quadraticCurveTo(w * 0.9, h * 0.64, w, h * 0.58)
+          t.lineTo(w, h); t.lineTo(0, h); t.closePath()
+          t.fillStyle = MESTURA.pinoFondo; t.fill()
+          const rng = semilla(91)
+          t.save(); t.clip(); t.globalCompositeOperation = 'destination-out'; t.fillStyle = '#000'
+          for (let x = -40; x < w; x += 80) gouga(t, x + rng() * 30, h * 0.6 + rng() * h * 0.16, 140 + rng() * 180, 0.08, 6)
+          t.restore()
+        } },
+        { tinta: 'outro', pintar(t) {
+          // cloud sea drifting over the mid slope
+          blit(t, seloNube(h * 0.1, TINTA.papel), w * 0.16, h * 0.68)
+          blit(t, seloNube(h * 0.12, TINTA.papel), w * 0.52, h * 0.72)
+          blit(t, seloNube(h * 0.14, CEO.brétema), w * 0.82, h * 0.78)
+          blit(t, seloNube(h * 0.11, CEO.brétema), w * 0.34, h * 0.8)
+        } },
+        { tinta: 'fondo', modo: 'sobre', pintar(t) {
+          t.fillStyle = MESTURA.fondo
+          t.beginPath(); t.moveTo(0, h); t.lineTo(0, h * 0.9)
+          t.quadraticCurveTo(w * 0.4, h * 0.84, w, h * 0.9); t.lineTo(w, h); t.closePath(); t.fill()
+          t.save(); t.translate(w * 0.06, h * 0.92); t.scale(h * 0.14, h * 0.14); ASSETS.toxo(t); t.restore()
+          t.save(); t.translate(w * 0.9, h * 0.93); t.scale(h * 0.16, h * 0.16); ASSETS.fento(t); t.restore()
+          t.save(); t.translate(w * 0.5, h * 0.95); t.scale(h * 0.09, h * 0.09); ASSETS.herba(t); t.restore()
+        } },
+      ], INTRO)
+    } },
+  ],
+  over(c, w, y0, h, t) { peek(c, w, y0 + h * 0.41, w * 0.66, h * 0.07, t, 1) },
+})
+
+/* Z2 · petróglifos */
+zonas.push({
+  nome: 'petro',
+  capas: [
+    { rate: 1, fn(c, w, h) {
+      estampa(c, w, h, [
+        { tinta: 'outro', pintar(t) {
+          blit(t, seloNube(h * 0.08, CEO.brétema), w * 0.7, h * 0.14)
+        } },
+        { tinta: 'pino', modo: 'sobre', pintar(t) {
+          // forest band with real masses
+          t.fillStyle = mesturar(TINTA.pino, TINTA.papel, 0.4)
+          t.beginPath(); t.moveTo(0, h * 0.5); t.quadraticCurveTo(w * 0.5, h * 0.42, w, h * 0.5); t.lineTo(w, h); t.lineTo(0, h); t.closePath(); t.fill()
+          const rng = semilla(99)
+          const cluster = (cx, n) => {
+            for (let j = 0; j < n; j++) blit(t, seloPino(h * (0.14 + rng() * 0.12)), w * cx + (j - n / 2) * w * 0.045 + rng() * 30, h * 0.52 + rng() * h * 0.06)
+          }
+          cluster(0.14, 4); cluster(0.42, 3); cluster(0.72, 4); cluster(0.94, 3)
+        } },
+        { tinta: 'fondo', modo: 'sobre', pintar(t) {
+          t.fillStyle = MESTURA.fondo
+          t.beginPath(); t.moveTo(0, h); t.lineTo(0, h * 0.8); t.quadraticCurveTo(w * 0.5, h * 0.74, w, h * 0.8); t.lineTo(w, h); t.closePath(); t.fill()
+          const rng = semilla(111)
+          t.save(); t.clip(); t.globalCompositeOperation = 'destination-out'; t.fillStyle = '#000'
+          for (let x = -40; x < w; x += 84) gouga(t, x + rng() * 30, h * 0.8 + rng() * h * 0.12, 150 + rng() * 160, 0.06, 6)
+          t.restore()
+          // one trunk bleeding off the left edge, full height
+          t.fillStyle = MESTURA.sombra
+          t.beginPath()
+          t.moveTo(-w * 0.02, h); t.lineTo(-w * 0.02, 0); t.lineTo(w * 0.045, 0)
+          t.quadraticCurveTo(w * 0.03, h * 0.5, w * 0.05, h)
+          t.closePath(); t.fill()
+          // the great engraved panel, big and strong
+          blit(t, seloRoca(h * 0.42), w * 0.72, h * 0.86)
+          t.save(); t.translate(w * 0.24, h * 0.84); t.scale(h * 0.16, h * 0.16); ASSETS.fento(t); t.restore()
+          t.save(); t.translate(w * 0.44, h * 0.86); t.scale(h * 0.12, h * 0.12); ASSETS.fento(t); t.restore()
+          t.save(); t.translate(w * 0.9, h * 0.88); t.scale(h * 0.13, h * 0.13); ASSETS.toxo(t); t.restore()
+          t.save(); t.translate(w * 0.12, h * 0.82); blit(t, seloPino(h * 0.3), 0, 0); t.restore()
+        } },
+      ], INTRO)
+    } },
+  ],
+  over(c, w, y0, h, t) { peek(c, w, y0 + h * 0.8, w * 0.5, h * 0.08, t, 2) },
+})
+
+/* Z3 · vila */
+zonas.push({
+  nome: 'vila',
+  capas: [
+    { rate: 1, fn(c, w, h) {
+      estampa(c, w, h, [
+        { tinta: 'outro', pintar(t) {
+          const rng = semilla(123)
+          for (let i = 0; i < 9; i++) {
+            const s = h * (0.09 + rng() * 0.05)
+            blit(t, seloCasa(s), w * (0.04 + i * 0.11) + (rng() - 0.5) * 30, h * 0.66 + (i % 3) * h * 0.02, i % 4 === 2)
+          }
+          blit(t, seloCruz(h * 0.16), w * 0.5, h * 0.68)
+        } },
+        { tinta: 'outro', pintar(t) {
+          t.fillStyle = CEO.pedraSombra
+          t.beginPath(); t.moveTo(0, h); t.lineTo(0, h * 0.78)
+          t.quadraticCurveTo(w * 0.5, h * 0.74, w, h * 0.78); t.lineTo(w, h); t.closePath(); t.fill()
+          const rng = semilla(131)
+          t.save(); t.beginPath(); t.rect(0, h * 0.74, w, h * 0.26); t.clip()
+          t.globalCompositeOperation = 'destination-out'; t.fillStyle = '#000'
+          gougas(t, rng, 0, h * 0.82, w, 0.03, 52, 4.5, 16)
+          t.restore()
+          blit(t, seloCasa(h * 0.2), w * 0.14, h * 0.8)
+          blit(t, seloCasa(h * 0.23), w * 0.88, h * 0.8, true)
+          blit(t, seloFonte(h * 0.16), w * 0.4, h * 0.8)
+          blit(t, seloFarola(h * 0.2), w * 0.62, h * 0.8)
+          blit(t, seloCruz(h * 0.11), w * 0.28, h * 0.81)
+        } },
+      ], INTRO)
+    } },
+  ],
+  over(c, w, y0, h, t) { peek(c, w, y0 + h * 0.78, w * 0.78, h * 0.07, t, 3) },
+})
+
+/* Z4 · mar + peche */
+zonas.push({
+  nome: 'mar',
+  capas: [
+    { rate: 1, fn(c, w, h) {
+      estampa(c, w, h, [
+        { tinta: 'coral', modo: 'sobre', pintar(t) {
+          t.fillStyle = mesturar(TINTA.papel, TINTA.coral, 0.22)
+          t.fillRect(0, 0, w, h * 0.46)
+          t.save(); t.translate(w * 0.82, h * 0.26); t.scale(h * 0.24, h * 0.24); ASSETS.sol(t, 0.1); t.restore()
+        } },
+        { tinta: 'outro', pintar(t) { blit(t, seloCies(h * 0.12), w * 0.66, h * 0.46) } },
+        { tinta: 'cobalto', pintar(t) {
+          t.fillStyle = TINTA.cobalto
+          t.fillRect(0, h * 0.46, w, h * 0.34)
+          const rng = semilla(141)
+          t.save(); t.beginPath(); t.rect(0, h * 0.46, w, h * 0.34); t.clip()
+          t.globalCompositeOperation = 'destination-out'; t.fillStyle = '#000'
+          for (let y = h * 0.48; y < h * 0.8; y += 22) gougas(t, rng, -20, y, w + 40, 0, 48, 3.4, 8)
+          t.restore()
+          blit(t, seloDorna(h * 0.09), w * 0.3, h * 0.6)
+          blit(t, seloDorna(h * 0.06), w * 0.78, h * 0.66, true)
+        } },
+        { tinta: 'gorse', modo: 'sobre', pintar(t) {
+          t.fillStyle = mesturar(TINTA.papel, TINTA.gorse, 0.35)
+          t.beginPath(); t.moveTo(0, h); t.lineTo(0, h * 0.82); t.quadraticCurveTo(w * 0.5, h * 0.77, w, h * 0.82); t.lineTo(w, h); t.closePath(); t.fill()
+          const rng = semilla(151)
+          t.save(); t.clip(); t.globalCompositeOperation = 'destination-out'; t.fillStyle = '#000'
+          gougas(t, rng, 0, h * 0.84, w, 0.04, 42, 4.5, 20)
+          t.restore()
+          t.save(); t.translate(w * 0.12, h * 0.86); t.scale(h * 0.1, h * 0.1); ASSETS.dorna(t); t.restore()
+          t.save(); t.translate(w * 0.06, h * 0.94); t.scale(h * 0.12, h * 0.12); ASSETS.herba(t); t.restore()
+          t.save(); t.translate(w * 0.94, h * 0.95); t.scale(h * 0.1, h * 0.1); ASSETS.herba(t); t.restore()
+        } },
+      ], INTRO)
+    } },
+  ],
+  over(c, w, y0, h, t) {
+    const x = w * 0.66, y = y0 + h * 0.84
+    c.save(); c.translate(x, y); c.scale(h * 0.13, h * 0.13)
+    ghamusino(c, { modo: 'queda', tempo: t, alerta: 0.9 })
+    c.restore()
+  },
+})
+
+/* peeking ghamusino */
+const peekEstado = [0, 0, 0, 0]
+function peek(c, w, y, x, s, t, i) {
+  const d = Math.hypot(punteiro.x - x, punteiro.y - y)
+  peekEstado[i] += ((d < 150 ? 1 : 0) - peekEstado[i]) * 0.12
+  const hide = peekEstado[i]
+  c.save()
+  c.beginPath(); c.rect(x - s, y - s * 1.4, s * 2, s * 1.4)
+  c.clip()
+  c.translate(x, y + hide * s * 1.1)
+  c.scale(s, s)
+  ghamusino(c, { modo: 'queda', tempo: t + i, alerta: 1 - hide })
+  c.restore()
+}
+
+/* ---- chunks & render ---- */
+const chunks = new Map()
+function chunkCanvas(zi, li, k) {
+  const clave = `${zi}:${li}:${k}:${W}`
+  let cv = chunks.get(clave)
+  if (cv) { chunks.delete(clave); chunks.set(clave, cv); return cv }
+  cv = document.createElement('canvas')
+  cv.width = W; cv.height = CH
+  const c = cv.getContext('2d')
+  const z = zonas[zi], L = z.capas[li]
+  INTRO = zi === 0 ? introT : 1
+  c.save(); c.translate(0, z.top * L.rate - k * CH)
+  L.fn(c, W, z.h)
+  c.restore()
+  chunks.set(clave, cv)
+  if (chunks.size > 14) chunks.delete(chunks.keys().next().value)
+  return cv
+}
+function render(t) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
+  ctx.clearRect(0, 0, W, H)
+  ctx.fillStyle = TINTA.papel
+  ctx.fillRect(0, 0, W, H)
+  for (let zi = 0; zi < zonas.length; zi++) {
+    const z = zonas[zi]
+    const zTop = z.top - scrollY
+    if (zTop > H || zTop + z.h < -CH) continue
+    for (let li = 0; li < z.capas.length; li++) {
+      const L = z.capas[li]
+      const cam = scrollY * L.rate
+      ctx.save()
+      ctx.beginPath(); ctx.rect(0, zTop, W, z.h); ctx.clip()
+      const k0 = Math.floor((zTop + cam) / CH), k1 = Math.floor((zTop + cam + z.h) / CH)
+      for (let k = k0; k <= k1; k++) {
+        const y = k * CH - cam
+        if (y > H || y + CH < 0) continue
+        ctx.drawImage(chunkCanvas(zi, li, k), 0, y)
+      }
+      ctx.restore()
+    }
+    z.over && z.over(ctx, W, zTop, z.h, t)
+  }
+}
+
+/* ---- layout & loop ---- */
+let suxo = false
+function medir() {
+  W = innerWidth; H = innerHeight
+  DPR = Math.min(devicePixelRatio || 1, W < 700 ? 1.5 : 2)
+  lenzo.width = Math.round(W * DPR); lenzo.height = Math.round(H * DPR)
+  const secs = ['cartel', 'ruta', 'petroglifos', 'preparacion', 'peche']
+  secs.forEach((id, i) => {
+    const r = document.getElementById(id).getBoundingClientRect()
+    zonas[i].top = r.top + window.scrollY
+    zonas[i].h = r.height
+  })
+  chunks.clear()
+  suxo = true
+}
+const ALT_ANCORAS = () => [
+  [zonas[0].top, 524], [zonas[1].top, 524], [zonas[2].top, estado(11020).alt],
+  [zonas[3].top, estado(14610).alt], [zonas[4].top, DATOS.ruta.min],
+  [document.body.scrollHeight, DATOS.ruta.min],
+]
+const numAlto = document.querySelector('#alto .num')
+function marcarAlto() {
+  const a = ALT_ANCORAS()
+  let v = a[0][1]
+  for (let i = 0; i < a.length - 1; i++) {
+    if (scrollY >= a[i][0] && scrollY <= a[i + 1][0]) {
+      const f = (scrollY - a[i][0]) / Math.max(1, a[i + 1][0] - a[i][0])
+      v = a[i][1] + (a[i + 1][1] - a[i][1]) * f
+      break
+    }
+    if (scrollY > a[i][0]) v = a[i + 1][1]
+  }
+  escribir(numAlto, String(Math.round(v)))
+}
+let ultimo = performance.now(), raf = 0
+function bucle(now) {
+  raf = 0
+  const dt = Math.min(0.1, Math.max(0, (now - ultimo) / 1000)); ultimo = now
+  tempo += dt
+  const activo = !REDUCIDO_H.matches && !document.hidden
+  if (suxo || activo) {
+    render(tempo)
+    marcarAlto()
+    suxo = false
+  }
+  if (activo || suxo) raf = requestAnimationFrame(bucle)
+}
+function pedir() { if (!raf) { ultimo = performance.now(); raf = requestAnimationFrame(bucle) } }
+addEventListener('scroll', () => { scrollY = window.scrollY; suxo = true; pedir() }, { passive: true })
+addEventListener('resize', () => { medir(); pedir() })
+addEventListener('pointermove', (e) => { punteiro.x = e.clientX; punteiro.y = e.clientY; suxo = true; pedir() }, { passive: true })
+document.addEventListener('visibilitychange', pedir)
+REDUCIDO_H.addEventListener('change', () => { introT = 1; chunks.clear(); suxo = true; pedir() })
+/* printing intro on a timer: finishes even if frames are starved */
+const introInicio = performance.now()
+function ticoIntro() {
+  introT = Math.min(1, (performance.now() - introInicio) / 1400)
+  for (const clave of [...chunks.keys()]) if (clave.startsWith('0:')) chunks.delete(clave)
+  suxo = true; pedir()
+  if (introT < 1) setTimeout(ticoIntro, 60)
+}
+
+/* ---- history from real data: title, text, then status + source together ---- */
+const HIST = DATOS.puntos.filter((p) => p.tipo === 'historia')
+const cont = document.getElementById('historias')
+for (const p of HIST) {
+  const art = document.createElement('article')
+  art.className = 'historia'
+  art.innerHTML = `
+    <figure><canvas width="900" height="620" role="img" aria-label="Ilustración: ${p.nome.gl}"></canvas></figure>
+    <div class="texto">
+      <h3 data-letras="londrina"></h3>
+      <p></p>
+      <p class="meta"><span class="estado"></span><span class="fonte">Fonte: <a href="${p.fonte.url}" rel="noopener"></a></span></p>
+    </div>`
+  cont.appendChild(art)
+  escribir(art.querySelector('h3'), p.nome.gl)
+  art.querySelector('.texto > p').textContent = p.texto.gl
+  art.querySelector('.estado').textContent = p.estado
+  art.querySelector('.fonte a').textContent = p.fonte.nome
+  pintaIlustracion(art.querySelector('canvas'), p)
+}
+function pintaIlustracion(cv, p) {
+  const c2 = cv.getContext('2d'), w = 900, h = 620
+  const rng = semilla(p.d)
+  if (p.id === 'virxe-da-rocha') {
+    c2.fillStyle = mesturar(TINTA.papel, TINTA.coral, 0.2); c2.fillRect(0, 0, w, h * 0.46)
+    c2.fillStyle = TINTA.gorse
+    c2.beginPath(); c2.arc(w * 0.78, h * 0.42, h * 0.11, 0, 7); c2.fill()
+    c2.fillStyle = TINTA.cobalto; c2.fillRect(0, h * 0.46, w, h * 0.54)
+    c2.save(); c2.beginPath(); c2.rect(0, h * 0.46, w, h * 0.54); c2.clip()
+    c2.globalCompositeOperation = 'destination-out'; c2.fillStyle = '#000'
+    for (let b = 0; b < 4; b++) gougas(c2, rng, 0, h * (0.5 + b * 0.12), w, 0, 90 - b * 16, 4 - b * 0.7, 6)
+    c2.restore(); c2.globalCompositeOperation = 'source-over'
+    GSEL.penedo(150, { xiro: 0.6, picado: 0.3 }).debuxar(c2, w * 0.34, h * 0.86)
+    GSEL.penedo(190, { xiro: 2.2, picado: 0.3 }).debuxar(c2, w * 0.62, h * 0.88)
+    GSEL.virxe(330, { xiro: 0.5, picado: 0.05 }).debuxar(c2, w * 0.5, h * 0.8)
+    GSEL.dorna(90, { xiro: 1.1, picado: 0.2 }).debuxar(c2, w * 0.86, h * 0.72)
+  } else if (p.id === 'outeiro-dos-lameiros') {
+    c2.fillStyle = mesturar(TINTA.pino, TINTA.papel, 0.4); c2.fillRect(0, 0, w, h)
+    const rng2 = semilla(5)
+    for (let i = 0; i < 6; i++) GSEL.pino(120 + rng2() * 90, { xiro: rng2() * 6, picado: 0.25 }).debuxar(c2, w * (0.08 + i * 0.17), h * (0.5 + rng2() * 0.08))
+    c2.fillStyle = MESTURA.fondo
+    c2.beginPath(); c2.moveTo(0, h); c2.lineTo(0, h * 0.82); c2.quadraticCurveTo(w * 0.5, h * 0.76, w, h * 0.82); c2.lineTo(w, h); c2.closePath(); c2.fill()
+    // the engraved slab, 80 % of the picture width
+    c2.save(); c2.translate(w * 0.5, h * 0.9); c2.scale(w * 0.8 / 1.24, w * 0.8 / 1.24); ASSETS.rocaGravada(c2); c2.restore()
+  } else {
+    c2.fillStyle = mesturar(TINTA.papel, TINTA.cobalto, 0.14); c2.fillRect(0, 0, w, h)
+    c2.save(); tNube(c2, w * 0.2, h * 0.16, w * 0.22, h * 0.08)
+    c2.restore()
+    c2.fillStyle = mesturar(TINTA.pino, TINTA.papel, 0.5)
+    c2.beginPath(); c2.moveTo(0, h); c2.lineTo(0, h * 0.8); c2.quadraticCurveTo(w * 0.5, h * 0.74, w, h * 0.8); c2.lineTo(w, h); c2.closePath(); c2.fill()
+    GSEL.casa(130, { xiro: 0.6, picado: 0.3 }).debuxar(c2, w * 0.16, h * 0.78)
+    GSEL.casa(120, { xiro: 2.2, picado: 0.3 }).debuxar(c2, w * 0.85, h * 0.8)
+    GSEL.cruceiro(300, { xiro: 0.5, picado: 0.12 }).debuxar(c2, w * 0.5, h * 0.86)
+  }
+}
+function tNube(t, x, y, sw, sh) { t.save(); t.translate(x, y); t.scale(sw, sh); ASSETS.nube(t, TINTA.papel); t.restore() }
+
+/* ---- real profile & shape ---- */
+const CORES_TRAMO = { sendeiro: TINTA.pino, pista: MESTURA.laranxa, urbano: TINTA.cobalto, escaleiras: TINTA.coral }
+;(function perfil() {
+  const svg = document.getElementById('svg-perfil')
+  const L = DATOS.ruta.liña, n = L.length
+  const w = 1000, h = 150, base = h - 20, teito = 14
+  const X = (i) => (i / (n - 1)) * w
+  const Y = (a) => base - ((a - DATOS.ruta.min) / (DATOS.ruta.max - DATOS.ruta.min)) * (base - teito)
+  let d = `M0 ${base}`
+  for (let i = 0; i < n; i++) d += `L${X(i).toFixed(1)} ${Y(L[i][2]).toFixed(1)}`
+  d += `L${w} ${base}Z`
+  let bandas = '', prev = 0
+  for (const tr of DATOS.tramos.concat([{ ata: (n - 1) * DATOS.ruta.paso, tipo: null }])) {
+    const i1 = Math.min(n - 1, Math.round(tr.ata / DATOS.ruta.paso))
+    if (tr.tipo) bandas += `<rect x="${X(prev).toFixed(1)}" y="${base}" width="${(X(i1) - X(prev)).toFixed(1)}" height="10" fill="${CORES_TRAMO[tr.tipo]}"/>`
+    prev = i1
+  }
+  let puntos = ''
+  for (const p of HIST) {
+    const i = Math.round(p.d / DATOS.ruta.paso)
+    puntos += `<circle cx="${X(i).toFixed(1)}" cy="${Y(L[i][2]).toFixed(1)}" r="6" fill="${TINTA.coral}" stroke="${MESTURA.noite}" stroke-width="2.5"/>`
+  }
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`)
+  svg.setAttribute('preserveAspectRatio', 'none')
+  svg.innerHTML = `
+    <path d="${d}" fill="${TINTA.pino}"/>
+    <path d="${d}" fill="none" stroke="${MESTURA.fondo}" stroke-width="2"/>
+    ${bandas}
+    <line x1="0" y1="${Y(524)}" x2="${w}" y2="${Y(524)}" stroke="${TINTA.cobalto}" stroke-width="1" stroke-dasharray="4 5"/>
+    <text x="4" y="${Y(524) - 5}" font-size="15" fill="${TINTA.cobalto}" font-weight="700">524 m</text>
+    <text x="4" y="${base - 6}" font-size="15" fill="${TINTA.papel}" font-weight="700">4 m</text>
+    ${puntos}`
+  document.getElementById('lenda-terreo').innerHTML = Object.entries({ sendeiro: 'Sendeiro', pista: 'Pista', urbano: 'Urbano', escaleiras: 'Escaleiras' })
+    .map(([k, v]) => `<span><i style="background:${CORES_TRAMO[k]}"></i>${v}</span>`).join('')
+})()
+;(function forma() {
+  const svg = document.getElementById('svg-forma')
+  const L = DATOS.ruta.liña
+  const xs = L.map((p) => p[0]), ys = L.map((p) => p[1])
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys)
+  const w = 340, h = 340
+  const X = (x) => ((x - minX) / (maxX - minX)) * (w - 30) + 15
+  const Y = (y) => ((y - minY) / (maxY - minY)) * (h - 30) + 15
+  let d = ''
+  L.forEach((p, i) => { d += `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}` })
+  const ini = L[0]
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`)
+  svg.innerHTML = `
+    <rect x="0" y="0" width="${w}" height="${h}" fill="${CEO.brétema}"/>
+    <path d="${d}Z" fill="none" stroke="${TINTA.cobalto}" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="${X(ini[0])}" cy="${Y(ini[1])}" r="7" fill="${TINTA.coral}"/>
+    <text x="${X(ini[0]) + 10}" y="${Y(ini[1]) + 5}" font-size="15" font-weight="700" fill="${TINTA.cobalto}">Baiona</text>`
+})()
+
+document.querySelector('.marca svg path').setAttribute('d', SIMBOLO)
+document.querySelectorAll('.lang a[aria-disabled="true"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()))
+
+medir()
+scrollY = window.scrollY
+if (REDUCIDO_H.matches) introT = 1
+else { introT = 0; setTimeout(ticoIntro, 60) }
+render(tempo)
+marcarAlto()
+pedir()
+</script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghamusinos · Voar a ruta «Monte e petróglifos» — Maqueta</title>
+<meta name="description" content="Voa a ruta Monte e petróglifos de Baiona sobre unha maqueta de papel antes de camiñala. 15,6 km, +731 m.">
+<style>
+  :root{
+    --surface:#E4EDF2; --papel:#FBFDFE; --tinta:#12303B; --tinta70:rgba(18,48,59,.72); --tinta45:rgba(18,48,59,.45);
+    --toxo:#FFD21E; --coral:#F0683C; --sombra:0 12px 30px rgba(18,48,59,.20);
+    --redondo:ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", Quicksand, Manjari, system-ui, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0}
+  html,body{height:100%}
+  body{font-family:var(--redondo); color:var(--tinta); overflow:hidden; background:linear-gradient(#CFE0EB 0%, #DCEAF1 40%, var(--surface) 75%)}
+  [hidden]{display:none!important}
+  canvas#escena{position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none}
+  .papel{background:var(--papel); border-radius:8px; box-shadow:var(--sombra)}
+  button{font:inherit; min-width:44px; min-height:44px; border:2px solid var(--tinta); background:var(--papel); color:var(--tinta); border-radius:8px; cursor:pointer; font-weight:700}
+  button:active{transform:translate(1px,2px)}
+  :is(button,a,input,[tabindex]):focus-visible{outline:3px solid var(--toxo); outline-offset:2px}
+  a{color:var(--tinta)}
+  .oculto{position:absolute!important; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+
+  #barra{position:fixed; top:14px; left:18px; right:18px; display:flex; gap:12px; align-items:center; z-index:6; pointer-events:none}
+  #barra>*{pointer-events:auto}
+  #marca{display:flex; align-items:center; gap:8px; text-decoration:none; padding:9px 13px}
+  #marca b{font-size:20px; line-height:1}
+  #volver{padding:10px 14px; text-decoration:none; font-weight:800; font-size:14px; display:flex; gap:8px; align-items:center}
+  #idiomas{margin-left:auto; display:flex; padding:5px; gap:4px}
+  #idiomas a{padding:9px 12px; border-radius:7px; text-decoration:none; font-weight:700; font-size:14px; min-height:44px; display:flex; align-items:center}
+  #idiomas a[aria-current]{background:var(--tinta); color:var(--papel)}
+  #idiomas a[aria-disabled]{color:var(--tinta45); cursor:default}
+  #modo{display:flex; padding:5px; gap:4px}
+  #modo button{box-shadow:none; border-radius:7px; min-height:40px; padding:0 13px; font-size:14px}
+  #modo button[aria-pressed="true"]{background:var(--tinta); color:var(--papel)}
+
+  #panel{position:fixed; top:82px; right:18px; width:330px; padding:16px 18px 12px; z-index:5; max-height:calc(100vh - 224px); overflow:auto; overscroll-behavior:contain; display:flex; flex-direction:column}
+  #panel>*{flex:none}
+  .kmrow{display:flex; align-items:baseline; gap:9px}
+  #km{font-size:64px; line-height:.92}
+  #km svg{overflow:visible}
+  .kmrow small{font-size:14px; font-weight:700; color:var(--tinta70); white-space:nowrap}
+  #tramoNow{font-size:25px; line-height:1.1; font-weight:800; margin:3px 0 8px; display:flex; align-items:center; gap:9px}
+  #tramoNow svg{flex:none}
+  .med{display:flex; gap:24px; margin:0 0 8px}
+  .med div > b{font-size:30px; line-height:1.02; display:block; font-variant-numeric:tabular-nums}
+  .med div > b svg{overflow:visible}
+  .med div > span{font-size:11.5px; font-weight:800; color:var(--tinta70)}
+  #quedan{font-size:17px; font-weight:800; margin:0 0 8px}
+  #modoTempo{display:flex; align-items:center; gap:6px; margin:0 0 8px; flex-wrap:wrap}
+  #modoTempo button{min-height:38px; min-width:38px; padding:0 12px; font-size:13.5px; box-shadow:none}
+  #modoTempo button[aria-pressed="true"]{background:var(--toxo)}
+  #ritmoWrap{display:flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; color:var(--tinta70)}
+  #ritmo{width:54px; min-height:38px; border:2px solid var(--tinta); border-radius:7px; font:inherit; font-weight:700; text-align:center; padding:0 4px}
+  .compact{display:grid; grid-template-columns:1fr 1fr; gap:4px 16px; font-size:13.5px; border-top:1.5px solid var(--tinta45); padding-top:8px}
+  .compact div{display:flex; justify-content:space-between; gap:8px}
+  .compact div > span{color:var(--tinta70)}
+  .compact b{font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap}
+  .compact div.w2{grid-column:1 / -1}
+  #listaHist{margin:10px 0 2px; display:grid; gap:6px}
+  #listaHist button{display:flex; width:100%; align-items:center; gap:9px; padding:7px 10px; text-align:left; font-weight:700; font-size:13.5px; min-height:44px; box-shadow:none}
+  #listaHist button .punto{width:12px; height:12px; border-radius:50%; background:var(--toxo); border:2px solid var(--tinta); flex:none}
+  #listaHist button small{margin-left:auto; color:var(--tinta70); font-variant-numeric:tabular-nums; white-space:nowrap}
+  #pe{margin-top:10px; font-size:11.5px; line-height:1.5; color:var(--tinta70); border-top:1.5px solid var(--tinta45); padding-top:8px}
+
+  #filaMobil{display:contents}
+  #controis{position:fixed; left:18px; bottom:146px; z-index:6; display:flex; gap:8px; padding:8px 10px; align-items:center; border-radius:10px}
+  #controis .vel[aria-pressed="true"]{background:var(--toxo)}
+
+  #perfil{position:fixed; left:0; right:0; bottom:0; height:132px; z-index:5; border-radius:0; box-shadow:0 -6px 24px rgba(18,48,59,.16)}
+  #perfil svg{width:100%; height:100%; display:block}
+  #scrub{position:absolute; left:0; right:0; bottom:56px; width:100%; height:52px; margin:0; opacity:0; cursor:ew-resize; -webkit-appearance:none; appearance:none; background:transparent}
+  #scrub:focus-visible{opacity:1; outline:3px solid var(--toxo); outline-offset:-3px}
+  #chipProv{position:absolute; right:12px; top:9px; font-size:11.5px; font-weight:800; background:var(--toxo); border:2px solid var(--tinta); border-radius:999px; padding:3px 11px}
+  #ghaHandle{position:absolute; width:30px; height:30px; margin:-27px 0 0 -15px; pointer-events:none}
+  #ghaHandle svg{width:100%; height:100%; display:block}
+
+  #tarxeta{position:fixed; left:18px; top:94px; width:min(350px, calc(100vw - 36px)); padding:16px 18px; z-index:7; display:none}
+  #tarxeta.aberta{display:block}
+  #tarxeta h2{font-size:21px; line-height:1.12; margin-bottom:6px; padding-right:34px}
+  #tarxeta p{font-size:14px; line-height:1.5}
+  #tarxeta .fonte{display:inline-block; margin-top:9px; font-size:13px; font-weight:800}
+  #tarxeta .estado{font-weight:800; font-size:12px; color:var(--tinta70)}
+  #tarxeta .pechar{position:absolute; top:8px; right:8px; min-width:36px; min-height:36px; box-shadow:none}
+
+  #etiquetas{position:fixed; inset:0; pointer-events:none; z-index:4; overflow:hidden}
+  .eti{position:absolute; background:var(--papel); border:1.5px solid var(--tinta); border-radius:5px; padding:2px 7px; font-size:11.5px; font-weight:700; white-space:nowrap; box-shadow:2px 3px 0 rgba(18,48,59,.14)}
+  .eti small{font-weight:600; color:var(--tinta70)}
+  .eti::after{content:""; position:absolute; left:50%; bottom:-5px; width:7px; height:7px; background:var(--tinta); border-radius:50%; transform:translateX(-50%)}
+  .eti.cima{background:transparent; border-color:transparent; box-shadow:none; text-shadow:0 1px 0 var(--papel),0 -1px 0 var(--papel),1px 0 0 var(--papel),-1px 0 0 var(--papel)}
+  .eti.cima::after{width:5px; height:5px}
+
+  #sen-gl{position:fixed; left:calc(50vw - 183px); top:calc(50vh - 30px); width:min(56vw, 62vh); translate:-50% -50%; z-index:1; display:none; pointer-events:none}
+  #modo[hidden]{display:none}
+  #sen-gl canvas{width:100%; display:block; border-radius:4px; box-shadow:var(--sombra)}
+  #sen-gl i{position:absolute; width:22px; height:22px; margin:-11px; border-radius:50%; background:#F0683C; border:3px solid var(--tinta)}
+
+  @media (max-height:760px){
+    #panel{top:74px; padding:12px 15px 10px; max-height:calc(100vh - 208px)}
+    #km{font-size:52px}
+    #tramoNow{font-size:21px; margin:2px 0 6px}
+    .med div > b{font-size:26px}
+    #listaHist button{min-height:40px; padding:5px 9px}
+    #pe{font-size:11px}
+  }
+  @media (max-width:700px){
+    canvas#escena{height:54vh; inset:0 0 auto 0}
+    #etiquetas{height:54vh}
+    #sen-gl{left:50vw; top:calc(27vh + 28px); width:min(88vw, 42vh)}
+    #barra{top:10px; left:10px; right:10px; flex-wrap:wrap; gap:8px}
+    #marca b{display:none}
+    #volver span{display:none}
+    #volver{padding:10px}
+    #idiomas a{padding:6px 9px; font-size:12.5px; min-height:38px}
+    #modo button{font-size:12.5px; padding:0 9px}
+    #modo{margin-left:auto}
+    #panel{top:auto; bottom:0; left:0; right:0; width:auto; max-height:46vh; border-radius:14px 14px 0 0; padding:10px 16px 14px}
+    #panel .kmrow{position:sticky; top:0; background:var(--papel); padding:4px 0 6px; z-index:2}
+    #km{font-size:44px}
+    #panel .kmrow, #tramoNow{order:-2}
+    #filaMobil{order:-1; display:flex; flex-direction:column; gap:6px; margin:0 0 10px}
+    #perfilNaFolla{display:block!important; margin:0; height:92px}
+    #controis{position:static; padding:0; box-shadow:none; justify-content:space-between}
+    #controis button{flex:1}
+    #perfil{display:none}
+    #modo{position:fixed; right:10px; top:calc(54vh - 66px)}
+    #tarxeta h2{min-height:26px}
+    #tarxeta .pechar{top:4px; right:4px; min-width:32px; min-height:32px}
+    #tarxeta{top:68px; left:10px; width:calc(100vw - 20px); padding:10px 14px}
+    #tarxeta h2{font-size:18px; margin-bottom:3px}
+    #tarxeta p{font-size:13px; line-height:1.35}
+    #tarxeta .fonte{margin-top:4px}
+  }
+  #perfilNaFolla{display:none; position:relative; height:100px; min-width:0; border:2px solid var(--tinta); border-radius:8px; overflow:hidden; background:var(--papel)}
+  #perfilNaFolla svg{width:100%; height:100%}
+  #perfilNaFolla input{position:absolute; left:0; right:0; top:26px; width:100%; height:48px; margin:0; opacity:0; cursor:ew-resize}
+  #perfilNaFolla input:focus-visible{opacity:1; outline:3px solid var(--toxo); outline-offset:-3px}
+  #ghaHandleM{position:absolute; width:28px; height:28px; margin:-24px 0 0 -14px; pointer-events:none}
+  @media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto!important} }
+</style>
+</head>
+<body>
+<canvas id="escena" role="img" aria-label="Maqueta tridimensional do relevo de Baiona coa ruta Monte e petróglifos marcada en amarelo"></canvas>
+<div id="etiquetas" aria-hidden="true"></div>
+
+<header id="barra">
+  <!-- head profile path: SIMBOLO from kit/cartel.js (Direction C), copied with credit -->
+  <a id="marca" class="papel" href="01-maqueta-portada.html"><svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><path fill="#F0683C" fill-rule="evenodd" d="M9.2 2.6C7.6 5 7.4 8.6 8.6 11.4C7.2 12.6 6.4 14.4 6.5 16.2C6.7 19.6 9.6 21.8 13.2 21.8C16 21.8 18.2 20.6 19.2 18.6C21 18.8 22.6 18 23.2 16.6C22.4 15.2 20.8 14.6 19.4 15C19 13 17.6 11.6 15.8 11C16.8 8 16.6 4.6 15.2 2.4C13 3.4 11.8 6.6 11.9 10.2C11.2 10.1 10.5 10.2 9.9 10.4C10.3 7.4 10.2 4.6 9.2 2.6Z M15.6 14.6A1.1 1.1 0 1 0 15.6 16.8A1.1 1.1 0 1 0 15.6 14.6Z"/></svg><b data-letras="anybody">ghamusinos</b></a>
+  <a id="volver" class="papel" href="01-maqueta-portada.html"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5 3 12l7 7M3 12h18"/></svg><span>Portada</span></a>
+  <nav id="idiomas" class="papel" aria-label="Idioma">
+    <a href="#" aria-current="page">Galego</a>
+    <a href="#" aria-disabled="true" title="Castellano en preparación">Castellano</a>
+  </nav>
+  <div id="modo" class="papel" role="group" aria-label="Modo do terreo">
+    <button id="mMaqueta" aria-pressed="true">Maqueta</button>
+    <button id="mFoto" aria-pressed="false">Foto real</button>
+  </div>
+</header>
+
+<section id="panel" class="papel" aria-label="Datos do voo">
+  <div class="kmrow"><span id="km" data-letras="anybody" data-fixa>0,0</span><small>km de 15,6</small></div>
+  <div id="tramoNow"><span id="tramoIco" style="display:inline-flex"></span><span id="vTramo">—</span></div>
+  <div class="med">
+    <div><b id="vAlt" data-letras="anybody" data-fixa>—</b><span>altitude m</span></div>
+    <div><b id="vPend" data-letras="anybody" data-fixa>—</b><span>pendente</span></div>
+  </div>
+  <div id="quedan">Quedan —</div>
+  <div id="modoTempo" role="group" aria-label="Modo de estimación">
+    <button id="tAndar" aria-pressed="true">Andando</button>
+    <button id="tCorrer" aria-pressed="false">Correndo</button>
+    <span id="ritmoWrap" hidden><label for="ritmo">ritmo</label><input id="ritmo" type="number" min="3.5" max="10" step="0.5" value="6"> min/km</span>
+  </div>
+  <div class="compact">
+    <div><span>Subido</span><b id="vSobe">—</b></div>
+    <div><span>Baixado</span><b id="vBaixa">—</b></div>
+    <div><span>Por subir</span><b id="vPor">—</b></div>
+    <div><span>Fonte</span><b id="vAuga">—</b></div>
+    <div class="w2"><span>Dificultade técnica</span><b>Sen avaliar</b></div>
+    <div class="w2"><span>Altitude da ruta</span><b>4–524 m</b></div>
+  </div>
+  <div id="filaMobil">
+    <div id="perfilNaFolla">
+      <svg id="perfilSvgM" viewBox="0 0 1000 104" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div id="ghaHandleM" aria-hidden="true"></div>
+      <input id="scrubM" type="range" min="0" max="15660" step="10" value="0" aria-label="Distancia percorrida, metros">
+    </div>
+    <div id="controis" class="papel" role="group" aria-label="Controis do voo">
+      <button id="play" aria-label="Reproducir o voo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path id="playIcon" d="M7 4 20 12 7 20Z" fill="currentColor"/></svg></button>
+      <button id="replay" aria-label="Volver ao inicio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></button>
+      <button data-v="1" class="vel" aria-pressed="true" aria-label="Velocidade normal">1x</button>
+      <button data-v="2" class="vel" aria-pressed="false" aria-label="Velocidade dobre">2x</button>
+      <button data-v="4" class="vel" aria-pressed="false" aria-label="Velocidade cuádrupla">4x</button>
+    </div>
+  </div>
+  <h2 class="oculto">Puntos con historia</h2>
+  <div id="listaHist"></div>
+  <p id="pe">Calculado sobre camiños de OpenStreetMap, sen comprobar no monte. Non o uses para orientarte.<br>Terreo: Mapterhorn · Camiños: © OpenStreetMap · Ortofoto: PNOA CC-BY 4.0 scne.es</p>
+</section>
+
+<article id="tarxeta" class="papel" aria-live="polite">
+  <button class="pechar" id="tPechar" aria-label="Pechar a ficha"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="tNome"></h2>
+  <p id="tTexto"></p>
+  <p class="fonte"><a id="tFonte" href="#" rel="noopener"></a> · <span class="estado" id="tEstado"></span></p>
+</article>
+
+<div id="perfil" class="papel">
+  <svg id="perfilSvg" viewBox="0 0 1000 132" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <span id="chipProv">Trazado provisional</span>
+  <div id="ghaHandle" aria-hidden="true"></div>
+  <input id="scrub" type="range" min="0" max="15660" step="10" value="0" aria-label="Distancia percorrida, metros">
+</div>
+
+<div id="sen-gl" aria-hidden="true"></div>
+<p class="oculto" aria-live="polite" id="anuncio"></p>
+
+<!-- kit: datos foto ruta gl modelos terrazas maqueta letras-anybody letras -->
+<script>
+'use strict'
+;(() => {
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches
+const PHONE = matchMedia('(max-width:700px)').matches
+const $ = (id) => document.getElementById(id)
+/* head profile path: SIMBOLO from kit/cartel.js (Direction C), copied with credit */
+const SIMBOLO_SVG = (s) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path fill="#F0683C" fill-rule="evenodd" d="M9.2 2.6C7.6 5 7.4 8.6 8.6 11.4C7.2 12.6 6.4 14.4 6.5 16.2C6.7 19.6 9.6 21.8 13.2 21.8C16 21.8 18.2 20.6 19.2 18.6C21 18.8 22.6 18 23.2 16.6C22.4 15.2 20.8 14.6 19.4 15C19 13 17.6 11.6 15.8 11C16.8 8 16.6 4.6 15.2 2.4C13 3.4 11.8 6.6 11.9 10.2C11.2 10.1 10.5 10.2 9.9 10.4C10.3 7.4 10.2 4.6 9.2 2.6Z M15.6 14.6A1.1 1.1 0 1 0 15.6 16.8A1.1 1.1 0 1 0 15.6 14.6Z"/></svg>`
+const canvas = $('escena')
+const mq0 = new Maqueta(canvas, PHONE ? { n: 200, step: 20 } : { n: 320, step: 10 })
+const mq = mq0.gl ? mq0 : null
+window.mq = mq
+if (mq) mq.propK = 0.35
+const FIN = (DATOS.ruta.liña.length - 1) * DATOS.ruta.paso
+for (const id of ['scrub', 'scrubM']) { const el = $(id); if (el) el.max = Math.round(FIN) }
+
+const TRAMO_ICO = {
+  sendeiro: '<path d="M3 18q5-2 7-7t8-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 4.5"/>',
+  pista: '<path d="M4 18 9 6h6l5 12Z M9.5 18l1-8 M14.5 18l-1-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
+  urbano: '<path d="M3 18V9l5-3v12Z M8 18V11l6-3v10Z M14 18v-6l7-3v9Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
+  escaleiras: '<path d="M4 18v-3h4v-3h4V9h4V6h4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
+}
+
+let ultimoTramo = null, ultimoKm = -1, modoTempo = 'andar', ritmo = 6
+const distFmt = (m) => m >= 1000 ? num(m / 1000, 1) + ' km' : num(m) + ' m'
+function pintar(voo) {
+  setPlayIcon()
+  const e = estado(voo.d)
+  escribir($('km'), num(voo.d / 1000, 1))
+  $('vTramo').textContent = e.tramo[0].toUpperCase() + e.tramo.slice(1)
+  $('tramoIco').innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${TRAMO_ICO[e.tramo] || ''}</svg>`
+  escribir($('vAlt'), num(e.alt))
+  escribir($('vPend'), (e.pendente >= 0 ? '+' : '-') + num(Math.abs(e.pendente)) + '%')
+  $('vSobe').textContent = num(e.sobe) + ' m'
+  $('vBaixa').textContent = num(e.baixa) + ' m'
+  $('vPor').textContent = num(e.porSubir) + ' m'
+  $('vAuga').textContent = e.auga ? distFmt(e.auga.d - voo.d) : 'ningunha'
+  const rest = modoTempo === 'correr'
+    ? Math.max(0, minutosCorrendo(FIN, ritmo) - minutosCorrendo(voo.d, ritmo))
+    : (() => { const kmR = (FIN - voo.d) / 1000, bR = DATOS.ruta.baixa - e.baixa, hR = kmR / 4, vR = e.porSubir / 400 + bR / 600; return Math.max(hR, vR) * 60 + Math.min(hR, vR) * 30 })()
+  $('quedan').textContent = 'Quedan ' + (rest >= 60 ? horas(rest) : num(rest) + ' min') + (modoTempo === 'correr' ? ` correndo a ${num(ritmo, 1).replace(',0', '')} min/km` : ' andando')
+  for (const id of ['scrub', 'scrubM']) { const el = $(id); if (el && document.activeElement !== el) el.value = Math.round(voo.d) }
+  if (window._px) {
+    if (window._handle) { window._handle.style.left = `clamp(15px, ${(voo.d / FIN * 100).toFixed(2)}%, calc(100% - 15px))`; window._handle.style.top = window._py(e.alt).toFixed(1) + 'px' }
+    if (window._handleM) { window._handleM.style.left = `clamp(14px, ${(voo.d / FIN * 100).toFixed(2)}%, calc(100% - 14px))`; window._handleM.style.top = window._pyM(e.alt).toFixed(1) + 'px' }
+  }
+  window._mapDot?.()
+  tarxeta(voo, e)
+  const kmEnt = Math.round(voo.d / 1000)
+  if (e.tramo !== ultimoTramo || kmEnt !== ultimoKm) {
+    ultimoTramo = e.tramo; ultimoKm = kmEnt
+    $('anuncio').textContent = 'Quilómetro ' + kmEnt + ' de 16. Terreo: ' + e.tramo + '. Altitude ' + num(e.alt) + ' metros.'
+  }
+  pedirRender()
+}
+
+let tarxetaAberta = true
+function tarxeta(voo, e) {
+  const p = e.preto, el = $('tarxeta')
+  if (!p || !tarxetaAberta) { el.classList.remove('aberta'); return }
+  if (el.dataset.id === p.id && el.classList.contains('aberta')) return
+  el.dataset.id = p.id
+  $('tNome').textContent = p.nome.gl
+  $('tTexto').textContent = p.texto.gl
+  const f = $('tFonte'); f.href = p.fonte.url; f.textContent = 'Fonte: ' + p.fonte.nome
+  $('tEstado').textContent = p.estado
+  el.classList.add('aberta')
+}
+$('tPechar').addEventListener('click', () => { tarxetaAberta = false; $('tarxeta').classList.remove('aberta') })
+{
+  const cont = $('listaHist')
+  for (const p of DATOS.puntos.filter((q) => q.tipo === 'historia')) {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.innerHTML = `<span class="punto" aria-hidden="true"></span>${p.nome.gl}<small>km ${num(p.d / 1000, 1)}</small>`
+    b.addEventListener('click', () => { tarxetaAberta = true; voo.ir(p.d); pedirRender() })
+    cont.appendChild(b)
+  }
+}
+
+function setPlayIcon() {
+  const etiqueta = voo.voando ? 'Pausar' : 'Reproducir o voo'
+  if ($('play').getAttribute('aria-label') === etiqueta && $('playIcon').dataset.ok) return
+  $('playIcon').dataset.ok = 1
+  $('playIcon').setAttribute('d', voo.voando ? 'M6 4h4.5v16H6Z M13.5 4H18v16h-4.5Z' : 'M7 4 20 12 7 20Z')
+  $('play').setAttribute('aria-label', etiqueta)
+}
+const voo = new Voo(pintar)
+window.voo = voo
+let lastD = 0
+$('play').addEventListener('click', () => voo.alternar())
+$('replay').addEventListener('click', () => { voo.ir(0); if (!voo.voando) voo.alternar() })
+document.querySelectorAll('.vel').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.vel').forEach((o) => o.setAttribute('aria-pressed', String(o === b)))
+  voo.rapidez = Number(b.dataset.v); pedirRender()
+}))
+for (const id of ['scrub', 'scrubM']) $(id).addEventListener('input', (ev) => { voo.ir(Number(ev.target.value)); pedirRender() })
+$('tAndar').addEventListener('click', () => { modoTempo = 'andar'; $('tAndar').setAttribute('aria-pressed', 'true'); $('tCorrer').setAttribute('aria-pressed', 'false'); $('ritmoWrap').hidden = true; pintar(voo) })
+$('tCorrer').addEventListener('click', () => { modoTempo = 'correr'; $('tCorrer').setAttribute('aria-pressed', 'true'); $('tAndar').setAttribute('aria-pressed', 'false'); $('ritmoWrap').hidden = false; pintar(voo) })
+$('ritmo').addEventListener('input', () => { ritmo = Math.min(10, Math.max(3.5, Number($('ritmo').value) || 6)); pintar(voo) })
+let fotoWant = false
+const setModo = (f) => {
+  fotoWant = f && !!mq && !!mq.fotoIdxN
+  $('mMaqueta').setAttribute('aria-pressed', String(!f))
+  $('mFoto').setAttribute('aria-pressed', String(f))
+  pedirRender()
+}
+$('mMaqueta').addEventListener('click', () => setModo(false))
+$('mFoto').addEventListener('click', () => setModo(true))
+document.addEventListener('keydown', (e) => {
+  if (e.target.matches('input,button,a,textarea')) return
+  if (e.key === ' ') { e.preventDefault(); $('play').click() }
+  else if (e.key === 'ArrowRight') { voo.ir(voo.d + 250); pedirRender() }
+  else if (e.key === 'ArrowLeft') { voo.ir(voo.d - 250); pedirRender() }
+})
+
+/* profile strips */
+function perfilSvg(svg, H, padB) {
+  const LI = DATOS.ruta.liña, W = 1000, maxY = 560, S = mq ? mq.S : 20
+  const px = (d) => (d / FIN) * W
+  const py = (a) => H - padB - (a / maxY) * (H - padB - 10)
+  let dpath = `M0 ${H - padB}`
+  for (let i = 0; i < LI.length; i += 2) dpath += ` L${px(i * DATOS.ruta.paso).toFixed(1)} ${py(LI[i][2]).toFixed(1)}`
+  dpath += ` L${W} ${py(LI.at(-1)[2]).toFixed(1)} L${W} ${H - padB} Z`
+  let bandas = ''
+  for (let a = 0; a < maxY; a += S) {
+    const y1 = py(Math.min(a + S, maxY)), y0 = py(a)
+    bandas += `<rect x="0" y="${y1.toFixed(1)}" width="${W}" height="${(y0 - y1).toFixed(1)}" fill="${Maqueta.hex(a + 1)}"/>`
+  }
+  const cores = { sendeiro: '#4E9A3F', pista: '#B98A4E', urbano: '#8E9AA5', escaleiras: '#F0683C' }
+  let tipos = '', ata = 0
+  for (const t of DATOS.tramos) { tipos += `<rect x="${px(ata).toFixed(1)}" y="${H - padB + 4}" width="${(px(t.ata) - px(ata)).toFixed(1)}" height="9" fill="${cores[t.tipo]}"><title>${t.tipo}</title></rect>`; ata = t.ata }
+  let ticks = ''
+  for (let k = 2; k < 16; k += 2) ticks += `<text x="${(px(k * 1000) + 2).toFixed(0)}" y="${H - 3}" font-size="10" fill="rgba(18,48,59,.75)" font-family="inherit" font-weight="700">${k}</text>`
+  let hist = ''
+  for (const p of DATOS.puntos.filter((q) => q.tipo === 'historia'))
+    hist += `<g transform="translate(${px(p.d).toFixed(1)},${py(LI[Math.round(p.d / DATOS.ruta.paso)][2]).toFixed(1)})"><path d="M0 0 l-5 -9 h10 Z" fill="#12303B"><title>${p.nome.gl}</title></path></g>`
+  svg.innerHTML = `<defs><clipPath id="cp${H}"><path d="${dpath}"/></clipPath></defs>
+    <g clip-path="url(#cp${H})">${bandas}</g>
+    <path d="${dpath}" fill="none" stroke="#12303B" stroke-width="2.4" stroke-linejoin="round"/>
+    ${hist}${tipos}${ticks}`
+  return { px, py }
+}
+const P1 = perfilSvg($('perfilSvg'), 132, 34)
+const P2 = perfilSvg($('perfilSvgM'), 104, 30)
+window._px = P1.px; window._py = P1.py; window._pyM = P2.py
+$('ghaHandle').innerHTML = SIMBOLO_SVG(30)
+$('ghaHandleM').innerHTML = SIMBOLO_SVG(28)
+window._handle = $('ghaHandle'); window._handleM = $('ghaHandleM')
+
+/* labels */
+const ETIS = mq ? [
+  ...DATOS.lugares.map((l) => ({ x: l.x, y: l.y, txt: l.nome })),
+  ...DATOS.cimas.map((c) => ({ x: c.x, y: c.y, txt: c.nome + ' ', sub: c.alt + ' m', cima: true })),
+].map((e) => {
+  e.p = [mq.wx(e.x), (mq.nivel(mq.hAt(e.x, e.y)) > 0 ? mq.nivel(mq.hAt(e.x, e.y)) : 0) + (e.cima ? 30 : 16), mq.wz(e.y)]
+  const d = document.createElement('span')
+  d.className = 'eti' + (e.cima ? ' cima' : '')
+  d.innerHTML = e.sub ? `${e.txt}<small>${e.sub}</small>` : e.txt
+  $('etiquetas').appendChild(d)
+  e.el = d
+  return e
+}) : []
+const cajas = []
+function etiquetas() {
+  cajas.length = 0
+  const W = mq.css[0], H = mq.css[1]
+  for (const e of ETIS) {
+    const [sx, sy, w] = mq.screen(e.p)
+    let vis = w > 0 && sx > -40 && sx < W + 40 && sy > -20 && sy < H + 30
+    if (vis && !PHONE && sx > W - 360 && sy < H * 0.8) vis = false
+    if (vis && (sy < (PHONE ? 90 : 100) || ($('tarxeta').classList.contains('aberta') && sy < 340 && (PHONE || sx < 430)))) vis = false
+    if (vis) {
+      const r = { x: sx - 44, y: sy - 26, w: 88, h: 26 }
+      for (const c of cajas) if (!(r.x + r.w < c.x || c.x + c.w < r.x || r.y + r.h < c.y || c.y + c.h < r.y)) { vis = false; break }
+      if (vis) cajas.push(r)
+    }
+    e.el.style.display = vis ? '' : 'none'
+    if (vis) e.el.style.transform = `translate(${sx.toFixed(0)}px,${sy.toFixed(0)}px) translate(-50%,-100%)`
+  }
+}
+
+/* no-GL fallback */
+if (!mq) {
+  const punto = document.createElement('i')
+  $('sen-gl').append(Maqueta.plano(1024), punto)
+  $('sen-gl').style.display = 'block'
+  $('modo').hidden = true
+  window._mapDot = () => { const e = estado(voo.d); punto.style.left = e.x * 100 + '%'; punto.style.top = e.y * 100 + '%' }
+  pintar(voo)
+} else {
+  mq.resize()
+  let smEye = null, smTar = null, fotoT = 0
+  const t0 = performance.now()
+  let ultimo = t0, lastInteract = 0
+  let needs = true
+  window.pedirRender = () => { needs = true }
+  addEventListener('pointerdown', () => { lastInteract = performance.now() / 1000 }, true)
+  // landmark world anchors for the history framing
+  const LM = {}
+  for (const p of DATOS.puntos.filter((q) => q.tipo === 'historia')) {
+    const [x, y] = mq.sitio(p)
+    LM[p.id] = { x: mq.wx(x), z: mq.wz(y), y: mq.groundY(x, y), rumbo: mq.routePoint(p.d).rumbo, h: p.id === 'virxe-da-rocha' ? 70 : p.id === 'outeiro-dos-lameiros' ? 40 : 47 }
+  }
+  function frame(tms) {
+    requestAnimationFrame(frame)
+    if (window._pause) return
+    if (document.hidden) { ultimo = tms; return }
+    const dt = Math.min((tms - ultimo) / 1000, 0.5); ultimo = tms
+    const t = (tms - t0) / 1000
+    const alvo = fotoWant ? 1 : 0
+    if (Math.abs(fotoT - alvo) > 0.001) { fotoT += Math.sign(alvo - fotoT) * Math.min(Math.abs(alvo - fotoT), dt * 1.2); mq.setFoto(fotoT); needs = true }
+    const rp = mq.routePoint(voo.d)
+    const hx = Math.cos(rp.rumbo), hz = -Math.sin(rp.rumbo)
+    const rx = -hz, rz = hx
+    const preto = DATOS.puntos.find((p) => p.tipo === 'historia' && Math.abs(p.d - voo.d) < 160)
+    const q = preto ? Math.min(1, Math.max(0, 1 - (Math.abs(voo.d - preto.d) - 40) / 110)) : 0
+    const altM = rp.y / mq.EX
+    const coast = Math.max(0, 260 - altM)
+    const back = (430 + coast * 0.4) + (260 - (430 + coast * 0.4)) * q
+    const up = (390 + coast * 0.8) + (230 - (390 + coast * 0.8)) * q
+    const lat = 130 * (1 - q)
+    let eye0 = [rp.x - hx * back + rx * lat, rp.y + up, rp.z - hz * back + rz * lat]
+    let tar0 = [rp.x + hx * 170, rp.y + 26, rp.z + hz * 170]
+    if (q > 0) { // near a history point: behind the walker, with the landmark in the middle
+      const L = LM[preto.id], a = L.rumbo - 0.35, cx = Math.cos(a), cz = -Math.sin(a), far = 300 + L.h * 1.2
+      eye0 = V.mix(eye0, [L.x - cx * far, L.y + 210, L.z - cz * far], q)
+      tar0 = V.mix(tar0, [L.x, L.y + L.h * 0.45, L.z], q)
+    }
+    // centre of the scene that no panel covers
+    mq.lente = PHONE ? [0, -0.46 * q] : [-(366 / mq.css[0]) * (1 - q), 0.13]
+    // jumps over 400 m cut the camera straight to the new place
+    if (Math.abs(voo.d - lastD) > 400) { smEye = null; smTar = null }
+    lastD = voo.d
+    const k = REDUCED ? 1 : 1 - Math.exp(-dt / 0.5)
+    const prev = smEye ? smEye.slice() : null
+    smEye = smEye ? V.mix(smEye, eye0, k) : eye0
+    smTar = smTar ? V.mix(smTar, tar0, k) : tar0
+    if (prev && (Math.abs(prev[0] - smEye[0]) + Math.abs(prev[1] - smEye[1]) + Math.abs(prev[2] - smEye[2]) > 0.4)) needs = true
+    mq.setChase(smEye, smTar)
+    const andando = voo.voando && !REDUCED
+    mq.setGhamusino(voo.d, true, andando ? t * 7 * voo.rapidez : 0.4, estado(voo.d).pendente, 26)
+    const dCam = Math.hypot(smEye[0] - rp.x, smEye[1] - rp.y, smEye[2] - rp.z)
+    const minW = 4 * (2 * dCam * Math.tan(0.425)) / Math.max(1, mq.css[1])
+    mq.ribW = Math.min(3.2, Math.max(1, minW / 25))
+    if (andando || t - lastInteract < 2.5 || Math.abs(fotoT - alvo) > 0.001) needs = true
+    if (!needs) return
+    needs = false
+    mq.updateCamera()
+    mq.render({ t: REDUCED ? 3 : t, intro: 99, draw: FIN, done: voo.d, clouds: !REDUCED, walkOn: andando })
+    etiquetas()
+  }
+  addEventListener('resize', () => { mq.resize(); window.pedirRender() })
+  requestAnimationFrame(frame)
+  pintar(voo)
+}
+function pedirRender() { if (window.pedirRender) window.pedirRender() }
+})()
+</script>
+</body>
+</html>

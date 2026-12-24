@@ -1,0 +1,31 @@
+# Dirección visual (issue #7)
+Three visual directions for the home and the flight, desktop and mobile, so the user can choose one. Boards in `design/baiona/`; the app is not touched until one is chosen (#8).
+
+## Specs
+- S1: "Dale a esa, pero en esta necesitamos ser meticulosos, darle la mejor ui/ux, utilizar animaciones, ilustraciones, iconos, hay un mcp tipo blender por si lo necesitas, etc. Algo visualmente atractivo."
+- S2: Issue #7: "Al menos tres direcciones distintas del vuelo y la portada, en escritorio y móvil".
+- S3: Issue #7: "Una elegida, con los motivos anotados".
+- S4: Issue #7: "Decididos también nombre visible, logotipo y tono de los textos".
+- S5: Original request: "una app moderna, viva, conectada con la naturaleza y lleve a la gente a practicar mas deporte outdoor".
+- S6: Boards use real route data; anything not real yet is labelled. Keyboard, AA contrast and reduced motion work in every board.
+
+## Tasks
+- [x] T1 · S1, S2, S5, S6 · Direction "Maqueta": home and flight · parent
+- [x] T2 · S1, S2, S5, S6 · Direction "Pedra": home and flight · parent
+- [x] T3 · S1, S2, S5, S6 · Direction "Cartel": home and flight · parent
+- [ ] T4 · S3, S4 · User chooses direction, name, logo and tone · user
+
+## Log
+- L1: "Dale a esa, pero en esta necesitamos ser meticulosos, darle la mejor ui/ux, utilizar animaciones, ilustraciones, iconos, hay un mcp tipo blender por si lo necesitas, etc. Algo visualmente atractivo."
+- L2: No Blender-like MCP and no image model are available in the session: scenes and illustrations are written in code from the real terrain.
+- L3: The current CSS is not synced to `design/system.md`: this issue replaces that look. The system gets written from the chosen direction (#8).
+- L4: "El mcp tipo blender es este: https://github.com/wrong-nebula/sculta". Used its CLI 0.4.7 (checksum verified, run in a container without network) for 13 pieces: `design/baiona/modelos/` to `kit/modelos.js`. Not registered as an MCP server.
+- L5: Review rounds with own screenshots: A 14 points, B 14 points, C 17 + 16 points. Found and fixed in C: a crash near km 0,82 and two false sentences (petroglyphs and Virxe placed on the wrong side of the climb).
+- L6: C home failed the same way three times with hand-coded buildings, so the method changed: `kit/gravado.js` prints the Sculta models as three-tone ink shapes.
+- L7: `minutosCorrendo` and `equivalentes` added to the kit so the three boards use the app's running time (1 h 57 min at 6:00 min/km).
+- L10: C approved after round 4 plus parent fixes (pier, headland, path on the slope, canvas distortion in the whole flight, summit sea, phone card, play button at the end). Boards published on the tailnet, port 8782, from a copy; transient unit `ghamusinos-laminas`, gone after a reboot.
+- L11: B home accepted after round 2; B flight back for round 3 with the Sculta models as granite sculptures and 11 points.
+- L12: A round 2: photo mode accepted; card terrain broken (holes and kilometre-long walls from ear-clipped contours). Replaced by `kit/terrazas.js`, cut triangle by triangle; checked with 0 open edges and cap area equal to land area at four sizes. Round 3 integrates it.
+- L13: B approved after round 3 plus parent fixes: the whole flight was a mirror image (sea on the wrong side when leaving Baiona), camera swinging over history points, card over the landmark on phones, clouds, profile at 720 px. Published next to C.
+- L14: The worker for A stopped on a provider quota limit; the parent finished it: route drawn half a model away, camera behind the walker at history points, landmarks and engravings, photo mode ribbon, phone layout, real flat map without WebGL, mouse wheel trapped by the model. The three boards passed play, pause, end and a sweep every 20 m; frame rate on a real phone is not measured.
+- L15: Three directions published on the tailnet. T4 waits for the user.
