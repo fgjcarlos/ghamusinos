@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { camara } from './camara.ts'
+import { dureza, esforzo, metrosCorribles, saidas, subidasClave } from './dureza.ts'
 import {
   PASO, conDesnivel, distancia, en, errosTramos, estado, lonxitude, metrosEquivalentes, minutosAndando, remostrar, type Ruta,
   type Tramo,
@@ -34,9 +35,17 @@ test('MIDE time: larger part plus half the smaller', () => {
   assert.equal(minutosAndando(8000, 400, 600), 180)
 })
 
+const rua: Tramo[] = [{ ata: 1000, tipo: 'urbano' }]
+
+test('rough ground slows a runner: the rating counts before the type', () => {
+  const chan = (tramo: Tramo) => metrosEquivalentes(recta(1000, () => 50), [tramo]).at(-1)!
+  perto(chan({ ata: 1000, tipo: 'sendeiro' }), 1100, 1)
+  perto(chan({ ata: 1000, tipo: 'sendeiro', dificultade: 4 }), 1500, 1)
+})
+
 test('running costs more uphill and the same on the flat', () => {
-  perto(metrosEquivalentes(recta(1000, () => 50)).at(-1)!, 1000, 1)
-  assert.ok(metrosEquivalentes(recta(1000, (d) => d / 10)).at(-1)! > 1500)
+  perto(metrosEquivalentes(recta(1000, () => 50), rua).at(-1)!, 1000, 1)
+  assert.ok(metrosEquivalentes(recta(1000, (d) => d / 10), rua).at(-1)! > 1500)
 })
 
 const ruta: Ruta = {
@@ -80,6 +89,46 @@ test('mistakes in tramos.json are found', () => {
   const mal = [{ ata: 400, tipo: 'empedrao' }, { ata: 300, tipo: 'pista', dificultade: 6 }, { ata: 500, tipo: 'pista', dificultad: 2 }]
   assert.equal(errosTramos(mal as unknown as Tramo[], 1000).length, 5)
   assert.equal(errosTramos([], 1000).length, 1)
+})
+
+test('key climbs: a short dip does not cut one, a long descent does', () => {
+  // Up 100, down 20, up 100, down 100, up 90, up 20 more after a flat.
+  const cotas = [0, 100, 80, 180, 80, 170, 170]
+  const m = recta(6000, (d) => {
+    const i = Math.min(5, Math.floor(d / 1000))
+    return cotas[i] + (cotas[i + 1] - cotas[i]) * (d / 1000 - i)
+  })
+  const s = subidasClave(m)
+  assert.equal(s.length, 2)
+  perto(s[0].de, 0, 100)
+  perto(s[0].a, 3000, 100)
+  perto(s[0].sobe, 170, 10)
+  perto(s[1].a, 5000, 100)
+  assert.deepEqual(subidasClave(recta(1000, () => 50)), [])
+})
+
+test('runnable ground leaves out steep slopes, stairs and hands-on sections', () => {
+  const metros = (f: (d: number) => number, tramo: Partial<Tramo> = {}) => metrosCorribles(recta(1000, f), [{ ata: 1000, tipo: 'pista', ...tramo }])
+  perto(metros(() => 50), 1000, 10)
+  // The averages flatten the first and last metres of any slope.
+  assert.ok(metros((d) => d * 0.2) <= 60)
+  perto(metros((d) => 500 - d * 0.2), 1000, 10)
+  assert.equal(metros(() => 50, { tipo: 'escaleiras' }), 0)
+  assert.equal(metros(() => 50, { dificultade: 4 }), 0)
+})
+
+test('ways out join asphalt that is close', () => {
+  const t: Tramo[] = [{ ata: 100, tipo: 'urbano' }, { ata: 400, tipo: 'pista' }, { ata: 500, tipo: 'urbano' }, { ata: 2000, tipo: 'pista' }, { ata: 2100, tipo: 'urbano' }]
+  assert.deepEqual(saidas(t, 2050), [{ de: 0, a: 500 }, { de: 2000, a: 2050 }])
+})
+
+test('MIDE: effort by hours, ground only when every section is rated', () => {
+  assert.deepEqual([60, 61, 180, 326, 601].map(esforzo), [1, 2, 2, 3, 5])
+  assert.equal(dureza(ruta).mide.desprazamento, undefined)
+  assert.equal(dureza(ruta).avaliado, 400 / lonxitude(ruta))
+  const toda = { ...ruta, tramos: ruta.tramos.map((t, i) => ({ ...t, dificultade: i ? 3 : 2 }) as Tramo) }
+  assert.equal(dureza(toda).mide.desprazamento, 3)
+  assert.deepEqual(dureza(ruta).illado, { de: 0, a: lonxitude(ruta) })
 })
 
 test('petroglifos: real data is coherent and the camera never jerks', () => {

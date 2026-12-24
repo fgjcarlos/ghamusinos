@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Forma } from './Forma'
 import { Mapa } from './Mapa'
 import { Perfil } from './Perfil'
+import { horas, km, num } from '@/lib/formato'
 import { NIVEIS, PASO, estado, lonxitude, metrosEquivalentes, minutosAndando, type Lingua, type Modo, type Ruta } from '@/lib/ruta'
 import { textos } from '@/lib/textos'
 
@@ -43,18 +44,12 @@ export function Voo({ ruta, lang }: { ruta: Ruta; lang: Lingua }) {
 
   if (voando && d >= fin) setVoando(false)
 
-  const equivalentes = useMemo(() => metrosEquivalentes(ruta.mostras), [ruta])
+  const equivalentes = useMemo(() => metrosEquivalentes(ruta.mostras, ruta.tramos), [ruta])
   const s = estado(ruta, d)
   const minutos = (x: number) => {
     const m = ruta.mostras[Math.round(x / PASO)]
     return modo === 'andar' ? minutosAndando(x, m[3], m[4]) : (equivalentes[Math.round(x / PASO)] / 1000) * ritmo
   }
-
-  // Chrome has no Galician number data and falls back to English; Spanish uses the same format.
-  const num = (v: number, dec = 0) =>
-    new Intl.NumberFormat('es', { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v)
-  const km = (m: number) => `${num(m / 1000, 1)} km`
-  const horas = (min: number) => `${Math.floor(Math.round(min) / 60)} h ${String(Math.round(min) % 60).padStart(2, '0')} min`
 
   // With reduced motion the camera stays on the overview and only the marker moves.
   const mover = (x: number) => {
@@ -212,6 +207,7 @@ export function Voo({ ruta, lang }: { ruta: Ruta; lang: Lingua }) {
                   <input type="range" min={3.5} max={9} step={0.25} value={ritmo} onChange={(e) => setRitmo(Number(e.target.value))} />
                 </label>
               )}
+              <a className="pastilla" href={`/${lang}/rutas/${ruta.slug}/dureza`}>{t.dureza}</a>
               <p className="creditos">
                 {ruta.provisional && <><b>{t.provisional}.</b> {t.provisionalDetalle} </>}
                 {t.creditos}

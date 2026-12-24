@@ -6,13 +6,13 @@ type Props = { ruta: Ruta; lang: Lingua; d: number; etiqueta: string; valor: str
 const ALTO = 100
 
 /** Height of the line, in percent from the top, for an altitude. */
-function escala(ruta: Ruta) {
+export function escala(ruta: Ruta) {
   const alts = ruta.mostras.map((m) => m[2])
   const [min, max] = [Math.min(...alts), Math.max(...alts)]
   return (a: number) => ALTO - 6 - ((a - min) / (max - min)) * (ALTO - 16)
 }
 
-const Silueta = memo(function Silueta({ ruta }: { ruta: Ruta }) {
+export const Silueta = memo(function Silueta({ ruta }: { ruta: Ruta }) {
   const y = escala(ruta)
   return <polygon points={`0,${ALTO} ${ruta.mostras.map((m, i) => `${i * PASO},${y(m[2]).toFixed(1)}`).join(' ')} ${lonxitude(ruta)},${ALTO}`} />
 })

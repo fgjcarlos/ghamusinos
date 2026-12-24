@@ -9,6 +9,9 @@ export type TipoTramo = (typeof TIPOS)[number]
 export const NIVEIS = [1, 2, 3, 4, 5] as const
 export type Dificultade = (typeof NIVEIS)[number]
 
+/** Parts of MIDE that only a person can rate, on the hill. */
+export type Mide = Partial<Record<'medio' | 'itinerario', Dificultade>>
+
 /** Up to metre `ata`. Without `dificultade` nobody has rated it yet. */
 export type Tramo = { ata: number; tipo: TipoTramo; dificultade?: Dificultade }
 export type Modo = 'andar' | 'correr'
@@ -36,6 +39,7 @@ export type Ruta = {
   puntos: (Punto & { d: number })[]
   cimas: { nome: string; alt: number; lat: number; lon: number }[]
   tramos: Tramo[]
+  mide?: Mide
   mostras: Mostra[]
   fondo: Fondo
 }
@@ -101,6 +105,10 @@ export function errosTramos(tramos: Tramo[], fin: number) {
   return erros
 }
 
+/** Same for `mide` in ficha.json. */
+export const errosMide = (mide: Mide = {}) =>
+  Object.entries(mide).filter(([k, v]) => !['medio', 'itinerario'].includes(k) || !NIVEIS.includes(v)).map(([k, v]) => `mide.${k}: ${v}`)
+
 export const lonxitude = (r: Ruta) => (r.mostras.length - 1) * PASO
 
 export function en(mostras: Mostra[], d: number): Mostra {
@@ -125,24 +133,33 @@ export function minutosAndando(d: number, sobe: number, baixa: number) {
   return 60 * (Math.max(plano, vertical) + Math.min(plano, vertical) / 2)
 }
 
+export const tramoEn = (tramos: Tramo[], d: number) => tramos.find((t) => d < t.ata) ?? tramos.at(-1)!
+
+/** How much slower running gets on each ground: by its rating or, without one, by its type. Not calibrated yet. */
+export const FREO = {
+  nivel: { 1: 1, 2: 1.05, 3: 1.15, 4: 1.5, 5: 2.5 } as Record<Dificultade, number>,
+  tipo: { urbano: 1, pista: 1.05, sendeiro: 1.1, empedrado: 1.15, escaleiras: 1.25 } as Record<TipoTramo, number>,
+}
+
 /**
- * Flat-equivalent metres at each sample, using the running cost on slopes by Minetti et al. (2002).
- * shortcut: descents never count below 0.85 and terrain is ignored, calibrate with recorded runs.
+ * Flat-equivalent metres at each sample: running cost on slopes by Minetti et al. (2002), times the ground.
+ * shortcut: descents never count below 0.85; calibrate it and FREO with recorded runs.
  */
-export function metrosEquivalentes(mostras: Mostra[]) {
+export function metrosEquivalentes(mostras: Mostra[], tramos: Tramo[]) {
   let total = 0
   return mostras.map((_, k) => {
     if (k) {
       const i = Math.min(0.45, Math.max(-0.45, pendente(mostras, (k - 0.5) * PASO) / 100))
       const custo = 155.4 * i ** 5 - 30.4 * i ** 4 - 43.3 * i ** 3 + 46.3 * i ** 2 + 19.5 * i + 3.6
-      total += PASO * Math.max(0.85, custo / 3.6)
+      const { tipo, dificultade } = tramoEn(tramos, (k - 0.5) * PASO)
+      total += PASO * Math.max(0.85, custo / 3.6) * (dificultade ? FREO.nivel[dificultade] : FREO.tipo[tipo])
     }
     return total
   })
 }
 
 export function estado(r: Ruta, d: number) {
-  const tramo = r.tramos.find((t) => d < t.ata) ?? r.tramos.at(-1)!
+  const tramo = tramoEn(r.tramos, d)
   const [lon, lat, altitude, sobe, baixa] = en(r.mostras, d)
   const seguinte = (tipo: Punto['tipo']) =>
     r.puntos.filter((p) => p.tipo === tipo && p.d >= d).sort((a, b) => a.d - b.d)[0]

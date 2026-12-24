@@ -1,0 +1,23 @@
+import type { ReactNode } from 'react'
+import type { Lingua } from '@/lib/ruta'
+import { LINGUAS, textos } from '@/lib/textos'
+
+/** A light page to read. `camiño` is its address after the language. */
+export function Folla({ lang, camiño, children }: { lang: Lingua; camiño: string; children: ReactNode }) {
+  return (
+    <div className="folla">
+      <header>
+        <img src="/marca/simbolo.svg" alt="" width="40" height="40" />
+        <b>ghamusinos</b>
+        <nav className="par" aria-label={textos[lang].idioma}>
+          {LINGUAS.map((l) => (
+            <a key={l} href={`/${l}/${camiño}`} lang={l} hrefLang={l} aria-label={l === 'gl' ? 'Galego' : 'Castellano'} aria-current={l === lang ? 'page' : undefined}>
+              {l.toUpperCase()}
+            </a>
+          ))}
+        </nav>
+      </header>
+      <main>{children}</main>
+    </div>
+  )
+}

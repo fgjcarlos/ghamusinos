@@ -33,6 +33,7 @@ Archivo, one family. Headings and the big figure: weight 650 to 700, width 78 %,
 | `.par` | Two or more exclusive options: links, or radios inside a `fieldset` |
 | `.tarxeta` | Light card with drawing, title, text and source |
 | `.panel` | The instrument: one per screen, the rest opens on demand |
+| `Folla` | A light page to read: header, language, 1080 px wide. Two columns when there is room, separated by space |
 | `Forma` | The route from above. Also stands in for the map while it loads or when it cannot |
 
 Radius: 24 to 28 px for cards and panels, full for buttons. No borders or nested boxes: separate with space, or one `--fina` line. Shadow only under what floats on the map.
