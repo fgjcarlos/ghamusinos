@@ -260,10 +260,17 @@ body:has(.folla) { background: var(--pedra); color: var(--tinta); color-scheme: 
 .seguir { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 56px; }
 .seguir a:not(.accion) { padding: 12px 0; }
 .accion { padding: 14px 26px; border-radius: 99px; background: var(--toxo); color: var(--tinta); font-weight: 650; text-decoration: none; }
+.folla footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--fina); color: var(--claro); }
+footer { display: grid; gap: 8px; font-size: 14px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 0 26px; font-size: 16px; }
+footer nav a { padding: 11px 0; }
+.chamar { margin-top: 24px; }
+.emerxencia { font-weight: 750; font-size: 1.15em; }
 .metodo { margin-top: 44px; }
 .metodo section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 40px; padding: 24px 0; border-top: 1px solid var(--fina); }
 .metodo h2 { margin: 0; font-size: 24px; }
-.metodo p + p { margin-top: 10px; }
+.metodo :is(p, ul) + :is(p, ul) { margin-top: 10px; }
+.metodo ul { display: grid; gap: 6px; max-width: 62ch; padding-left: 1.2em; }
 @media (max-width: 760px) {
   .cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
   .metodo section { grid-template-columns: minmax(0, 1fr); }

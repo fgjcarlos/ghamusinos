@@ -77,6 +77,14 @@ Altitude comes from the Mapterhorn terrain model, not from the GPS, and is smoot
 
 Map data: PNOA (CC-BY 4.0 scne.es), Mapterhorn, OpenStreetMap contributors (ODbL).
 
+## Notices
+
+`/<lang>/seguridade`, `legal`, `privacidade` and `creditos` are written in `lib/textos-avisos.ts` and linked from every footer. Every piece of safety advice links to its official source: check them each hunting season, and whenever a new route or map source is added.
+
+`data/titular.json` says who runs the site and the address to write to. While it is `null` the pages say it is missing: fill it in before publishing on the domain.
+
+The privacy page says there are no cookies, no statistics and no access log, and that only the flight asks other servers for anything. Change it before adding any of those.
+
 ## Design
 
 `design/sistema.md` has the rules for every screen. `app/globals.css` implements them. The boards they come from are in `design/baiona/`.

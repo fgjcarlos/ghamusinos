@@ -116,7 +116,7 @@ body:has(.inicio) { background: #0f2a30; color: var(--tinta); color-scheme: ligh
 .contido h2 { max-width: 8em; margin-bottom: 18px; font-size: min(8.3vw, 15.2svh, 168px); }
 .contido p { margin-bottom: 24px; font-size: clamp(18px, 1.5vw, 24px); font-weight: 520; }
 .contido .boton { background: var(--pedra); color: var(--tinta); }
-.inicio footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 50px; padding: 30px var(--marxe) max(30px, env(safe-area-inset-bottom)); background: var(--noite); color: var(--claro); font-size: 15px; }
+.inicio footer { padding: 30px var(--marxe) max(30px, env(safe-area-inset-bottom)); background: var(--noite); color: var(--claro); }
 
 @media (max-width: 860px) {
   .real .texto { grid-template-columns: 1fr; }
