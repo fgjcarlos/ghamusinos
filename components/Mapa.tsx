@@ -4,6 +4,7 @@ import { MapLibreMap, Marker, setWorkerUrl, type GeoJSONSource, type StyleSpecif
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Forma } from './Forma'
 import { camara } from '@/lib/camara'
+import { NEBOA, prepararFoto } from '@/lib/foto'
 import { PASO, en, type Lingua, type Ruta } from '@/lib/ruta'
 import type { textos } from '@/lib/textos'
 
@@ -18,10 +19,8 @@ const estilo = (ruta: Ruta): StyleSpecification => ({
   sources: {
     pnoa: {
       type: 'raster',
-      tiles: [
-        'https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&format=image/jpeg&tilematrix={z}&tilerow={y}&tilecol={x}',
-      ],
-      // Half the real size: PNOA switches to satellite imagery at low zoom, so ask for one level more.
+      tiles: ['foto://{z}/{x}/{y}'],
+      // Half the real size: under zoom 14 there is no photo, so ask for one level more.
       tileSize: 128,
       maxzoom: 18,
       attribution: 'PNOA CC-BY 4.0 <a href="https://www.scne.es">scne.es</a>',
@@ -45,7 +44,7 @@ const estilo = (ruta: Ruta): StyleSpecification => ({
   sky: {
     'sky-color': '#8fb0b8',
     'horizon-color': '#d9ddd0',
-    'fog-color': '#c9d2c8',
+    'fog-color': NEBOA,
     'sky-horizon-blend': 0.6,
     'horizon-fog-blend': 0.7,
     'fog-ground-blend': 0.75,
@@ -122,6 +121,7 @@ export function Mapa({ ruta, lang, t, d, seguindo, voando, tapado, onSoltar }: P
 
   useEffect(() => {
     const [lons, lats] = [ruta.mostras.map((m) => m[0]), ruta.mostras.map((m) => m[1])]
+    const { orixe } = prepararFoto(ruta.slug, ruta.fondo)
     let m: MapLibreMap
     try {
       m = new MapLibreMap({
@@ -137,12 +137,16 @@ export function Mapa({ ruta, lang, t, d, seguindo, voando, tapado, onSoltar }: P
       return
     }
     mapa.current = m
+    // Further out the edge of the prepared picture would show.
+    m.setMinZoom(Math.min(11, m.getZoom()))
     m.getCanvas().setAttribute('aria-label', t.mapa)
     m.on('load', () => setListo(true))
     m.on('error', () => setFallo('falloMapa'))
-    // Tiles that fail also count as loaded, so only a photo that arrives clears the warning.
+    // Tiles that fail also count as loaded, and some need no network, so only a photo that arrives clears the warning.
     m.on('sourcedata', (e) => {
-      if (e.sourceId === 'pnoa' && e.tile?.state === 'loaded') setFallo(undefined)
+      if (e.sourceId !== 'pnoa' || e.tile?.state !== 'loaded') return
+      const { z, x, y } = e.tile.tileID.canonical
+      if (orixe(z, x, y) !== 'fondo') setFallo(undefined)
     })
     m.on('movestart', (e) => {
       if (e.originalEvent) soltar.current()

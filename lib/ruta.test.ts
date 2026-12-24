@@ -41,6 +41,7 @@ test('running costs more uphill and the same on the flat', () => {
 const ruta: Ruta = {
   slug: 'x', nome: { gl: '', es: '' }, provisional: true, cimas: [],
   mostras: recta(1000, (d) => d / 10),
+  fondo: { x: 0, y: 0, lado: 32, marxe: 5 },
   tramos: [{ ata: 400, tipo: 'pista' }, { ata: 990, tipo: 'sendeiro' }],
   puntos: [
     { id: 'h', tipo: 'historia', lat: 0, lon: 0, nome: { gl: '', es: '' }, d: 500 },
