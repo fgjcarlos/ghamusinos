@@ -1,4 +1,5 @@
 import type { Fondo } from './foto.ts'
+import type { Plano } from './plano.ts'
 
 export type Lingua = 'gl' | 'es'
 export type Texto = Record<Lingua, string>
@@ -49,6 +50,7 @@ export type Ruta = {
   practico?: Practico
   mostras: Mostra[]
   fondo: Fondo
+  plano: Plano
 }
 
 export const PASO = 10

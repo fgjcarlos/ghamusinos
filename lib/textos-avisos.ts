@@ -145,12 +145,16 @@ const gl: Textos = {
     entrada: 'Non hai contas, nin cookies, nin estatísticas de visitas. Non sabemos quen es.',
     seccions: [
       ['O que non facemos', [
-        'Non che pedimos ningún dato nin gardamos nada no teu dispositivo. Tampouco pedimos a túa localización.',
+        'Non che pedimos ningún dato nin a túa localización.',
         'Non hai publicidade nin seguimento doutras empresas. A letra e os debuxos sérvense desde esta mesma web.',
       ]],
       ['O que ocorre ao abrir unha páxina', [
         'Para mandarche a páxina, o servidor recibe o enderezo IP da túa conexión, como calquera web. Úsase só para iso e non gardamos un rexistro de visitas.',
         'A base legal é o interese lexítimo en que a web funcione.',
+      ]],
+      ['O que gardas ti', [
+        'No teu dispositivo só se garda algo se tocas «Gardar no móbil» na ficha dunha ruta. Son as páxinas e o mapa desa ruta, para vela sen cobertura.',
+        'Non sae do teu dispositivo. Podes ver canto ocupa e borralo en [rutas gardadas](/gl/gardadas).',
       ]],
       ['O mapa en 3D', [
         'Ao abrir o voo, o teu navegador pide o mapa directamente a dous servizos. Reciben o teu enderezo IP e que zona do mapa estás a ver:',
@@ -175,6 +179,7 @@ const gl: Textos = {
         `PNOA [CC-BY 4.0](${CCBY}.gl) [scne.es](https://www.scne.es), do Instituto Geográfico Nacional. Axustamos a cor e completamos os ocos onde non hai foto.`,
         'A vista da portada usa a foto PNOA 2023 servida pola Xunta de Galicia, CC-BY 4.0 scne.es, con edificios feitos a partir da Dirección Xeral do Catastro e alturas do lidar da Xunta de Galicia.',
       ]],
+      ['Mapa topográfico', [`Mapa Topográfico Nacional, [CC BY 4.0](${CCBY}.gl) [ign.es](https://www.ign.es). Recortámolo arredor de cada ruta e debuxamos a liña por riba.`]],
       ['Relevo e altitudes', [
         '[© Mapterhorn](https://mapterhorn.com/attribution), que une datos abertos de moitos países. Nesta zona:',
         [
@@ -314,12 +319,16 @@ const es: Textos = {
     entrada: 'No hay cuentas, ni cookies, ni estadísticas de visitas. No sabemos quién eres.',
     seccions: [
       ['Lo que no hacemos', [
-        'No te pedimos ningún dato ni guardamos nada en tu dispositivo. Tampoco pedimos tu localización.',
+        'No te pedimos ningún dato ni tu localización.',
         'No hay publicidad ni seguimiento de otras empresas. La letra y los dibujos se sirven desde esta misma web.',
       ]],
       ['Lo que ocurre al abrir una página', [
         'Para mandarte la página, el servidor recibe la dirección IP de tu conexión, como cualquier web. Se usa solo para eso y no guardamos un registro de visitas.',
         'La base legal es el interés legítimo en que la web funcione.',
+      ]],
+      ['Lo que guardas tú', [
+        'En tu dispositivo solo se guarda algo si tocas «Guardar en el móvil» en la ficha de una ruta. Son las páginas y el mapa de esa ruta, para verla sin cobertura.',
+        'No sale de tu dispositivo. Puedes ver cuánto ocupa y borrarlo en [rutas guardadas](/es/gardadas).',
       ]],
       ['El mapa en 3D', [
         'Al abrir el vuelo, tu navegador pide el mapa directamente a dos servicios. Reciben tu dirección IP y qué zona del mapa estás viendo:',
@@ -344,6 +353,7 @@ const es: Textos = {
         `PNOA [CC-BY 4.0](${CCBY}.es) [scne.es](https://www.scne.es), del Instituto Geográfico Nacional. Ajustamos el color y completamos los huecos donde no hay foto.`,
         'La vista de la portada usa la foto PNOA 2023 servida por la Xunta de Galicia, CC-BY 4.0 scne.es, con edificios hechos a partir de la Dirección General del Catastro y alturas del lidar de la Xunta de Galicia.',
       ]],
+      ['Mapa topográfico', [`Mapa Topográfico Nacional, [CC BY 4.0](${CCBY}.es) [ign.es](https://www.ign.es). Lo recortamos alrededor de cada ruta y dibujamos la línea encima.`]],
       ['Relieve y altitudes', [
         '[© Mapterhorn](https://mapterhorn.com/attribution), que une datos abiertos de muchos países. En esta zona:',
         [

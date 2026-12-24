@@ -54,6 +54,7 @@ const ruta: Ruta = {
   slug: 'x', nome: { gl: '', es: '' }, provisional: true, concello: { id: 36003, nome: 'Baiona' }, cimas: [],
   mostras: recta(1000, (d) => d / 10),
   fondo: { x: 0, y: 0, lado: 32, marxe: 5 },
+  plano: { x: 0, y: 0, ancho: 100, alto: 100 },
   tramos: [{ ata: 400, tipo: 'pista', dificultade: 2 }, { ata: 990, tipo: 'sendeiro' }],
   puntos: [
     { id: 'h', tipo: 'historia', lat: 0, lon: 0, nome: { gl: '', es: '' }, d: 500 },
@@ -169,7 +170,7 @@ test('notices say the same in both languages and their links lead somewhere', ()
     assert.deepEqual(ligazons('gl', p), ligazons('es', p), p)
     for (const l of ['gl', 'es'] as const) {
       for (const [, propia] of JSON.stringify(textosAvisos[l][p]).matchAll(/\]\((\/[^)]+)\)/g)) {
-        assert.ok([...PAXINAS, 'como-medimos'].some((x) => propia === `/${l}/${x}`), propia)
+        assert.ok([...PAXINAS, 'como-medimos', 'gardadas'].some((x) => propia === `/${l}/${x}`), propia)
       }
     }
   }

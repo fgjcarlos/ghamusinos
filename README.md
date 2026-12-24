@@ -71,6 +71,12 @@ Then run `pnpm fondo <slug>` if the route covers another area. PNOA has no photo
 
 `"concello": { "id": 36003, "nome": "Baiona" }` in `ficha.json` says whose weather to show: the INE code, and the name as written in AEMET's address. `/tempo/<slug>` asks AEMET (forecast) and MeteoGalicia (warnings) from the server, at most every 20 minutes and without keys. If one fails, its last answer is used for a while (6 hours the forecast, 1 hour the warnings); after that the page says it is missing and the rest keeps working. The temperature at the top is our estimate and the page says so.
 
+### Map and saving without coverage
+
+`pnpm plano <slug>` cuts IGN's topographic map (MTN, CC BY 4.0 ign.es) around the route into `public/rutas/<slug>/plano.webp`. Run it again whenever the track changes.
+
+"Gardar no móbil" on a route downloads its page in both languages, the safety page and the map into the browser (`lib/gardar.ts`), and only then installs `public/sw.js`, which serves them when there is no network or it takes more than 3 seconds. `/<lang>/gardadas` shows what is saved and how much room it takes. A saved route updates itself when its page is opened with coverage. Browsers only allow all this over HTTPS or on localhost.
+
 ### How hard a route is
 
 `mide` in `ficha.json` holds `medio` and `itinerario`, 1 to 5, rated on the hill. `/<lang>/rutas/<slug>` shows how hard the route is and `/<lang>/como-medimos` explains every figure to the reader. Everything is calculated in `lib/dureza.ts` from `ruta.json`, except the two parts of MIDE in `ficha.json`. The page reads its limits from the code, so changing a constant changes the explanation too.
@@ -87,7 +93,7 @@ Map data: PNOA (CC-BY 4.0 scne.es), Mapterhorn, OpenStreetMap contributors (ODbL
 
 `data/titular.json` says who runs the site and the address to write to. While it is `null` the pages say it is missing: fill it in before publishing on the domain.
 
-The privacy page says there are no cookies, no statistics and no access log, and that only the flight asks other servers for anything. Change it before adding any of those.
+The privacy page says there are no cookies, no statistics and no access log, that only a saved route stays on the device, and that only the flight asks other servers for anything. Change it before adding any of those.
 
 ## Design
 
