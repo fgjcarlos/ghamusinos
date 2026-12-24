@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Folla } from '@/components/Folla'
+import { meta } from '@/lib/meta'
 import type { Lingua } from '@/lib/ruta'
 import { rutas } from '@/lib/rutas'
 import { LINGUAS, textos } from '@/lib/textos'
@@ -18,12 +19,8 @@ async function ler(params: Props['params']) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { t } = await ler(params)
-  return {
-    title: `${t.metodo} · ghamusinos`,
-    description: t.metodoDescricion,
-    alternates: { languages: Object.fromEntries(LINGUAS.map((l) => [l, `/${l}/como-medimos`])) },
-  }
+  const { lang, t } = await ler(params)
+  return meta({ lang, camiño: '/como-medimos', title: `${t.metodo} · ghamusinos`, description: t.metodoDescricion })
 }
 
 export default async function Page({ params }: Props) {

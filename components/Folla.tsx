@@ -7,8 +7,7 @@ export function Folla({ lang, camiño, children }: { lang: Lingua; camiño: stri
   return (
     <div className="folla">
       <header>
-        <img src="/marca/simbolo.svg" alt="" width="40" height="40" />
-        <b>ghamusinos</b>
+        <a className="marca" href={`/${lang}`}><img src="/marca/simbolo.svg" alt="" width="40" height="40" />ghamusinos</a>
         <nav className="par" aria-label={textos[lang].idioma}>
           {LINGUAS.map((l) => (
             <a key={l} href={`/${l}/${camiño}`} lang={l} hrefLang={l} aria-label={l === 'gl' ? 'Galego' : 'Castellano'} aria-current={l === lang ? 'page' : undefined}>

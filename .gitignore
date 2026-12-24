@@ -5,4 +5,5 @@ next-env.d.ts
 .env*
 .atl/
 public/maplibre/
+public/portada/
 design/baiona/mapa/

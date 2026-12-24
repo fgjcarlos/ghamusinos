@@ -4,9 +4,10 @@ import { Forma } from '@/components/Forma'
 import { Silueta, escala } from '@/components/Perfil'
 import { dureza } from '@/lib/dureza'
 import { horas, km, num } from '@/lib/formato'
+import { meta } from '@/lib/meta'
 import { ASPECTOS, distancia, en } from '@/lib/ruta'
 import { lerRuta, todas, type Props } from '@/lib/rutas'
-import { LINGUAS, textos } from '@/lib/textos'
+import { textos } from '@/lib/textos'
 import { textosFicha } from '@/lib/textos-ficha'
 
 const RITMOS = [5, 6, 7]
@@ -18,11 +19,11 @@ export const generateStaticParams = todas
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, ruta } = await lerRuta(params)
   const x = dureza(ruta)
-  return {
+  return meta({
+    lang, camiño: `/rutas/${ruta.slug}`, imaxe: ruta.slug,
     title: `${ruta.nome[lang]} · ghamusinos`,
     description: textosFicha[lang].descricion(km(x.fin), num(x.sobe)),
-    alternates: { languages: Object.fromEntries(LINGUAS.map((l) => [l, `/${l}/rutas/${ruta.slug}`])) },
-  }
+  })
 }
 
 export default async function Page({ params }: Props) {
