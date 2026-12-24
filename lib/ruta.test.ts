@@ -51,7 +51,7 @@ test('running costs more uphill and the same on the flat', () => {
 })
 
 const ruta: Ruta = {
-  slug: 'x', nome: { gl: '', es: '' }, provisional: true, cimas: [],
+  slug: 'x', nome: { gl: '', es: '' }, provisional: true, concello: { id: 36003, nome: 'Baiona' }, cimas: [],
   mostras: recta(1000, (d) => d / 10),
   fondo: { x: 0, y: 0, lado: 32, marxe: 5 },
   tramos: [{ ata: 400, tipo: 'pista', dificultade: 2 }, { ata: 990, tipo: 'sendeiro' }],

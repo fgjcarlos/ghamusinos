@@ -7,7 +7,7 @@
     "dev": "pnpm maplibre && pnpm portada && next dev",
     "build": "pnpm maplibre && pnpm portada && next build && cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/",
     "start": "node .next/standalone/server.js",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit --incremental false",
     "test": "node --test 'lib/*.test.ts'",
     "ruta": "node scripts/build-route.ts",
     "fondo": "node scripts/build-fondo.ts",
