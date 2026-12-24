@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Folla } from '@/components/Folla'
 import { Forma } from '@/components/Forma'
 import { Silueta, escala } from '@/components/Perfil'
+import { Rico } from '@/components/Rico'
 import { dureza } from '@/lib/dureza'
 import { horas, km, num } from '@/lib/formato'
 import { meta } from '@/lib/meta'
@@ -116,6 +117,10 @@ export default async function Page({ params }: Props) {
       <section className="bloque">
         <h2>{t.antes}</h2>
         <dl className="mide">
+          <div>
+            <dt>{t.seguridade}</dt>
+            <dd>{t.seguridadeDetalle} <Rico texto={t.emerxencia} /><br /><a href={`/${lang}/seguridade`}>{t.seguridadeMais}</a></dd>
+          </div>
           <div>
             <dt>{t.saida}</dt>
             <dd><a href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`}>{t.verSaida}</a></dd>

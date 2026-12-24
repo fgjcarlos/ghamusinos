@@ -5,6 +5,7 @@ import { Animar } from '@/components/Animar'
 import { Cartaz, Peche } from '@/components/Cartaz'
 import { Contas } from '@/components/Contas'
 import { Paseo } from '@/components/Paseo'
+import { Pe } from '@/components/Pe'
 import { km, num } from '@/lib/formato'
 import { meta } from '@/lib/meta'
 import { PASO, lonxitude, type Lingua, type Ruta } from '@/lib/ruta'
@@ -116,7 +117,7 @@ export default async function Page({ params }: Props) {
           <div className="contido"><h2>{t.peche[0]}</h2><p>{t.peche[1]}</p><Boton href={`${ficha}/voo`}>{textos[lang].voar}</Boton></div>
         </section>
       </main>
-      <footer><span>{t.vistos}</span><span>{textos[lang].creditos}</span></footer>
+      <Pe lang={lang}><p>{t.vistos}</p></Pe>
     </div>
   )
 }

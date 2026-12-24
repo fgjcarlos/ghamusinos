@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Pe } from './Pe'
 import type { Lingua } from '@/lib/ruta'
 import { LINGUAS, textos } from '@/lib/textos'
 
@@ -17,6 +18,7 @@ export function Folla({ lang, camiño, children }: { lang: Lingua; camiño: stri
         </nav>
       </header>
       <main>{children}</main>
+      <Pe lang={lang} />
     </div>
   )
 }

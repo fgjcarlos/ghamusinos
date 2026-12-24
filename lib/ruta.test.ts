@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
+import { PAXINAS, textosAvisos } from './textos-avisos.ts'
 import { xeometria } from './paseo.ts'
 import { camara } from './camara.ts'
 import { dureza, esforzo, metrosCorribles, saidas, subidasClave } from './dureza.ts'
@@ -157,4 +158,19 @@ test('the drawn walk matches its pictures', () => {
   for (const d of [0, 820, 8430, 11020, 15600]) perto(G.dX(G.xDe(d)), d, 0.5)
   // The top of the hill is the highest ground of the drawing too.
   perto(G.solo(G.xDe(8430)), -1.6 * 524, 8)
+})
+
+test('notices say the same in both languages and their links lead somewhere', () => {
+  const ligazons = (l: 'gl' | 'es', p: (typeof PAXINAS)[number]) => {
+    const { seccions } = textosAvisos[l][p]
+    return seccions.map(([, partes]) => partes.map((x) => [x].flat().map((y) => [...y.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1].replace(/\/(gl|es)\/|\.(gl|es)$/, '/_/')))))
+  }
+  for (const p of PAXINAS) {
+    assert.deepEqual(ligazons('gl', p), ligazons('es', p), p)
+    for (const l of ['gl', 'es'] as const) {
+      for (const [, propia] of JSON.stringify(textosAvisos[l][p]).matchAll(/\]\((\/[^)]+)\)/g)) {
+        assert.ok([...PAXINAS, 'como-medimos'].some((x) => propia === `/${l}/${x}`), propia)
+      }
+    }
+  }
 })
