@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Forma } from './Forma'
 import { Mapa } from './Mapa'
 import { Perfil } from './Perfil'
-import { PASO, estado, lonxitude, metrosEquivalentes, minutosAndando, type Lingua, type Modo, type Ruta } from '@/lib/ruta'
+import { NIVEIS, PASO, estado, lonxitude, metrosEquivalentes, minutosAndando, type Lingua, type Modo, type Ruta } from '@/lib/ruta'
 import { textos } from '@/lib/textos'
 
 /** Metres of route per second of flight at 1×: about two minutes for 15 km. */
@@ -121,7 +121,7 @@ export function Voo({ ruta, lang }: { ruta: Ruta; lang: Lingua }) {
     [t.baixado, `${num(s.baixa)} m`],
     [t.auga, s.auga ? metros(s.auga.d - d) : t.senAuga],
     [t.quedan, horas(minutos(fin) - minutos(d))],
-    [t.tecnica, t.senAvaliar],
+    [t.tecnica, s.dificultade ? `${s.dificultade} ${t.de5}` : t.senAvaliar],
   ]
 
   return (
@@ -188,6 +188,13 @@ export function Voo({ ruta, lang }: { ruta: Ruta; lang: Lingua }) {
         <div id="mais" className={aberto ? 'mais aberto' : 'mais'}>
           <div>
             <dl>{datos.map(([nome, valor]) => <div key={nome}><dt>{nome}</dt><dd>{valor}</dd></div>)}</dl>
+            <details className="escala">
+              <summary>{t.escala}</summary>
+              <ol>
+                {NIVEIS.map((n) => <li key={n} aria-current={n === s.dificultade || undefined}>{t.niveis[n]}</li>)}
+              </ol>
+              <p>{t.escalaDetalle}</p>
+            </details>
             <div className="tempo">
               <fieldset className="par">
                 <legend className="oculto">{t.modo}</legend>

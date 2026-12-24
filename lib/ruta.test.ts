@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { camara } from './camara.ts'
 import {
-  PASO, conDesnivel, distancia, en, estado, lonxitude, metrosEquivalentes, minutosAndando, remostrar, type Ruta,
+  PASO, conDesnivel, distancia, en, errosTramos, estado, lonxitude, metrosEquivalentes, minutosAndando, remostrar, type Ruta,
+  type Tramo,
 } from './ruta.ts'
 
 const perto = (a: number, b: number, marxe: number) => assert.ok(Math.abs(a - b) <= marxe, `${a} vs ${b}`)
@@ -42,7 +43,7 @@ const ruta: Ruta = {
   slug: 'x', nome: { gl: '', es: '' }, provisional: true, cimas: [],
   mostras: recta(1000, (d) => d / 10),
   fondo: { x: 0, y: 0, lado: 32, marxe: 5 },
-  tramos: [{ ata: 400, tipo: 'pista' }, { ata: 990, tipo: 'sendeiro' }],
+  tramos: [{ ata: 400, tipo: 'pista', dificultade: 2 }, { ata: 990, tipo: 'sendeiro' }],
   puntos: [
     { id: 'h', tipo: 'historia', lat: 0, lon: 0, nome: { gl: '', es: '' }, d: 500 },
     { id: 'a', tipo: 'auga', lat: 0, lon: 0, nome: { gl: '', es: '' }, d: 300 },
@@ -54,10 +55,12 @@ test('live data at a distance', () => {
   perto(s.pendente, 10, 0.1)
   perto(s.sobe + s.porSubir, ruta.mostras.at(-1)![3], 1e-9)
   assert.equal(s.tramo, 'pista')
+  assert.equal(s.dificultade, 2)
   assert.equal(s.auga?.id, 'a')
   assert.equal(s.preto, undefined)
   const t = estado(ruta, 450)
   assert.equal(t.tramo, 'sendeiro')
+  assert.equal(t.dificultade, undefined)
   assert.equal(t.auga, undefined)
   assert.equal(t.preto?.id, 'h')
 })
@@ -71,9 +74,17 @@ test('start, end and out of range stay on the route', () => {
   assert.equal(estado(ruta, lonxitude(ruta)).tramo, 'sendeiro')
 })
 
+test('mistakes in tramos.json are found', () => {
+  const ben: Tramo[] = [{ ata: 400, tipo: 'empedrado', dificultade: 3 }, { ata: 990, tipo: 'sendeiro' }]
+  assert.deepEqual(errosTramos(ben, 1000), [])
+  const mal = [{ ata: 400, tipo: 'empedrao' }, { ata: 300, tipo: 'pista', dificultade: 6 }, { ata: 500, tipo: 'pista', dificultad: 2 }]
+  assert.equal(errosTramos(mal as unknown as Tramo[], 1000).length, 5)
+  assert.equal(errosTramos([], 1000).length, 1)
+})
+
 test('petroglifos: real data is coherent and the camera never jerks', () => {
   const r: Ruta = JSON.parse(readFileSync(new URL('../data/rutas/petroglifos/ruta.json', import.meta.url), 'utf8'))
-  perto(r.tramos.at(-1)!.ata, lonxitude(r), 100)
+  assert.deepEqual(errosTramos(r.tramos, lonxitude(r)), [])
   for (const p of r.puntos) assert.ok(p.tipo !== 'historia' || (p.fonte && p.estado && p.texto), p.id)
   const vista = camara(r.mostras)
   for (let d = PASO; d <= lonxitude(r); d += PASO) {

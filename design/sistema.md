@@ -15,7 +15,7 @@ Rules for every screen, taken from the chosen direction (Cartel, #7). Implemente
 | `--toxo` | #E3B431 | Only the route already walked, the main action and the current state |
 | `--claro` | pedra at 76 % | Secondary text on dark. Never lighter than this |
 | `--vidro` | noite at 88 % | Buttons that float on the map |
-| `--sendeiro` `--pista` `--urbano` `--escaleiras` | | Terrain. Always next to its name, colour alone says nothing |
+| `--sendeiro` `--pista` `--empedrado` `--urbano` `--escaleiras` | | Terrain. Always next to its name, colour alone says nothing. Cobbles are also cut into stones |
 
 If gorse is on something that is neither the route, the action nor the state, it is wrong. Yellow text on a light ground does not reach AA: use ink.
 
@@ -56,5 +56,5 @@ Galician and Spanish, "ti"/"tú", short sentences, dry humour. The joke stays in
 - Movement: `--saida` curve, 0.3 to 0.7 s, only to show where something comes from. With reduced motion there are no animations and the camera does not follow.
 - Text on the photo needs the dark veil (`.veo`) or its own ground.
 - Labels on the map never cover each other: history first, then summits, then water.
-- Map credits stay visible, and are repeated in the panel.
+- Map credits stay visible, and are repeated in the panel. On a phone the open panel covers them.
 - When something fails, say what still works.

@@ -1,4 +1,4 @@
-import type { Lingua, Punto, TipoTramo } from './ruta.ts'
+import type { Dificultade, Lingua, Punto, TipoTramo } from './ruta.ts'
 
 const gl = {
   descricion: 'Voo en 3D por unha ruta de Baiona, con desnivel, terreo e historia en directo.',
@@ -27,13 +27,23 @@ const gl = {
   baixado: 'Baixado',
   tecnica: 'Dificultade técnica',
   senAvaliar: 'Sen avaliar',
+  de5: 'de 5',
+  escala: 'Que significa a dificultade técnica',
+  escalaDetalle: 'Mide só o chan, tramo a tramo: nin a subida nin a distancia. É a escala de desprazamento do MIDE, o método que recomenda a federación de montaña. «Sen avaliar» quere dicir que aínda ninguén o comprobou no monte, non que sexa doado.',
+  niveis: {
+    1: 'Chan liso',
+    2: 'Camiño con poucas irregularidades',
+    3: 'Chan irregular, pedra solta ou chanzos',
+    4: 'Hai que apoiar as mans ou saltar para non perder o equilibrio',
+    5: 'Hai que usar as mans para avanzar',
+  } as Record<Dificultade, string>,
   andar: 'Andando',
   correr: 'Correndo',
   modo: 'Como vas',
   ritmo: 'O teu ritmo en chan',
   auga: 'Próxima fonte',
   senAuga: 'Ningunha',
-  tramos: { sendeiro: 'Sendeiro', pista: 'Pista', urbano: 'Urbano', escaleiras: 'Escaleiras' } as Record<TipoTramo, string>,
+  tramos: { sendeiro: 'Sendeiro', pista: 'Pista', empedrado: 'Empedrado', urbano: 'Urbano', escaleiras: 'Escaleiras' } as Record<TipoTramo, string>,
   estados: { documentado: 'Documentado', tradicion: 'Tradición oral', 'sen-confirmar': 'Sen confirmar' } as Record<NonNullable<Punto['estado']>, string>,
 }
 
@@ -64,13 +74,23 @@ const es: typeof gl = {
   baixado: 'Bajado',
   tecnica: 'Dificultad técnica',
   senAvaliar: 'Sin evaluar',
+  de5: 'de 5',
+  escala: 'Qué significa la dificultad técnica',
+  escalaDetalle: 'Mide solo el suelo, tramo a tramo: ni la subida ni la distancia. Es la escala de desplazamiento del MIDE, el método que recomienda la federación de montaña. «Sin evaluar» quiere decir que aún nadie lo ha comprobado en el monte, no que sea fácil.',
+  niveis: {
+    1: 'Suelo liso',
+    2: 'Camino con pocas irregularidades',
+    3: 'Suelo irregular, piedra suelta o escalones',
+    4: 'Hay que apoyar las manos o saltar para no perder el equilibrio',
+    5: 'Hay que usar las manos para avanzar',
+  },
   andar: 'Andando',
   correr: 'Corriendo',
   modo: 'Cómo vas',
   ritmo: 'Tu ritmo en llano',
   auga: 'Próxima fuente',
   senAuga: 'Ninguna',
-  tramos: { sendeiro: 'Sendero', pista: 'Pista', urbano: 'Urbano', escaleiras: 'Escaleras' },
+  tramos: { sendeiro: 'Sendero', pista: 'Pista', empedrado: 'Empedrado', urbano: 'Urbano', escaleiras: 'Escaleras' },
   estados: { documentado: 'Documentado', tradicion: 'Tradición oral', 'sen-confirmar': 'Sin confirmar' },
 }
 
