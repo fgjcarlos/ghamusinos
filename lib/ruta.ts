@@ -24,7 +24,16 @@ export type Modo = 'andar' | 'correr'
 /** [lon, lat, altitude, accumulated ascent, accumulated descent], one every PASO metres */
 export type Mostra = [number, number, number, number, number]
 
-export type Punto = {
+type Orixe = {
+  estado: 'documentado' | 'tradicion' | 'sen-confirmar'
+  fonte: { nome: string; url: string }
+}
+
+/** History of the area that is not at one spot of the route. */
+export type Relato = Orixe & { id: string; nome: Texto; texto: Texto }
+
+/** History points must be signposted or public monuments: never give away an unprotected site. */
+export type Punto = Partial<Orixe> & {
   id: string
   tipo: 'historia' | 'auga'
   lat: number
@@ -33,8 +42,6 @@ export type Punto = {
   texto?: Texto
   /** There is a drawing in public/rutas/<slug>/<id>.webp, 784 × 356. */
   imaxe?: boolean
-  estado?: 'documentado' | 'tradicion' | 'sen-confirmar'
-  fonte?: { nome: string; url: string }
 }
 
 export type Ruta = {
@@ -44,6 +51,7 @@ export type Ruta = {
   /** Whose weather to ask for: INE code, and the name as in AEMET's address. */
   concello: { id: number; nome: string }
   puntos: (Punto & { d: number })[]
+  arredor?: Relato[]
   cimas: { nome: string; alt: number; lat: number; lon: number }[]
   tramos: Tramo[]
   mide?: Mide
@@ -115,6 +123,15 @@ export function errosTramos(tramos: Tramo[], fin: number) {
 }
 
 /** Same for the optional parts of ficha.json. */
+const ESTADOS = ['documentado', 'tradicion', 'sen-confirmar']
+
+/** History without its source, its state or one of the languages is not published. */
+export const errosHistoria = (relatos: Partial<Relato>[]) => relatos.flatMap(({ id, nome, texto, estado, fonte }) => [
+  nome?.gl && nome.es && texto?.gl && texto.es ? '' : `${id}: nome and texto, each with gl and es`,
+  estado && ESTADOS.includes(estado) ? '' : `${id}: estado must be ${ESTADOS.join(', ')}`,
+  fonte?.nome && fonte.url?.startsWith('https://') ? '' : `${id}: fonte needs nome and an https url`,
+].filter(Boolean))
+
 export const errosFicha = ({ mide = {}, practico = {} }: Pick<Ruta, 'mide' | 'practico'>) => [
   ...Object.entries(mide).filter(([k, v]) => !['medio', 'itinerario'].includes(k) || !NIVEIS.includes(v)).map(([k, v]) => `mide.${k}: ${v} (medio and itinerario, 1 to 5)`),
   ...Object.entries(practico).filter(([k, v]) => !(ASPECTOS as readonly string[]).includes(k) || !v.gl || !v.es).map(([k]) => `practico.${k}: ${ASPECTOS.join(', ')}, each with gl and es`),

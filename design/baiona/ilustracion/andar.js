@@ -273,11 +273,36 @@ function pecheTerra(c, w, h, cume) { // cume: [x, y] where it stands
   for (const a of [-420, 450, -680, 690]) if (px + a > -80 && px + a < w + 80) for (const [g, l] of [[-2.4, 120], [-0.75, 126], [-1.32, 122]]) fento(c, px + a, y(Math.max(1, Math.min(w, px + a))) + 84, l, g, '#173F48', '#4E7F62')
 }
 /** Card of a place for the flight, 784 x 356. */
+/* three more places of the route: a plain wayside cross, and the Pinta coming in */
+function cruz(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s); const p = (l, o = {}) => corpo(c, recta(l), { ...GR, s: 5, ...o })
+  bloque(c, 0, 6, 120, 15, 0.12); bloque(c, 1, -9, 84, 14, 0.12); bloque(c, 2, -23, 48, 18, 0.16)
+  p([[-5, -41], [9, -41], [7, -164], [-3, -164]]); bloque(c, 2, -164, 26, 11, 0.2)
+  p([[-3, -175], [7, -175], [7, -226], [-3, -226]], { s: 4 }); p([[-23, -199], [27, -199], [27, -209], [-23, -209]], { s: 4 }); c.restore()
+}
+function carabela(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s)
+  const vela = (pts) => corpo(c, forma(pts), { cor: '#FFF6E4', sombra: '#D99A6E', s: 20, o: [0.8, 0.3], as: 0.6 }), pau = (a, b, w, h) => { c.fillStyle = '#3A2A2A'; c.fillRect(a, b, w, h) }
+  c.strokeStyle = rgba('#3A2A2A', 0.55); c.lineWidth = 1.2; for (const [a, b, d, e] of [[2, -196, -112, -52], [2, -196, 118, -44], [76, -150, 150, -52], [-76, -140, -124, -56]]) { c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.stroke() }
+  pau(0, -200, 5, 180); pau(74, -154, 4, 130); pau(-79, -146, 4, 110)
+  vela([[-46, -176, 1], [4, -181], [50, -176, 1], [60, -124], [54, -66, 1], [2, -76], [-46, -66, 1], [-38, -120]])
+  vela([[46, -138, 1], [76, -142], [106, -138, 1], [114, -102], [108, -62, 1], [78, -69], [52, -62, 1], [56, -100]])
+  vela([[-60, -148, 1], [-68, -100], [-62, -54, 1], [-92, -58], [-126, -52, 1], [-96, -96]])
+  c.fillStyle = C.barro; for (const [a, b] of [[4, -200], [77, -154]]) c.fill(forma([[a, b, 1], [a + 14, b + 2], [a + 28, b - 2, 1], [a + 16, b + 9], [a, b + 10, 1]]).p)
+  const h = forma([[-132, -58, 1], [-84, -52, 1], [-78, -34, 1], [0, -28], [72, -34, 1], [80, -48, 1], [136, -54, 1], [112, -6], [84, 20, 1], [-92, 20, 1], [-118, -8]])
+  corpo(c, h, { cor: '#9A5836', sombra: '#4A2726', luz: '#F2B27C', s: 16, o: [0.5, 0.8] })
+  c.save(); c.clip(h.p); c.strokeStyle = rgba('#3A2222', 0.55); c.lineWidth = 2.4; for (const q of [-22, -8, 6]) { c.beginPath(); c.moveTo(-136, q - 12); c.quadraticCurveTo(0, q + 8, 140, q - 14); c.stroke() } c.restore()
+  c.fillStyle = rgba('#FFF3D6', 0.75); for (const [a, b, w] of [[-20, 24, 104], [30, 31, 70], [-60, 34, 46]]) c.fill(elipse(a, b, w, 2.2).p); c.restore()
+}
 function mini(c, id) {
-  c.save(); c.scale(0.55, 0.55); c.translate(-560, -330); ceoPaseo(c, id === 'trindade' ? 'solpor' : id === 'lameiros' ? 'tarde' : 'mañá'); c.translate(id === 'virxe' ? 1500 : 1560, id === 'trindade' ? 540 : 470); solPaseo(c, id === 'virxe' ? 0 : id === 'lameiros' ? 1 : 2); c.restore()
-  const s = forma([[-20, 230], [120, 214], [300, 236], [470, 206], [640, 190], [804, 210], [804, 400, 1], [-20, 400, 1]]); corpo(c, s, { cor: '#8FB089', sombra: '#4F8270', luz: '#F5E3A6', s: 18, o: [-0.5, 0.8] }); arbores(c, [[70, 246, 60], [110, 252, 70], [610, 226, 66], [660, 226, 78], [716, 232, 70]], 0.25, 77)
-  if (id === 'trindade') { casa.acesa = true; for (const [x, y, k] of [[150, 322, 1.25], [250, 326, 1.4], [600, 322, 1.35], [712, 326, 1.2]]) { c.save(); c.translate(x, y); c.scale(k, k); casa(c, 0, 0, 38, 58, 42, { t: CASAS[x % 3][0], porta: 1 }); c.restore() } casa.acesa = false }
-  else arbores(c, [[60, 322, 150], [122, 326, 176], [650, 322, 168], [722, 326, 150]], 0.55, 78)
-  if (id === 'virxe') { c.save(); c.translate(390, 322); c.scale(0.8, 0.8); monumento(c, 0, 0); c.restore() } else if (id === 'lameiros') petroglifos(c, 385, 322, 1.12); else cruceiro(c, 410, 324, 1.05)
+  const hora = { virxe: 'mañá', cosme: 'mañá', antonio: 'tarde', lameiros: 'tarde', trindade: 'solpor', pinta: 'mañá' }[id], i = ['mañá', 'tarde', 'solpor'].indexOf(hora)
+  c.save(); c.scale(0.55, 0.55); c.translate(-560, -330); ceoPaseo(c, hora); c.translate(id === 'virxe' ? 1500 : 1560, id === 'trindade' ? 540 : 470); solPaseo(c, i); c.restore()
+  if (id === 'pinta') carabela(c, 380, 286, 1.12)
+  else {
+    const s = forma([[-20, 230], [120, 214], [300, 236], [470, 206], [640, 190], [804, 210], [804, 400, 1], [-20, 400, 1]]); corpo(c, s, { cor: '#8FB089', sombra: '#4F8270', luz: '#F5E3A6', s: 18, o: [-0.5, 0.8] }); arbores(c, [[70, 246, 60], [110, 252, 70], [610, 226, 66], [660, 226, 78], [716, 232, 70]], 0.25, 77)
+    if (id === 'trindade') { casa.acesa = true; for (const [x, y, k] of [[150, 322, 1.25], [250, 326, 1.4], [600, 322, 1.35], [712, 326, 1.2]]) { c.save(); c.translate(x, y); c.scale(k, k); casa(c, 0, 0, 38, 58, 42, { t: CASAS[x % 3][0], porta: 1 }); c.restore() } casa.acesa = false }
+    else arbores(c, [[60, 322, 150], [122, 326, 176], [650, 322, 168], [722, 326, 150]], 0.55, 78)
+    if (id === 'virxe') { c.save(); c.translate(390, 322); c.scale(0.8, 0.8); monumento(c, 0, 0); c.restore() } else if (id === 'lameiros') petroglifos(c, 385, 322, 1.12); else if (id === 'antonio') cruz(c, 390, 322, 1.1); else if (id === 'cosme') fonte(c, 390, 324, 2.7); else cruceiro(c, 410, 324, 1.05)
+  }
   const f = forma([[-20, 318], [200, 322], [420, 318], [620, 324], [804, 318], [804, 400, 1], [-20, 400, 1]]); corpo(c, f, { cor: '#4E7E62', sombra: '#1F5450', luz: '#D9CF85', s: 9, o: [0, -0.9] })
 }

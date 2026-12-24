@@ -35,7 +35,7 @@ if (modo === 'cadrado') {
   t.push(['brillo-dia', caixa(1, -620, -10, 620, 320, "brilloPaseo(c, '#FFF6DC')")], ['brillo-solpor', caixa(1, -620, -10, 620, 320, "brilloPaseo(c, '#FFC48A')")])
   t.push(['peche-ancho', caixa(1.4, 0, 0, 1800, 1000, 'peche(c, 1800, 1000, 640, 1270, 210); pecheTerra(c, 1800, 1000, [1270, 800])')], ['peche-alto', caixa(1.2, 0, 0, 900, 1948, 'peche(c, 900, 1948, 1330, 480, 230); pecheTerra(c, 900, 1948, [480, 1520])')])
   t.push(['peche-bicho', caixa(3, 0, 0, 500, 240, 'for (let i = 0; i < 2; i++) { c.save(); c.translate(120 + i * 250, 234); ghamusinoAnda(c, null, { parp: i }); c.restore() }'), 84])
-  for (const n of ['virxe', 'lameiros', 'trindade']) t.push([`mini-${n}`, caixa(1.5, 0, 0, 784, 356, `mini(c, '${n}')`), 78])
+  for (const n of ['virxe', 'lameiros', 'trindade', 'antonio', 'cosme', 'pinta']) t.push([`mini-${n}`, caixa(1.5, 0, 0, 784, 356, `mini(c, '${n}')`), 78])
   const só = process.argv[4]; const lista = só ? t.filter(([n]) => new RegExp(só).test(n)) : t
   for (let i = 0; i < lista.length; i += 4) await Promise.all(lista.slice(i, i + 4).map((a) => webp(...a)))
 }
