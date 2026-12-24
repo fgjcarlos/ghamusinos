@@ -125,14 +125,14 @@ export function Voo({ ruta, lang }: { ruta: Ruta; lang: Lingua }) {
       <div className="veo" />
 
       <header className="cima">
-        <span className="redondo"><img src="/marca/simbolo-escuro.svg" alt="ghamusinos" width="34" height="34" /></span>
+        <a className="redondo" href={`/${lang}/rutas/${ruta.slug}`} aria-label={t.ficha} title={t.ficha}><img src="/marca/simbolo-escuro.svg" alt="" width="34" height="34" /></a>
         <h1>
           {ruta.nome[lang]}
           <small>Baiona{ruta.provisional && ` · ${t.provisional.toLowerCase()}`}</small>
         </h1>
         <nav className="par" aria-label={t.idioma}>
           {(['gl', 'es'] as const).map((l) => (
-            <a key={l} href={`/${l}/rutas/${ruta.slug}`} lang={l} hrefLang={l} aria-label={l === 'gl' ? 'Galego' : 'Castellano'} aria-current={l === lang ? 'page' : undefined}>
+            <a key={l} href={`/${l}/rutas/${ruta.slug}/voo`} lang={l} hrefLang={l} aria-label={l === 'gl' ? 'Galego' : 'Castellano'} aria-current={l === lang ? 'page' : undefined}>
               {l.toUpperCase()}
             </a>
           ))}
@@ -207,7 +207,7 @@ export function Voo({ ruta, lang }: { ruta: Ruta; lang: Lingua }) {
                   <input type="range" min={3.5} max={9} step={0.25} value={ritmo} onChange={(e) => setRitmo(Number(e.target.value))} />
                 </label>
               )}
-              <a className="pastilla" href={`/${lang}/rutas/${ruta.slug}/dureza`}>{t.dureza}</a>
+              <a className="pastilla" href={`/${lang}/rutas/${ruta.slug}`}>{t.ficha}</a>
               <p className="creditos">
                 {ruta.provisional && <><b>{t.provisional}.</b> {t.provisionalDetalle} </>}
                 {t.creditos}

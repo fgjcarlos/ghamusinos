@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Archivo } from 'next/font/google'
 import type { ReactNode } from 'react'
-import 'maplibre-gl/dist/maplibre-gl.css'
 import '../globals.css'
 
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'] })

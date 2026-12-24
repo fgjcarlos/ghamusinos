@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { camara } from './camara.ts'
 import { dureza, esforzo, metrosCorribles, saidas, subidasClave } from './dureza.ts'
 import {
-  PASO, conDesnivel, distancia, en, errosTramos, estado, lonxitude, metrosEquivalentes, minutosAndando, remostrar, type Ruta,
+  PASO, conDesnivel, distancia, en, errosFicha, errosTramos, estado, lonxitude, metrosEquivalentes, minutosAndando, remostrar, type Ruta,
   type Tramo,
 } from './ruta.ts'
 
@@ -89,6 +89,13 @@ test('mistakes in tramos.json are found', () => {
   const mal = [{ ata: 400, tipo: 'empedrao' }, { ata: 300, tipo: 'pista', dificultade: 6 }, { ata: 500, tipo: 'pista', dificultad: 2 }]
   assert.equal(errosTramos(mal as unknown as Tramo[], 1000).length, 5)
   assert.equal(errosTramos([], 1000).length, 1)
+})
+
+test('mistakes in the optional parts of ficha.json are found', () => {
+  assert.deepEqual(errosFicha({}), [])
+  assert.deepEqual(errosFicha({ mide: { medio: 2 }, practico: { cans: { gl: 'Si', es: 'Sí' } } }), [])
+  const mal = { mide: { medio: 7, esforzo: 2 }, practico: { perros: { gl: 'Si', es: 'Sí' }, epoca: { gl: 'Outono' } } }
+  assert.equal(errosFicha(mal as never).length, 4)
 })
 
 test('key climbs: a short dip does not cut one, a long descent does', () => {
