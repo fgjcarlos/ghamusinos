@@ -8,12 +8,12 @@
 <meta name="theme-color" content="#161C1A">
 <link rel="icon" href="data:,">
 <style>
-/* fonte */
+/* letra */
 @view-transition { navigation: auto }
 :root { --pedra: #F0F1EC; --tinta: #202722; --granito: #232C29; --noite: #161C1A; --toxo: #E3B431; --barro: #A9573A; --claro: rgba(240,241,236,.72); --fina: rgba(240,241,236,.16); --saida: cubic-bezier(.16, 1, .3, 1); --b: clamp(12px, 1.7vw, 26px) }
 * { box-sizing: border-box; margin: 0 }
 html, body { height: 100% }
-body { font: 500 16px/1.4 Mona, system-ui, sans-serif; color: var(--pedra); background: linear-gradient(#A9BDBE, #D9DDD0 45%, #55686B 46%, #22302F); overflow: hidden }
+body { font: 500 16px/1.4 Archivo, system-ui, sans-serif; color: var(--pedra); background: linear-gradient(#A9BDBE, #D9DDD0 45%, #55686B 46%, #22302F); overflow: hidden }
 button, input { font: inherit; color: inherit }
 button { border: 0; background: none; cursor: pointer }
 a { color: inherit }
@@ -47,7 +47,7 @@ a { color: inherit }
 .redondo { width: 48px; height: 48px; flex: none; border-radius: 50%; background: rgba(22,28,26,.86); display: grid; place-items: center; transition: background .3s, scale .4s var(--saida) }
 .redondo:hover { background: var(--noite); scale: 1.06 }
 .redondo svg { width: 20px; height: 20px }
-#cima h1 { font-size: clamp(18px, 1.5vw, 23px); font-weight: 650; font-stretch: 108%; letter-spacing: -.035em; line-height: 1.12; text-shadow: 0 1px 16px rgba(12,18,16,.7) }
+#cima h1 { font-size: clamp(18px, 1.5vw, 23px); font-weight: 650; font-stretch: 78%; letter-spacing: -.012em; line-height: 1.12; text-shadow: 0 1px 16px rgba(12,18,16,.7) }
 #cima h1 small { display: block; font-size: 14px; font-weight: 500; font-stretch: 100%; letter-spacing: 0; color: var(--pedra) }
 #lingua { margin-left: auto; display: flex; background: rgba(22,28,26,.86); border-radius: 99px; padding: 2px }
 #lingua button { width: 46px; height: 44px; font-weight: 600; font-size: 14px; color: var(--claro); border-radius: 99px }
@@ -59,7 +59,7 @@ a { color: inherit }
 #tarxeta.aberta { visibility: visible; opacity: 1; transform: none; transition-delay: 0s }
 #tarxeta canvas { display: block; width: 100%; height: 178px }
 #tarxeta div { padding: 20px 24px 22px }
-#tarxeta h2 { font-size: 27px; font-weight: 700; font-stretch: 110%; letter-spacing: -.04em; line-height: 1.04; margin-bottom: 9px }
+#tarxeta h2 { font-size: 27px; font-weight: 700; font-stretch: 78%; letter-spacing: -.012em; line-height: 1.04; margin-bottom: 9px }
 #tarxeta p { font-weight: 450; line-height: 1.48 }
 #tarxeta .fonte { margin-top: 11px; font-size: 14px; color: rgba(32,39,34,.74) }
 #tarxeta .fonte a { color: var(--tinta); font-weight: 600; text-underline-offset: 3px }
@@ -74,7 +74,7 @@ body.carga #panel { opacity: 0; transform: translateY(40px) }
 #play:active { scale: .96 }
 #play svg { width: 32px; height: 32px }
 #onde { min-width: 172px }
-#km { font-size: clamp(44px, 4.1vw, 62px); font-weight: 650; letter-spacing: -.055em; line-height: .92; white-space: nowrap }
+#km { font-size: clamp(48px, 4.5vw, 68px); font-weight: 700; letter-spacing: -.02em; line-height: .92; white-space: nowrap; font-stretch: 78% }
 #km small { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--claro); margin-left: 7px }
 #chan { display: flex; align-items: center; gap: 9px; margin-top: 7px; color: var(--claro) }
 #chan i { width: 20px; height: 5px; border-radius: 9px; transition: background .4s }
@@ -88,7 +88,7 @@ body.carga #panel { opacity: 0; transform: translateY(40px) }
 .fito:hover::before { scale: 1.5 }
 #lado { display: flex; align-items: center; gap: clamp(12px, 1.6vw, 26px) }
 #rapido { display: grid; grid-template-columns: auto auto; gap: 2px 20px; align-items: baseline; text-align: right }
-#rapido b { font-weight: 650; font-size: 25px; letter-spacing: -.035em; white-space: nowrap }
+#rapido b { font-weight: 650; font-size: 25px; letter-spacing: -.01em; white-space: nowrap }
 #rapido span { font-size: 14px; color: var(--claro) }
 #botons { display: grid; gap: 6px }
 .pastilla { min-width: 52px; height: 44px; padding: 0 13px; border-radius: 99px; background: rgba(240,241,236,.1); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background .3s }
@@ -101,7 +101,7 @@ body.carga #panel { opacity: 0; transform: translateY(40px) }
 #mais.aberto > div { visibility: visible }
 #mais dl { display: grid; grid-template-columns: repeat(8, auto); justify-content: space-between; gap: 18px 24px; padding: 20px 8px 4px; margin-top: 16px; border-top: 1px solid var(--fina) }
 dt { font-size: 14px; color: var(--claro) }
-dd { font-size: 21px; font-weight: 600; letter-spacing: -.03em; margin: 1px 0 0; white-space: nowrap }
+dd { font-size: 21px; font-weight: 600; letter-spacing: -.01em; margin: 1px 0 0; white-space: nowrap }
 #tempo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; padding: 16px 8px 2px }
 .par { display: flex; background: rgba(240,241,236,.09); border-radius: 99px; padding: 3px }
 .par button { min-height: 44px; padding: 0 18px; border-radius: 99px; font-weight: 600; transition: background .3s, color .3s }
@@ -115,7 +115,7 @@ dd { font-size: 21px; font-weight: 600; letter-spacing: -.03em; margin: 1px 0 0;
 /* arrival */
 #carga { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 26px; color: var(--tinta); background: linear-gradient(#A9BDBE, #D9DDD0 46%, #F1E3B8 72%); transition: opacity .9s, visibility 0s .9s }
 #carga.fora { opacity: 0; visibility: hidden }
-#carga b { font-size: clamp(30px, 4vw, 60px); font-weight: 700; font-stretch: 112%; letter-spacing: -.045em }
+#carga b { font-size: clamp(30px, 4vw, 60px); font-weight: 700; font-stretch: 78%; letter-spacing: -.012em }
 #carga svg { width: min(74vw, 620px); height: 110px; overflow: visible }
 
 @media (max-width: 1080px) { #rapido { display: none } #mais dl { grid-template-columns: repeat(4, auto) } }
@@ -149,7 +149,7 @@ dd { font-size: 21px; font-weight: 600; letter-spacing: -.03em; margin: 1px 0 0;
 <div id="etiquetas" aria-hidden="true"><div id="andante" style="display:none"><i><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d=""/></svg></i></div></div>
 
 <header id="cima">
-  <a class="redondo" href="05-cartel-portada.html" aria-label="Volver á portada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+  <a class="redondo" href="07-cartel-ilustrado.html" aria-label="Volver á portada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
   <h1><span data-es="Monte y petroglifos">Monte e petróglifos</span><small data-es="Baiona · trazado provisional">Baiona · trazado provisional</small></h1>
   <div id="lingua" role="group" aria-label="Idioma"><button data-l="gl" lang="gl" aria-pressed="true" aria-label="Galego">GL</button><button data-l="es" lang="es" aria-pressed="false" aria-label="Castellano">ES</button></div>
 </header>
@@ -224,22 +224,12 @@ const xs = LIÑA.map((p) => p[0]), ys = LIÑA.map((p) => p[1]), x0 = Math.min(..
 const esc = Math.min(84 / (Math.max(...xs) - x0), 108 / (Math.max(...ys) - y0)), FX = (x) => 4 + (x - x0) * esc, FY = (y) => 4 + (y - y0) * esc
 $('#forma').innerHTML = `<path d="${LIÑA.map((p, i) => `${i ? 'L' : 'M'}${FX(p[0]).toFixed(1)} ${FY(p[1]).toFixed(1)}`).join('')}" fill="none" stroke="#F0F1EC" stroke-width="2.4" stroke-linejoin="round"/><circle r="5.5" fill="#E3B431" stroke="#161C1A" stroke-width="2"/>`
 
-/* ---------- a printed view of each place, so the drawing goes along into the real map ---------- */
+/* ---------- a drawn view of each place, so the drawing goes along into the real map ---------- */
+const MINI = Object.fromEntries([['virxe-da-rocha', 'virxe'], ['outeiro-dos-lameiros', 'lameiros'], ['santisima-trindade', 'trindade']].map(([id, n]) => { const i = new Image(); i.src = `img/ilus/mini-${n}.webp`; return [id, i] }))
 function debuxar(p) {
-  const c = $('#tarxeta canvas'), x = c.getContext('2d'), w = 784, h = 356
-  const g = x.createLinearGradient(0, 0, 0, h)
-  g.addColorStop(0, '#A9BDBE'); g.addColorStop(0.75, '#EFE3BC'); x.fillStyle = g; x.fillRect(0, 0, w, h)
-  const s = x.createRadialGradient(590, 120, 0, 590, 120, 330)
-  s.addColorStop(0, 'rgba(248,226,160,.95)'); s.addColorStop(1, 'rgba(248,226,160,0)'); x.fillStyle = s; x.fillRect(0, 0, w, h)
-  x.fillStyle = '#FBE9B4'; x.beginPath(); x.arc(590, 120, 44, 0, 7); x.fill()
-  for (const [y, a, cor] of [[230, 26, '#A9B9A4'], [262, 34, '#7F9680'], [306, 14, '#33433A']]) {
-    x.fillStyle = cor; x.beginPath(); x.moveTo(0, h)
-    for (let i = 0; i <= w; i += 14) x.lineTo(i, y + Math.sin(i / 120 + y) * a * 0.6 + Math.sin(i / 47 + y) * a * 0.2)
-    x.lineTo(w, h); x.fill()
-  }
-  if (p.id === 'virxe-da-rocha') { GSEL.penaEscura(70, { xiro: 1.2, picado: 0.2 }).debuxar(x, 300, 330); GSEL.virxe(264, { xiro: 0.5, picado: 0.05 }).debuxar(x, 300, 296) }
-  else if (p.id === 'outeiro-dos-lameiros') ponSelo(x, selo('roca', 208, 1.9, ASSETS.rocaGravada), 310, 326, 208)
-  else { GSEL.casa(90, { xiro: 0.5, picado: 0.22 }).debuxar(x, 480, 322); GSEL.cruceiro(262, { xiro: 0.5, picado: 0.12 }).debuxar(x, 300, 326) }
+  const x = $('#tarxeta canvas').getContext('2d'), i = MINI[p.id]
+  x.fillStyle = '#C4DDD3'; x.fillRect(0, 0, 784, 356)
+  i.decode().then(() => { if ($('#tarxeta').dataset.k?.startsWith(p.id)) x.drawImage(i, 0, 0, 784, 356) }, () => {})
 }
 function tarxeta(p) {
   const t = $('#tarxeta')

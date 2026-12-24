@@ -19,6 +19,8 @@ Three visual directions for the home and the flight, desktop and mobile, so the 
 - [x] T5 · S7, S6 · Round 2: realistic map in the three flights and the Maqueta home · parent
 - [x] T6 · S8 · Round 3: Cartel in three adult palettes, relief and photo only in the flight · parent
 - [x] T7 · S9 · Round 4: new home and flight of the Cartel direction · parent
+- [x] T7 · L26 · Trial board: new illustration in the home and the first kilometre, straighter lettering · parent
+- [x] T7 · L28 · Round 5: the new illustration in the whole home and in the cards of the flight · parent
 - [ ] T4 · S3, S4 · User chooses direction, name, logo and tone · user
 
 ## Log
@@ -45,3 +47,7 @@ Three visual directions for the home and the flight, desktop and mobile, so the 
 - L23 (user, verbatim): "Toxo e granito, en el movil bien, bueno. Me gustaria seguir con el diseño. Digamos que el estilo asi de dibujos lo doy por bueno, pero tiene que tener mas modernidad, elegancia, una app a la altura de estos ultimos tiempo, parece que esta hecha en los años 90, que no está mal, pero para el 2027 yo creo que podemos hacerlo mejor y darle un toque mas"
 - L24: The user opened the boards on the phone: "en el movil bien".
 - L25: Round 4 done. 18 checks on the served copies (scroll walk, stories, focus, calculator, language, play, end, keyboard, sweep) and screenshots from 360 to 1920 px. Without a GPU the walk is slow here (about 1 fps, emulated); its own work is about 1 ms and 28 stamps a frame, and it lowers its resolution if a device falls behind. Not measured on a real phone. Open in T4: name, logo and tone.
+- L26 (user, verbatim): "sí, haz la prueba y súbela junto a las demás láminas. La tipografia no me gusta, muy redonda"
+- L27: Trial board `07-cartel-ilustrado.html`: the scene drawn again without the Sculta models (`design/baiona/ilustracion/`), wide and tall compositions, one ghamusino for home and walk, walk from km 0 to 1.2. Archivo narrow instead of Mona, with Newsreader as second option behind the "Letra" button. Board 05 is not touched. Not measured on a real phone. Open: extend it to the whole walk and the close, and which lettering.
+- L28 (user, verbatim): "Letras 1, ok me parece bien está chulo" (lettering 1 is Archivo narrow; it also answers yes to extending the drawing to the rest).
+- L29: Round 5 done. `07-cartel-ilustrado.html` is the complete home: whole walk to km 15,6, petroglyphs, cruceiro, dusk, close. `06-cartel-voo.html` has the same lettering and drawn cards and goes back to 07. 05 stays as the previous round. In the walk the heights are real and the distances between stories are compressed. Checked on the served copies: 360 to 2560 px without overflow, scroll, keyboard, calculator, language, reduced motion, links. Not measured on a real phone. Open in T4: name, logo and tone.
