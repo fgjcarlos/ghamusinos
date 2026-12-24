@@ -2,6 +2,7 @@
   "slug": "petroglifos",
   "nome": { "gl": "Monte e petróglifos", "es": "Monte y petroglifos" },
   "provisional": true,
+  "concello": { "id": 36003, "nome": "Baiona" },
   "puntos": [
     {
       "id": "virxe-da-rocha", "tipo": "historia", "imaxe": true, "lat": 42.12089, "lon": -8.85861,

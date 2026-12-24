@@ -24,6 +24,7 @@ const LEI_CAZA = 'https://www.boe.es/buscar/act.php?id=BOE-A-2014-887'
 const FAUNA = 'https://www.xunta.gal/gl/notas-de-prensa/-/nova/021930/xunta-destaca-papel-dos-centros-galegos-recuperacion-fauna-silvestre-atencion'
 const LEI_NATUREZA = 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-21490'
 const LEI_PATRIMONIO = 'https://www.boe.es/buscar/act.php?id=BOE-A-2016-5942'
+const CCBYSA = 'https://creativecommons.org/licenses/by-sa/4.0/deed'
 const CCBY = 'https://creativecommons.org/licenses/by/4.0/deed'
 
 const gl: Textos = {
@@ -53,7 +54,7 @@ const gl: Textos = {
         ],
       ]],
       ['O tempo', [
-        `Mira a [predición da AEMET para Baiona](${AEMET('gl')}) e se hai algún aviso activo. Tamén podes consultar [MeteoGalicia](https://www.meteogalicia.gal).`,
+        `Mira a [predición da AEMET para Baiona](${AEMET('gl')}) e se hai algún aviso activo: a ficha de cada ruta ensina as dúas cousas. Tamén podes consultar [MeteoGalicia](https://www.meteogalicia.gal).`,
         'Con aviso por vento, choiva ou tormenta, déixao para outro día.',
       ]],
       ['Lume', [
@@ -157,7 +158,7 @@ const gl: Textos = {
           '[Instituto Geográfico Nacional](https://www.ign.es), a foto aérea.',
           '[Mapterhorn](https://mapterhorn.com), o relevo. Usa a rede de Cloudflare, que pode tratar datos fóra da Unión Europea.',
         ],
-        'As demais páxinas, incluída a ficha de cada ruta, non piden nada a terceiros.',
+        'As demais páxinas, incluída a ficha de cada ruta, non piden nada a terceiros. A previsión do tempo pídea o noso servidor, sen dicir quen a mira.',
       ]],
       ['Os teus dereitos', [
         `Se nos escribes, usaremos o teu enderezo só para contestarche. Podes pedir acceder aos teus datos, corrixilos, borralos, limitar o seu uso ou opoñerte a el. Responsable: ${quen('pendente de completar')}. Contacto: ${onde('pendente de completar')}.`,
@@ -184,6 +185,10 @@ const gl: Textos = {
         'Suavizamos as altitudes para calcular a subida: [así o facemos](/gl/como-medimos).',
       ]],
       ['Camiños, fontes e cumes', ['[© colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), baixo licenza ODbL. O trazado provisional está calculado sobre eses camiños.']],
+      ['O tempo', [
+        'Previsión: © [AEMET](https://www.aemet.es/es/nota_legal). Resumímola por mañás e tardes e calculamos a temperatura do punto máis alto.',
+        `Avisos: [MeteoGalicia](https://www.meteogalicia.gal), Xunta de Galicia, [CC BY-SA 4.0](${CCBYSA}.gl).`,
+      ]],
       ['Historia', ['Cada texto leva a súa fonte ao lado, na ficha da ruta e no voo.']],
       ['Dificultade', ['Usamos o método [MIDE](https://montanasegura.com). As notas póñemolas nós.']],
       ['Letra e programas', ['Letra Archivo, de Omnibus-Type, con licenza SIL Open Font. O mapa funciona con [MapLibre GL JS](https://maplibre.org) e a web con Next.js e React.']],
@@ -218,7 +223,7 @@ const es: Textos = {
         ],
       ]],
       ['El tiempo', [
-        `Mira la [predicción de la AEMET para Baiona](${AEMET('es')}) y si hay algún aviso activo. También puedes consultar [MeteoGalicia](https://www.meteogalicia.gal).`,
+        `Mira la [predicción de la AEMET para Baiona](${AEMET('es')}) y si hay algún aviso activo: la ficha de cada ruta enseña las dos cosas. También puedes consultar [MeteoGalicia](https://www.meteogalicia.gal).`,
         'Con aviso por viento, lluvia o tormenta, déjalo para otro día.',
       ]],
       ['Fuego', [
@@ -322,7 +327,7 @@ const es: Textos = {
           '[Instituto Geográfico Nacional](https://www.ign.es), la foto aérea.',
           '[Mapterhorn](https://mapterhorn.com), el relieve. Usa la red de Cloudflare, que puede tratar datos fuera de la Unión Europea.',
         ],
-        'Las demás páginas, incluida la ficha de cada ruta, no piden nada a terceros.',
+        'Las demás páginas, incluida la ficha de cada ruta, no piden nada a terceros. La previsión del tiempo la pide nuestro servidor, sin decir quién la mira.',
       ]],
       ['Tus derechos', [
         `Si nos escribes, usaremos tu dirección solo para contestarte. Puedes pedir acceder a tus datos, corregirlos, borrarlos, limitar su uso u oponerte a él. Responsable: ${quen('pendiente de completar')}. Contacto: ${onde('pendiente de completar')}.`,
@@ -349,6 +354,10 @@ const es: Textos = {
         'Suavizamos las altitudes para calcular la subida: [así lo hacemos](/es/como-medimos).',
       ]],
       ['Caminos, fuentes y cumbres', ['[© colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), bajo licencia ODbL. El trazado provisional está calculado sobre esos caminos.']],
+      ['El tiempo', [
+        'Previsión: © [AEMET](https://www.aemet.es/es/nota_legal). La resumimos por mañanas y tardes y calculamos la temperatura del punto más alto.',
+        `Avisos: [MeteoGalicia](https://www.meteogalicia.gal), Xunta de Galicia, [CC BY-SA 4.0](${CCBYSA}.es).`,
+      ]],
       ['Historia', ['Cada texto lleva su fuente al lado, en la ficha de la ruta y en el vuelo.']],
       ['Dificultad', ['Usamos el método [MIDE](https://montanasegura.com). Las notas las ponemos nosotros.']],
       ['Letra y programas', ['Letra Archivo, de Omnibus-Type, con licencia SIL Open Font. El mapa funciona con [MapLibre GL JS](https://maplibre.org) y la web con Next.js y React.']],

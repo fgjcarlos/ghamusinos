@@ -3,6 +3,7 @@ import { Folla } from '@/components/Folla'
 import { Forma } from '@/components/Forma'
 import { Silueta, escala } from '@/components/Perfil'
 import { Rico } from '@/components/Rico'
+import { Tempo } from '@/components/Tempo'
 import { dureza } from '@/lib/dureza'
 import { horas, km, num } from '@/lib/formato'
 import { meta } from '@/lib/meta'
@@ -113,6 +114,8 @@ export default async function Page({ params }: Props) {
           ) : <p>{t.senSaidas}</p>}
         </section>
       </div>
+
+      <Tempo lang={lang} slug={ruta.slug} concello={ruta.concello} alto={x.max} />
 
       <section className="bloque">
         <h2>{t.antes}</h2>
