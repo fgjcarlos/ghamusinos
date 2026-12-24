@@ -41,7 +41,20 @@ header nav { margin-left: auto; display: flex; align-items: center; gap: 8px }
 .mini-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
 
 #escena-wrap { position: relative; flex: 1 1 auto; min-height: 0; z-index: 1 }
-#escena { width: 100%; height: 100%; display: block }
+#escena-wrap { background: var(--cobalto); border: solid var(--papel); border-width: 10px 10px 4px; overflow: hidden }
+#escena { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; opacity: 0; transition: opacity 0.9s ease-out }
+#escena.pronto { opacity: 1 }
+#etiquetas { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
+.eti { position: absolute; left: 0; top: 0; background: var(--cobalto); color: var(--papel); font-weight: 700; font-size: 13px; padding: 3px 9px; white-space: nowrap }
+.eti.cima { background: var(--pino) }
+.eti.historia { background: var(--gorse); color: var(--fondo) }
+#andante { position: absolute; left: 0; top: 0; width: 0; height: 0 }
+#andante i { position: absolute; left: -24px; top: -62px; width: 48px; height: 48px; background: var(--coral); display: grid; place-items: center }
+#andante::after { content: ""; position: absolute; left: -9px; top: -15px; border: solid transparent; border-width: 14px 9px 0; border-top-color: var(--coral) }
+#carga { position: absolute; left: 50%; top: 45%; translate: -50% -50%; display: grid; gap: 12px; justify-items: center; color: var(--papel); font-size: 20px }
+#carga progress { width: 220px; height: 12px; appearance: none; border: 0; background: var(--papel) }
+#carga progress::-webkit-progress-bar { background: var(--papel) } #carga progress::-webkit-progress-value { background: var(--gorse); transition: width 0.3s } #carga progress::-moz-progress-bar { background: var(--gorse) }
+#plano { position: absolute; display: none; left: 50%; top: 50%; translate: -50% -50%; height: 100% }
 #mapa { position: absolute; top: 62px; right: 14px; width: 108px; height: 108px; background: var(--papel); border: 3px solid var(--noite); padding: 6px }
 #mapa svg { width: 100%; height: 100%; display: block }
 
@@ -167,7 +180,10 @@ header nav { margin-left: auto; display: flex; align-items: center; gap: 8px }
 </header>
 
 <div id="escena-wrap">
-  <canvas id="escena" aria-label="Escena ilustrada da ruta: o ghamusino camiña polo perfil real" role="img"></canvas>
+  <canvas id="escena" aria-label="Voo en 3D sobre o monte real de Baiona. Arrastra para mirar arredor." role="img"></canvas>
+  <div id="etiquetas" aria-hidden="true"><div id="andante" style="display:none"></div></div>
+  <div id="plano" aria-hidden="true"></div>
+  <div id="carga" role="status"><b>Imprimindo o monte…</b><progress id="cargaBarra" max="1" value="0"></progress></div>
   <div id="mapa" aria-hidden="true"><svg id="mapa-svg" viewBox="0 0 100 100"></svg></div>
   <section id="tarxeta" aria-live="polite">
     <button class="pechar" id="pechar-t" aria-label="Pechar"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -1478,13 +1494,10 @@ function chan(d) {
 /** Smoothed ground slope (m/m) at distance d. */
 function pendChan(d) { return (chan(d + 18) - chan(d - 18)) / 36 }
 </script>
-<script>
-'use strict'
-/* ============ Cartel flight: a side-scrolling printed journey over the real profile ============ */
-const RED = matchMedia('(prefers-reduced-motion: reduce)')
+<script type="module">
+import { montarReal, perseguir, plano } from './mapa/escena-real.js'
+/* ============ Cartel flight: the real hill inside a printed frame ============ */
 const cv = document.getElementById('escena')
-const ctx = cv.getContext('2d')
-let W = 0, H = 0, DPR = 1
 
 /* ---------- i18n ---------- */
 const T = {
@@ -1493,7 +1506,7 @@ const T = {
     altitude: 'Altitude', pendente: 'Pendente', subido: 'Subido', porSubir: 'Por subir', baixado: 'Baixado',
     auga: 'Próxima fonte', tempo: 'Tempo', dificultade: 'Dificultade técnica', andar: 'Andando', correr: 'Correndo',
     provisional: 'Trazado provisional', avisoOSM: 'Calculado sobre camiños de OpenStreetMap, sen comprobar no monte. Non o uses para orientarte.',
-    terreoAtrib: 'Terreo: Mapterhorn · Camiños: © OpenStreetMap',
+    terreoAtrib: 'Terreo: Mapterhorn · Camiños: © OpenStreetMap · Ortofoto: PNOA 2023 CC-BY 4.0 scne.es · Alturas: Xunta de Galicia · Edificios: Catastro',
     senAuga: 'sen fonte adiante', kmHist: 'km', reproducir: 'Reproducir', pausar: 'Pausar',
     terreo: { sendeiro: 'Sendeiro', pista: 'Pista', urbano: 'Urbano', escaleiras: 'Escaleiras' },
   },
@@ -1502,7 +1515,7 @@ const T = {
     altitude: 'Altitud', pendente: 'Pendiente', subido: 'Subido', porSubir: 'Por subir', baixado: 'Bajado',
     auga: 'Próxima fuente', tempo: 'Tiempo', dificultade: 'Dificultad técnica', andar: 'Andando', correr: 'Corriendo',
     provisional: 'Trazado provisional', avisoOSM: 'Calculado sobre caminos de OpenStreetMap, sin comprobar en el monte. No lo uses para orientarte.',
-    terreoAtrib: 'Terreno: Mapterhorn · Caminos: © OpenStreetMap',
+    terreoAtrib: 'Terreno: Mapterhorn · Caminos: © OpenStreetMap · Ortofoto: PNOA 2023 CC-BY 4.0 scne.es · Alturas: Xunta de Galicia · Edificios: Catastro',
     senAuga: 'sin fuente adelante', kmHist: 'km', reproducir: 'Reproducir', pausar: 'Pausar',
     terreo: { sendeiro: 'Sendero', pista: 'Pista', urbano: 'Urbano', escaleiras: 'Escaleras' },
   },
@@ -1510,342 +1523,8 @@ const T = {
 let LAN = 'gl'
 const tr = (k) => T[LAN][k]
 
-/* ---------- smoothed ground & props (seeded once: scrubbing back never flickers) ---------- */
+/* ---------- terrain inks ---------- */
 const CORES = { sendeiro: TINTA.pino, pista: MESTURA.laranxa, urbano: TINTA.cobalto, escaleiras: TINTA.coral }
-const PROPS = (() => {
-  const rng = semilla(20240)
-  const lista = []
-  for (let d = 40; d < FIN; d += 13) {
-    const st = estado(d)
-    const r = rng()
-    const detras = { sendeiro: 0.24, pista: 0.2, urbano: 0.3, escaleiras: 0.16 }[st.tramo]
-    if (r < detras) {
-      const t2 = rng()
-      let tipo = 'toxo'
-      if (st.tramo === 'sendeiro') tipo = t2 < 0.34 ? 'toxo' : t2 < 0.6 ? 'fento' : t2 < 0.86 ? 'pino' : 'herba'
-      else if (st.tramo === 'pista') tipo = t2 < 0.5 ? 'eucalipto' : t2 < 0.75 ? 'pino' : 'troncos'
-      else if (st.tramo === 'urbano') tipo = t2 < 0.6 ? 'casaG' : t2 < 0.8 ? 'farola' : 'herba'
-      else tipo = 'casaG'
-      lista.push({ d: d + rng() * 8, tipo, lado: -1, s: 0.5 + rng() * 0.7, f: rng() })
-    }
-    if (rng() < 0.035) lista.push({ d: d + rng() * 8, tipo: st.tramo === 'urbano' ? 'casaG' : st.tramo === 'pista' ? 'eucalipto' : 'toxo', lado: 1, s: 0.8 + rng() * 0.7, f: rng() })
-  }
-  return lista
-})()
-const MARCAS = [
-  ...DATOS.puntos.filter((p) => p.tipo === 'auga').map((p) => ({ d: p.d, tipo: 'fonte' })),
-  ...DATOS.puntos.filter((p) => p.tipo === 'historia').map((p) => ({ d: p.d, tipo: p.id })),
-  { d: 8430, tipo: 'cume' },
-]
-
-/* ---------- stamps ---------- */
-const seloDe = {
-  toxo: (h) => selo('toxo', h, 1.1, ASSETS.toxo),
-  fento: (h) => selo('fento', h, 1.5, ASSETS.fento),
-  herba: (h) => selo('herba', h, 1.1, ASSETS.herba),
-  pino: (h) => selo('pino', h, 1.05, ASSETS.pino),
-  eucalipto: (h) => selo('euc', h, 0.5, ASSETS.eucalipto),
-  troncos: (h) => selo('troncos', h, 2.4, ASSETS.troncos),
-  casa: (h) => selo('casa', h, 1.15, ASSETS.casa),
-  farola: (h) => selo('farola', h, 0.4, ASSETS.farola),
-  fonte: (h) => selo('fonte', h, 0.9, ASSETS.fonte),
-  virxe: (h) => selo('virxe', h, 1.1, ASSETS.virxe),
-  roca: (h) => selo('roca', h, 1.9, ASSETS.rocaGravada),
-  cruceiro: (h) => selo('cruz', h, 0.8, ASSETS.cruceiro),
-  fito: (h) => selo('fito', h, 0.8, ASSETS.fito),
-  nube: (h) => selo('nubeP', h, 2.6, (c) => ASSETS.nube(c, TINTA.papel)),
-  nubeB: (h) => selo('nubeB', h, 2.6, (c) => ASSETS.nube(c, CEO.brétema)),
-  gavota: (h) => selo('gav', h, 2.1, (c) => ASSETS.gavota(c, TINTA.cobalto)),
-  dorna: (h) => selo('dorna', h, 1.15, ASSETS.dorna),
-  cabalo: (h) => selo('cabalo', h, 1.4, (c) => ASSETS.cabalo(c)),
-}
-function pon(ctx2, nome, h, x, y, flip = false, alpha = 1) {
-  const s = seloDe[nome](h), e = h / s.h
-  ctx2.save(); ctx2.globalAlpha *= alpha
-  ctx2.translate(x, y)
-  if (flip) ctx2.scale(-1, 1)
-  ctx2.drawImage(s.c, (-s.w / 2) * e, -(s.h - 1) * e, s.w * e, s.h * e)
-  ctx2.restore()
-}
-
-/* ---------- ground texture tile ---------- */
-let TILE = null
-function tile() {
-  if (TILE) return TILE
-  const c = document.createElement('canvas'); c.width = c.height = 220
-  const t = c.getContext('2d')
-  const rng = semilla(7)
-  t.fillStyle = MESTURA.noite
-  for (let i = 0; i < 26; i++) gouga(t, rng() * 220, rng() * 220, 26 + rng() * 30, (rng() - 0.5) * 0.5, 3.4)
-  TILE = ctx.createPattern(c, 'repeat')
-  return TILE
-}
-
-/* ---------- sky keyframes along the route ---------- */
-const CEO_STOPS = [
-  [0, mesturar(TINTA.papel, TINTA.cobalto, 0.14)],
-  [2600, mesturar(TINTA.papel, TINTA.cobalto, 0.06)],
-  [4200, TINTA.papel],
-  [7000, mesturar(TINTA.papel, TINTA.cobalto, 0.05)],
-  [9600, mesturar(TINTA.papel, TINTA.cobalto, 0.08)],
-  [11600, mesturar(TINTA.papel, TINTA.cobalto, 0.05)],
-  [13600, mesturar(TINTA.papel, TINTA.coral, 0.1)],
-  [15660, mesturar(TINTA.papel, TINTA.coral, 0.24)],
-]
-function corCeo(d) {
-  for (let i = 0; i < CEO_STOPS.length - 1; i++) {
-    const [d0, c0] = CEO_STOPS[i], [d1, c1] = CEO_STOPS[i + 1]
-    if (d <= d1) return d <= d0 ? c0 : mesturar(c0, c1, (d - d0) / (d1 - d0))
-  }
-  return CEO_STOPS.at(-1)[1]
-}
-
-/* ---------- scene ---------- */
-let fase = 0, tempo = 0, ultimoD = 0, parp = 0, parpT = 0
-function escena(t, dt) {
-  const d = voo.d
-  const camAlt = chan(d)
-  const pxm = (W < 700 ? W / 1500 : W / 2600)
-  const altS = pxm * 2.5
-  const X = (dd) => (dd - d) * pxm + W * 0.38
-  const Y = (a) => H * (W < 700 ? 0.78 : 0.82) - (a - camAlt) * altS
-  // sky
-  ctx.fillStyle = corCeo(d)
-  ctx.fillRect(0, 0, W, H)
-  // sun travels with progress
-  const prog = d / FIN
-  ctx.save(); ctx.translate(W * (0.34 + 0.58 * prog), H * 0.26); ctx.scale(H * 0.2, H * 0.2)
-  ASSETS.sol(ctx, RED.matches ? 0.2 : t * 0.05)
-  ctx.restore()
-  // gulls early and late
-  if (!RED.matches && (d < 2600 || d > 13400)) {
-    for (let i = 0; i < 3; i++) {
-      const gx = ((t * 0.03 + i * 0.33) % 1.2 - 0.1) * W
-      pon(ctx, 'gavota', 14 + i * 4, gx, H * (0.2 + 0.06 * i) + Math.sin(t + i) * 6)
-    }
-  }
-  // from the summit the whole coast shows: sea and Cíes far below, both sides
-  if (camAlt > 380) {
-    const a = Math.min(0.85, (camAlt - 380) / 220)
-    const ySea = H * 0.5
-    ctx.save(); ctx.globalAlpha = a
-    ;[TINTA.cobalto, '#4A66BC', TINTA.cobalto].forEach((cor, i) => { ctx.fillStyle = cor; ctx.fillRect(0, ySea + H * [0, 0.07, 0.2][i], W, H) })
-    ctx.fillStyle = TINTA.papel
-    const rs = semilla(9)
-    for (let i = 0; i < 46; i++) { const f = rs(); gouga(ctx, rs() * W, ySea + H * (0.02 + f * 0.42), 8 + f * 26, 0, 1.5 + f * 2.5) }
-    ctx.fillStyle = '#A9B7E0'
-    ctx.beginPath()
-    ctx.moveTo(W * 0.04, ySea); ctx.lineTo(W * 0.06, ySea - H * 0.02); ctx.quadraticCurveTo(W * 0.1, ySea - H * 0.03, W * 0.14, ySea - H * 0.012); ctx.quadraticCurveTo(W * 0.17, ySea - H * 0.004, W * 0.19, ySea)
-    ctx.moveTo(W * 0.8, ySea); ctx.lineTo(W * 0.82, ySea - H * 0.016); ctx.quadraticCurveTo(W * 0.86, ySea - H * 0.026, W * 0.9, ySea - H * 0.01); ctx.quadraticCurveTo(W * 0.93, ySea - H * 0.003, W * 0.95, ySea)
-    ctx.fill()
-    ctx.restore()
-    pon(ctx, 'nubeB', H * 0.16, W * 0.3, ySea - H * 0.02, false, a)
-    pon(ctx, 'nubeB', H * 0.2, W * 0.74, ySea + H * 0.02, false, a)
-  }
-  // far ridge (real terrain, compressed) + mid ridge
-  const crista = (rate, amp, off, cor) => {
-    ctx.fillStyle = cor
-    ctx.beginPath()
-    ctx.moveTo(0, H)
-    for (let sx = 0; sx <= W + 24; sx += 24) {
-      const dd = d + (sx - W * 0.38) / pxm * rate + off
-      ctx.lineTo(sx, Y(chan(Math.max(0, Math.min(FIN, dd))) * amp + (1 - amp) * 120))
-    }
-    ctx.lineTo(W, H); ctx.closePath(); ctx.fill()
-  }
-  crista(5.6, 0.42, 1800, mesturar(TINTA.papel, TINTA.cobalto, 0.2))
-  crista(3.4, 0.62, 900, CEO.pedraSombra)
-  crista(2.1, 0.8, -700, mesturar(TINTA.pino, TINTA.papel, 0.45))
-  // big printed clouds in the sky at all heights
-  const cd = RED.matches ? 0 : Math.sin(t * 0.04) * 24
-  pon(ctx, 'nubeB', H * 0.2, W * 0.14 + cd, H * 0.22, false, 0.9)
-  pon(ctx, 'nubeB', H * 0.26, W * 0.82 - cd, H * 0.16, false, 0.8)
-  pon(ctx, 'nubeB', H * 0.14, W * 0.44 + cd * 0.5, H * 0.12, false, 0.7)
-  // sea when low
-  if (camAlt < 130) {
-    const hy = Y(70)
-    ctx.save(); ctx.globalAlpha = Math.max(0, 1 - camAlt / 130)
-    ctx.fillStyle = TINTA.cobalto
-    ctx.fillRect(0, hy, W, H - hy)
-    ctx.globalCompositeOperation = 'destination-out'
-    const rng = semilla(4)
-    ctx.fillStyle = '#000'
-    for (let y = hy + 12; y < H; y += 20) gougas(ctx, rng, -10, y, W + 20, 0, 46, 3, 6)
-    ctx.restore(); ctx.globalCompositeOperation = 'source-over'
-    if (d < 1400) { GSEL.dorna(H * 0.1, { xiro: 0.8, picado: 0.18 }).debuxar(ctx, X(350), hy + H * 0.06); GSEL.dorna(H * 0.07, { xiro: 2.4, picado: 0.18 }).debuxar(ctx, X(800), hy + H * 0.1) }
-    if (d > 14300) { GSEL.dorna(H * 0.09, { xiro: 1.4, picado: 0.18 }).debuxar(ctx, X(15200), hy + H * 0.07) }
-  }
-  // clouds up high
-  if (camAlt > 250) {
-    const a = Math.min(0.9, (camAlt - 250) / 200)
-    const dx = RED.matches ? 0 : Math.sin(t * 0.05) * 30
-    pon(ctx, 'nube', H * 0.1, W * 0.2 + dx, H * 0.62, false, a)
-    pon(ctx, 'nube', H * 0.13, W * 0.72 - dx, H * 0.7, false, a)
-  }
-  // ground polygon
-  ctx.beginPath()
-  ctx.moveTo(0, H)
-  for (let sx = -20; sx <= W + 20; sx += 14) {
-    const dd = d + (sx - W * 0.38) / pxm
-    ctx.lineTo(sx, Y(chan(dd)))
-  }
-  ctx.lineTo(W, H); ctx.closePath()
-  ctx.fillStyle = MESTURA.fondo
-  ctx.fill()
-  ctx.save(); ctx.clip()
-  ctx.globalAlpha = 0.5
-  ctx.fillStyle = tile()
-  ctx.fillRect(0, 0, W, H)
-  // strata: long tapered gouges following the ground, plus stones and roots
-  ctx.globalAlpha = 0.55
-  ctx.fillStyle = MESTURA.pinoFondo
-  const pos2 = (k, m) => ((k % m) + m) % m
-  for (let f = 0; f < 3; f++) {
-    for (let sx = -30; sx < W + 30; sx += 150) {
-      const dd = d + (sx - W * 0.38) / pxm
-      if (dd < -200 || dd > FIN + 200) continue
-      const sy = Y(chan(dd)) + 22 + f * 26
-      gouga(ctx, sx, sy, 120 + pos2(sx * 7 + f * 31, 60), 0.1 + (pos2(sx + f * 17, 10) - 5) * 0.01, 5)
-    }
-  }
-  // stones and roots: positive hash only (JS % of negatives gave a negative radius and crashed)
-  const pos = (k, m) => ((k % m) + m) % m
-  ctx.globalAlpha = 0.4
-  ctx.fillStyle = CEO.pedraSombra
-  for (let sx = 20; sx < W; sx += 190) {
-    const dd = d + (sx - W * 0.38) / pxm
-    if (dd < 0 || dd > FIN) continue
-    const k = Math.round(dd / 60)
-    const sy = Y(chan(dd)) + 14 + pos(k, 4) * 9
-    ctx.beginPath(); ctx.ellipse(sx, sy, 7 + pos(k, 3) * 4, 4 + pos(k, 2) * 2, 0, 0, 7); ctx.fill()
-  }
-  ctx.globalAlpha = 0.6
-  ctx.fillStyle = MESTURA.noite
-  for (let sx = 60; sx < W; sx += 230) {
-    const dd = d + (sx - W * 0.38) / pxm
-    if (dd < 0 || dd > FIN) continue
-    const k = Math.round(dd / 80)
-    const sy = Y(chan(dd)) + 6
-    gouga(ctx, sx, sy, 16 + pos(k, 3) * 8, 1.45 + (pos(k, 5) - 2) * 0.1, 2.4)
-  }
-  ctx.restore(); ctx.globalAlpha = 1
-  // terrain strip on the ground edge: walked = solid gorse, ahead = terrain colour
-  const banda = (d0, d1, cor, gros) => {
-    ctx.strokeStyle = cor; ctx.lineWidth = gros; ctx.lineCap = 'butt'
-    ctx.beginPath()
-    let primeiro = true
-    for (let dd = Math.max(0, d0); dd <= Math.min(FIN, d1); dd += 30) {
-      const sx = X(dd), sy = Y(chan(dd)) - 4
-      if (primeiro) { ctx.moveTo(sx, sy); primeiro = false } else ctx.lineTo(sx, sy)
-    }
-    ctx.stroke()
-  }
-  const vis0 = d - (W * 0.38) / pxm - 60, vis1 = d + (W * 0.62) / pxm + 60
-  for (const s of DATOS.tramos) {
-    const d0 = s.ata - DATOS.ruta.paso, d1 = s.ata
-    if (d1 < vis0 || d0 > vis1) continue
-    banda(Math.max(d0, vis0), Math.min(d1, vis1), CORES[s.tipo], 12)
-  }
-  banda(Math.max(0, vis0), Math.min(d, vis1), TINTA.gorse, 12)
-  // steps on escaleiras stretches
-  for (const s of DATOS.tramos.filter((s) => s.tipo === 'escaleiras')) {
-    if (s.ata < vis0 || s.ata - DATOS.ruta.paso > vis1) continue
-    ctx.fillStyle = TINTA.coral
-    for (let dd = s.ata - DATOS.ruta.paso; dd < s.ata; dd += 26) {
-      const sx = X(dd), sy = Y(chan(dd))
-      ctx.fillRect(sx, sy - 2, 16, 14)
-    }
-  }
-  // props behind
-  for (const p of PROPS) {
-    if (p.d < vis0 - 200 || p.d > vis1 + 200 || p.lado !== -1) continue
-    const kk = W < 700 ? 0.8 : 1
-    const y = Y(chan(p.d)) + 4
-    if (p.tipo === 'casaG') { GSEL.casaLonxe(96 * p.s * kk, { xiro: p.f > 0.5 ? 2.1 : 0.5, picado: 0.3 }).debuxar(ctx, X(p.d), y); continue }
-    const h = (p.tipo === 'pino' ? 150 : p.tipo === 'eucalipto' ? 170 : 60) * p.s * kk
-    pon(ctx, p.tipo, h, X(p.d), y, p.f > 0.5)
-  }
-  // landmarks
-  for (const m of MARCAS) {
-    if (m.d < vis0 - 300 || m.d > vis1 + 300) continue
-    // when its card is open the landmark stands a body length ahead of the walker
-    const preto = Math.abs(d - m.d) < 220
-    const sx = X(m.d) + (preto ? (W < 700 ? W * 0.32 : 170) : 0), sy = Y(chan(m.d))
-    if (m.tipo === 'fonte') GSEL.fonte(H * 0.14, { xiro: 0.5, picado: 0.2 }).debuxar(ctx, sx, sy + 2)
-    else if (m.tipo === 'virxe-da-rocha') GSEL.virxe(H * (W < 700 ? 0.28 : 0.32), { xiro: 0.5, picado: 0.05 }).debuxar(ctx, sx, sy + 2)
-    else if (m.tipo === 'outeiro-dos-lameiros') pon(ctx, 'roca', H * 0.26, sx, sy + 2)
-    else if (m.tipo === 'santisima-trindade') GSEL.cruceiro(H * 0.28, { xiro: 0.5, picado: 0.12 }).debuxar(ctx, sx, sy + 2)
-    else if (m.tipo === 'cume') { pon(ctx, 'fito', H * 0.14, sx, sy + 2); pon(ctx, 'cabalo', H * 0.11, sx + 170, sy + 2, true) }
-  }
-  // the ghamusino
-  const st = estado(d)
-  const pend = Math.max(-0.3, Math.min(0.3, pendChan(d) * 0.5))
-  const andando = voo.voando
-  const modo = !andando ? 'queda' : (MODOM === 'correr' ? 'corre' : 'anda')
-  const xadeo = andando && pend > 0.1 ? Math.min(1, (pend - 0.1) * 6) : 0
-  ctx.save()
-  ctx.translate(X(d), Y(chan(d)) + 2)
-  const esc = H * 0.16
-  ctx.scale(esc, esc)
-  ghamusino(ctx, { fase, modo, pend, alerta: 0.9, xadeo, parp, tempo: t })
-  ctx.restore()
-  // props in front (bigger, cropped by the frame)
-  for (const p of PROPS) {
-    if (p.d < vis0 - 200 || p.d > vis1 + 200 || p.lado !== 1) continue
-    const sx = X(p.d)
-    if (Math.abs(sx - W * 0.38) < 150) continue // never stand over the walker
-    // nor over a landmark, wherever it is drawn now
-    if (DATOS.puntos.some((q) => q.tipo === 'historia' && Math.abs(X(q.d) + (Math.abs(d - q.d) < 220 ? (W < 700 ? W * 0.32 : 170) : 0) - sx) < 150)) continue
-    const kk = W < 700 ? 0.8 : 1
-    if (p.tipo === 'casaG') { GSEL.casa(120 * p.s * kk, { xiro: p.f > 0.5 ? 2.1 : 0.5, picado: 0.3 }).debuxar(ctx, sx, Y(chan(p.d)) + 22); continue }
-    const h = 120 * p.s * kk
-    pon(ctx, p.tipo, h, sx, Y(chan(p.d)) + 22, p.f > 0.5)
-  }
-  // foreground band
-  ctx.fillStyle = MESTURA.noite
-  ctx.beginPath()
-  ctx.moveTo(0, H); ctx.lineTo(0, H * 0.94)
-  for (let sx = 0; sx <= W; sx += 40) {
-    const dd = d * 1.5 + sx / pxm
-    ctx.lineTo(sx, H * 0.94 + Math.sin(dd * 0.01) * 4)
-  }
-  ctx.lineTo(W, H); ctx.closePath(); ctx.fill()
-  for (let i = 0; i < 7; i++) {
-    const base = Math.floor((d * 1.5) / 420) * 420 + i * 420
-    const sx = X2(base, 1.5)
-    if (sx < -100 || sx > W + 100) continue
-    const nome = i % 3 === 0 ? 'fento' : i % 3 === 1 ? 'toxo' : 'herba'
-    pon(ctx, nome, H * (0.06 + (i % 4) * 0.018), sx, H * 0.965 + (i % 2) * 5)
-  }
-  function X2(dd, rate) { return (dd - d * rate) * pxm + W * 0.3 }
-  // low mist: stretched paper clouds, no hard edges
-  if (camAlt < 70) {
-    const a = 0.55 * (1 - camAlt / 70)
-    pon(ctx, 'nube', H * 0.16, W * 0.25, H * 0.66, false, a)
-    pon(ctx, 'nube', H * 0.2, W * 0.75, H * 0.7, false, a)
-  }
-}
-
-/* ---------- loop ---------- */
-let sujo = true, raf = 0, ultimo = performance.now(), visible = true
-function bucle(now) {
-  raf = 0
-  const dt = Math.min(0.1, Math.max(0, (now - ultimo) / 1000)); ultimo = now
-  tempo += dt
-  const d = voo.d
-  if (voo.voando) fase += dt * (MODOM === 'correr' ? 3.4 : 2.1) * voo.rapidez
-  else fase += Math.min(0.5, Math.abs(d - ultimoD) * 0.02)
-  ultimoD = d
-  parp = (tempo % 4.2) > 3.95 ? 1 : 0
-  if (sujo || (!RED.matches && visible && !document.hidden)) {
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
-    escena(tempo, dt)
-    sujo = false
-  }
-  if (!document.hidden && (!RED.matches || voo.voando || sujo)) raf = requestAnimationFrame(bucle)
-}
-function pedir() { sujo = true; if (!raf) { ultimo = performance.now(); raf = requestAnimationFrame(bucle) } }
-
 /* ---------- UI ---------- */
 let MODOM = 'andar'
 const $ = (s) => document.querySelector(s)
@@ -1897,7 +1576,6 @@ function pintar(v) {
   const p = st.preto || (sticky && DATOS.puntos.find((q) => q.id === sticky && Math.abs(q.d - v.d) < 900))
   if (p && p.tipo === 'historia') abrirTarxeta(p)
   else pecharTarxeta()
-  pedir()
 }
 const voo = new Voo(pintar)
 window.voo = voo
@@ -2020,27 +1698,24 @@ let playhead, handleWrap, dotMapa, MX, MY, perfilYAt
   dotMapa = ms.querySelector('#dot-mapa')
 })()
 
-/* resize, visibility, reduced */
-function medir() {
-  const r = cv.getBoundingClientRect()
-  W = Math.max(320, r.width); H = Math.max(240, r.height)
-  DPR = Math.min(devicePixelRatio || 1, W < 700 ? 1.5 : 2)
-  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR)
-  TILE = null
-  sujo = true
-}
-// The panel below settles after the first layout, so follow the canvas itself, not the window.
-new ResizeObserver(() => { medir(); pedir() }).observe(cv)
-document.addEventListener('visibilitychange', () => { if (!document.hidden) pedir() })
-new IntersectionObserver((e) => { visible = e[0].isIntersecting; pedir() }).observe(cv)
-RED.addEventListener('change', pedir)
-
 document.querySelector('.marca svg path').setAttribute('d', SIMBOLO)
-medir()
 setLan('gl')
-nomesLista()
-pintar(voo)
-pedir()
+
+/* realistic map inside the printed frame */
+const MOBIL = innerWidth <= 900, tarx = el.tarx
+$('#andante').innerHTML = `<i><svg viewBox="0 0 24 24" width="32" height="32"><path fill-rule="evenodd" fill="${TINTA.papel}" d="${SIMBOLO}"/></svg></i>`
+window.real = await montarReal({
+  canvas: cv, datos: DATOS, movil: MOBIL, cor: TINTA.gorse, etiquetas: $('#etiquetas'), marca: $('#andante'), virxe: malla(MODELOS.virxe),
+  d: () => voo.d, hora: () => 9.5 + estado(voo.d).minutos / 60,
+  camara: perseguir({ canvas: cv, datos: DATOS, d: () => voo.d, voando: () => voo.voando, lente: (preto) => preto ? (MOBIL ? [0, -0.2] : [0.12, 0]) : [0, 0] }),
+  libre: (x, y, w) => { const r = cv.getBoundingClientRect(); return !(tarx.classList.contains('aberta') && (MOBIL ? y < tarx.offsetHeight + 40 : x - w / 2 < tarx.offsetLeft + tarx.offsetWidth + 10 && y < tarx.offsetTop + tarx.offsetHeight + 30)) && !(x + w / 2 > r.width - 130 && y < 190) },
+  avance: (v) => { $('#cargaBarra').value = v },
+  pronto: () => { $('#carga').remove(); cv.classList.add('pronto') },
+  fallo: async () => {
+    cv.remove(); $('#mapa').remove(); $('#plano').style.display = 'block'
+    try { const ir = await plano($('#plano')), vello = voo.pintar; voo.pintar = (v) => { vello(v); const e = estado(v.d); ir(e.x, e.y) }; voo.ir(voo.d); $('#carga').remove() } catch { $('#carga').textContent = 'Non se puido cargar o mapa.' }
+  },
+})
 </script>
 </body>
 </html>

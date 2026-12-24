@@ -1,5 +1,5 @@
 // Usage: node design/baiona/build.mjs [name...]. Inlines the kit into src/<name>.html and writes design/baiona/<name>.html.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 const dir = new URL('./', import.meta.url)
 const nomes = process.argv.length > 2 ? process.argv.slice(2) : readdirSync(new URL('src/', dir)).map((f) => f.replace('.html', ''))
 for (const nome of nomes) {
@@ -8,3 +8,7 @@ for (const nome of nomes) {
   writeFileSync(new URL(`${nome}.html`, dir), html)
   console.log(`${nome}.html ${Math.round(html.length / 1024)} KB`)
 }
+// The realistic map is loaded as modules over http; its data comes from real/preparar.mjs.
+mkdirSync(new URL('mapa/', dir), { recursive: true })
+for (const f of ['real.js', 'escena-real.js']) copyFileSync(new URL(`kit/${f}`, dir), new URL(`mapa/${f}`, dir))
+for (const f of ['three.module.js', 'three.core.js']) copyFileSync(new URL(`../../node_modules/three/build/${f}`, dir), new URL(`mapa/${f}`, dir))

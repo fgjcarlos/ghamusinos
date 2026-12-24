@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ghamusinos · Rutas de senderismo e trail en Baiona — Maqueta</title>
-<meta name="description" content="Rutas de senderismo e trail en Baiona que se poden voar antes de camiñalas. Maqueta de papel do relevo: Monte e petróglifos, 15,6 km.">
+<meta name="description" content="Rutas de senderismo e trail en Baiona que se poden voar antes de camiñalas. Monte e petróglifos, 15,6 km sobre o terreo real.">
 <style>
   :root{
     --surface:#E4EDF2; --papel:#FBFDFE; --tinta:#12303B; --tinta70:rgba(18,48,59,.72); --tinta45:rgba(18,48,59,.45);
@@ -12,9 +12,13 @@
     --redondo:ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", Quicksand, Manjari, system-ui, sans-serif;
   }
   *{box-sizing:border-box; margin:0}
-  html{scroll-behavior:smooth}
-  body{font-family:var(--redondo); color:var(--tinta); background:#E4EDF2}
-  canvas#escena{position:fixed; inset:0; width:100%; height:100vh; display:block; touch-action:pan-y; z-index:0}
+  body{font-family:var(--redondo); color:var(--tinta); background:#1c4668}
+  canvas#escena{position:fixed; inset:0; width:100%; height:100vh; display:block; touch-action:pan-y; z-index:0; opacity:0; transition:opacity 1.2s ease-out; cursor:grab}
+  canvas#escena.pronto{opacity:1}
+  .eti.historia{background:var(--toxo)}
+  #carga{position:fixed; left:50%; top:34vh; translate:-50% -50%; z-index:1; display:grid; gap:12px; justify-items:center; font-size:18px; color:#fff}
+  #carga progress{width:210px; height:12px; appearance:none; border:2px solid #fff; border-radius:99px; overflow:hidden; background:transparent}
+  #carga progress::-webkit-progress-bar{background:transparent} #carga progress::-webkit-progress-value{background:var(--toxo); transition:width .3s} #carga progress::-moz-progress-bar{background:var(--toxo)}
   #etiquetas{position:fixed; inset:0; pointer-events:none; z-index:2; overflow:hidden}
   .eti{position:absolute; background:var(--papel); border:1.5px solid var(--tinta); border-radius:5px; padding:2px 7px; font-size:11.5px; font-weight:700; white-space:nowrap; box-shadow:2px 3px 0 rgba(18,48,59,.14)}
   .eti small{font-weight:600; color:var(--tinta70)}
@@ -30,11 +34,11 @@
   .oculto{position:absolute!important; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
 
   /* header sits directly on the table: no boxes */
-  #barra{position:fixed; top:0; left:0; right:0; padding:10px 22px; background:#E4EDF2; display:flex; gap:14px; align-items:center; z-index:6; pointer-events:none}
+  #barra{position:fixed; top:0; left:0; right:0; padding:14px 18px; display:flex; gap:14px; align-items:center; z-index:6; pointer-events:none}
   #barra>*{pointer-events:auto}
-  #marca{display:flex; align-items:center; gap:9px; text-decoration:none; text-shadow:0 1px 0 rgba(228,237,242,.95), 0 0 14px rgba(228,237,242,.95), 0 0 3px rgba(228,237,242,1)}
+  #marca{display:flex; align-items:center; gap:9px; text-decoration:none; background:var(--papel); border-radius:8px; padding:9px 14px; box-shadow:var(--sombra)}
   #marca b{font-size:22px; line-height:1}
-  #idiomas{margin-left:auto; display:flex; gap:14px; align-items:center; text-shadow:0 1px 0 rgba(228,237,242,.95), 0 0 12px rgba(228,237,242,.95)}
+  #idiomas{margin-left:auto; display:flex; gap:14px; align-items:center; background:var(--papel); border-radius:8px; padding:0 14px; box-shadow:var(--sombra)}
   #idiomas a{text-decoration:none; font-weight:800; font-size:15px; padding:10px 2px; border-bottom:3px solid transparent}
   #idiomas a[aria-current]{border-bottom-color:var(--toxo)}
   #idiomas a[aria-disabled]{color:var(--tinta45); cursor:default}
@@ -47,16 +51,19 @@
   .dir-centro{justify-content:center}
   #s2 .folla{transform:rotate(-.5deg)} #s3 .folla{transform:rotate(.45deg)} #s4 .folla{transform:rotate(-.4deg)} #s5 .folla{transform:rotate(.5deg)}
 
-  /* hero: type directly on the clean table, left 45 % */
-  #s0{align-items:flex-start; padding-top:clamp(84px, 13vh, 150px)}
-  #hero{max-width:36vw; pointer-events:auto}
-  #hero h1{font-size:clamp(34px, 3.95vw, 76px); line-height:1.02; letter-spacing:-.015em; margin:0 0 16px}
+  /* hero: white type on the open sea, which the camera keeps along the bottom */
+  #s0{align-items:flex-end; padding-bottom:clamp(36px, 7vh, 80px)}
+  #hero{width:100%; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:20px 5vw; align-items:end; color:#fff; pointer-events:none}
+  #hero>*{pointer-events:auto}
+  #hero h1{grid-row:1 / 3}
+  #hero h1{font-size:clamp(34px, 4.7vw, 92px); line-height:1.0; letter-spacing:-.015em; margin:0}
+  #hero h1, #hero p, #pista{filter:drop-shadow(0 1px 10px rgba(4,30,48,.55))}
   #hero h1 span{display:block}
   #hero h1 svg{overflow:visible; display:inline-block; vertical-align:baseline}
-  #hero p.chapeu{font-size:clamp(16px, 1.35vw, 20px); line-height:1.5; font-weight:600; max-width:30em; margin-bottom:24px}
+  #hero p.chapeu{font-size:clamp(16px, 1.35vw, 20px); line-height:1.5; font-weight:600; max-width:30em; margin-bottom:0}
   #hero .accoes{display:flex; gap:16px; flex-wrap:wrap; align-items:center}
   #voar{background:var(--toxo); font-size:19px; padding:0 26px; min-height:56px}
-  #pista{font-size:13px; color:var(--tinta70); font-weight:700}
+  #pista{font-size:13.5px; color:#fff; font-weight:700}
 
   h2.tit{font-size:clamp(27px, 2.5vw, 40px); line-height:1.04; margin-bottom:4px; letter-spacing:-.01em}
   h2.tit svg{overflow:visible}
@@ -66,7 +73,6 @@
   .stat b{display:block; font-size:46px; line-height:1; font-variant-numeric:tabular-nums}
   .stat b svg{overflow:visible}
   .stat > span{font-size:12px; font-weight:800; color:var(--tinta70)}
-  #mapaRuta{width:100%; height:auto; display:block; margin:10px 0 2px}
   #perfilCasa{width:100%; height:auto; display:block; margin-top:10px}
   .chip{display:inline-block; font-size:11.5px; font-weight:800; border:2px solid var(--tinta); border-radius:999px; padding:2px 10px; background:var(--toxo)}
   .chip.gris{background:var(--papel)}
@@ -79,10 +85,8 @@
   #listaPrep li{display:flex; align-items:center; gap:10px; border-bottom:2px dashed var(--tinta45); padding:6px 2px 9px; font-weight:800; font-size:16px}
   #listaPrep li .chip{margin-left:auto}
 
-  #s6 .folla{background:none; box-shadow:none; width:36vw; padding:0}
-  #s6 .folla::before{display:none}
-  #ghaGran{height:min(26vh, 230px); width:auto; display:block; margin:0 0 14px}
-  #s6 h2{font-size:clamp(30px, 3.8vw, 52px); line-height:1.02; margin-bottom:10px}
+    #ghaGran{height:min(26vh, 230px); width:auto; display:block; margin:0 0 14px}
+  #s6 h2{font-size:clamp(28px, 2.9vw, 42px); line-height:1.02; margin-bottom:10px}
   #s6 h2 svg{overflow:visible}
   #s6 p{font-size:17px; font-weight:600; color:var(--tinta70); margin-bottom:18px}
   #contados{font-size:14px; font-weight:800; padding:6px 0; display:inline-block; margin-bottom:14px}
@@ -92,40 +96,37 @@
   footer .pe{display:flex; gap:18px; flex-wrap:wrap; align-items:center; justify-content:space-between}
 
   #sen-gl{position:fixed; inset:0; z-index:1; display:none; pointer-events:none}
-  #sen-gl canvas{position:absolute; right:5vw; top:50%; width:min(48vw, 78vh); translate:0 -50%; border-radius:4px; box-shadow:var(--sombra)}
+  #sen-gl div{position:absolute; left:50%; top:50%; min-width:100vw; width:max(100vw, 90vh); translate:-50% -34%; filter:brightness(.55)}
 
   @media (max-width:700px){
     canvas#escena{touch-action:pan-y} /* up and down scrolls the page, sideways turns the model */
     .tela{min-height:auto; padding:22px 5vw}
-    #s0{min-height:40vh; align-items:flex-start; padding-top:14px; padding-bottom:30px}
-    main{margin-top:60vh}
-    #hero{max-width:100%}
-    #hero h1{font-size:clamp(34px, 9.4vw, 60px)}
-    #hero p.chapeu{font-size:15px; margin-bottom:16px}
+    #s0{min-height:100svh; padding-bottom:26px}
+    #hero{grid-template-columns:minmax(0,1fr); gap:14px}
+    #hero h1{font-size:clamp(30px, 10vw, 62px); grid-row:auto}
+    #hero p.chapeu{font-size:15.5px}
     .dir-esq, .dir-dir{justify-content:center}
-    /* text without a sheet gets its own ground, and every sheet leaves the model in view above it */
-    #s0, #s6{background:#E4EDF2}
-    #s6{margin-top:52vh; padding-top:26px}
-    #s1, #s2, #s3, #s4, #s5{padding-top:50vh}
+    /* every sheet leaves the hill in view above it */
+    #s1, #s2, #s3, #s4, #s5, #s6{padding-top:52vh}
     #s6 .folla{width:92vw}
-    #sen-gl canvas{right:auto; left:50%; top:calc(30vh + 24px); width:min(88vw, 50vh); translate:-50% -50%}
-    #barra{padding:4px 12px}
+    #barra{padding:10px 10px}
     #marca b{font-size:16px}
-    #marca{gap:6px}
-    #idiomas{gap:10px}
+    #marca{gap:6px; padding:9px 10px}
+    #idiomas{gap:9px; padding:0 9px}
     #idiomas a{font-size:12.5px; padding:12px 1px}
     .stat b{font-size:44px}
   }
-  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  @media (max-width:380px){ #marca b{font-size:14px} #idiomas a{font-size:11.5px} }
 </style>
 </head>
 <body>
 <canvas id="escena" tabindex="0" role="application"
-  aria-label="Maqueta tridimensional do relevo de Baiona. Use as frechas para xirar o modelo, máis e menos para achegalo."
+  aria-label="Vista aérea en 3D de Baiona. Usa as frechas para xirar arredor, máis e menos para achegarte."
   aria-describedby="axudaOrbita"></canvas>
-<p id="axudaOrbita" class="oculto">Frechas esquerda e dereita xiran a maqueta; arriba e abaixo inclínana; máis e menos achegan; Inicio devolve a vista.</p>
+<p id="axudaOrbita" class="oculto">Frechas esquerda e dereita xiran a vista; arriba e abaixo inclínana; máis e menos achegan; Inicio devolve a vista.</p>
 <div id="etiquetas" aria-hidden="true"></div>
-<div id="sen-gl" aria-hidden="true"></div>
+<div id="sen-gl" aria-hidden="true"><div></div></div>
+<div id="carga" role="status"><b>Erguendo o monte…</b><progress id="cargaBarra" max="1" value="0"></progress></div>
 
 <header id="barra">
   <a id="marca" href="#s0"><svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><!-- head profile path: SIMBOLO from kit/cartel.js (Direction C), copied with credit --><path fill="#F0683C" fill-rule="evenodd" d="M9.2 2.6C7.6 5 7.4 8.6 8.6 11.4C7.2 12.6 6.4 14.4 6.5 16.2C6.7 19.6 9.6 21.8 13.2 21.8C16 21.8 18.2 20.6 19.2 18.6C21 18.8 22.6 18 23.2 16.6C22.4 15.2 20.8 14.6 19.4 15C19 13 17.6 11.6 15.8 11C16.8 8 16.6 4.6 15.2 2.4C13 3.4 11.8 6.6 11.9 10.2C11.2 10.1 10.5 10.2 9.9 10.4C10.3 7.4 10.2 4.6 9.2 2.6Z M15.6 14.6A1.1 1.1 0 1 0 15.6 16.8A1.1 1.1 0 1 0 15.6 14.6Z"/></svg><b data-letras="anybody">ghamusinos</b></a>
@@ -139,13 +140,13 @@
   <section class="tela" id="s0" aria-label="Presentación">
     <div id="hero">
       <h1><span data-letras="anybody">Saímos á</span><span data-letras="anybody">caza de</span><span data-letras="anybody">ghamusinos.</span></h1>
-      <p class="chapeu">Rutas de senderismo e trail en Baiona que se poden voar antes de camiñalas. Esta é a maqueta de papel do monte: cada folla de cartón é unha curva de nivel.</p>
+      <p class="chapeu">Rutas de senderismo e trail en Baiona que se poden voar antes de camiñalas. O que ves é Baiona de verdade: o relevo, a foto aérea e cada casa no seu sitio.</p>
       <div class="accoes">
         <a id="voar" class="btn" href="02-maqueta-voo.html">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14c4-1 6-4 8-8 1 4 3 7 10 8-4 1-6 3-7 6-1-3-4-5-11-6Z"/></svg>
           Voar a ruta
         </a>
-        <span id="pista">Arrastra a maqueta para xirala</span>
+        <span id="pista">Arrastra para mirar arredor</span>
       </div>
     </div>
   </section>
@@ -165,8 +166,7 @@
         <div class="stat"><b data-letras="anybody" data-fixa>1 h 57</b><span>correndo a 6:00 min/km</span></div>
         <div class="stat"><b style="font-size:26px; line-height:1.35">Sen avaliar</b><span>dificultade técnica</span></div>
       </div>
-      <svg id="mapaRuta" viewBox="0 0 380 300" role="img" aria-label="Forma real da ruta sobre o cadrado do terreo"></svg>
-      <svg id="perfilCasa" viewBox="0 0 380 120" role="img" aria-label="Perfil real da ruta como corte da maqueta, con bandas de altitude e tipos de terreo"></svg>
+      <svg id="perfilCasa" viewBox="0 0 380 120" role="img" aria-label="Perfil real da ruta, con bandas de altitude e tipos de terreo"></svg>
       <p class="aviso">Calculado sobre camiños de OpenStreetMap, sen comprobar no monte. Non o uses para orientarte.</p>
     </div>
   </section>
@@ -196,7 +196,7 @@
   <section class="tela dir-dir" id="s5" aria-label="Rutas en preparación">
     <div class="folla">
       <h2 class="tit" data-letras="anybody">Aínda por voar</h2>
-      <p class="sub">Catro rutas máis agardan turno na mesa de traballo: sen datos aínda, só o nome e as ganas.</p>
+      <p class="sub">Catro rutas máis agardan turno: sen datos aínda, só o nome e as ganas.</p>
       <ul id="listaPrep">
         <li>Paseo do Monte Boi <span class="chip gris">En preparación</span></li>
         <li>Virxe da Rocha <span class="chip gris">En preparación</span></li>
@@ -208,9 +208,9 @@
 
   <section class="tela dir-esq" id="s6" aria-label="Peche">
     <div class="folla">
-      <canvas id="ghaGran" role="img" aria-label="Un ghamusino de papel, con orellas grandes e rabo longo, mirando de reollo"></canvas>
+      <canvas id="ghaGran" role="img" aria-label="Un ghamusino gravado, con orellas grandes e rabo longo, mirando de reollo"></canvas>
       <h2 data-letras="anybody">Aínda non viu ninguén un.</h2>
-      <p>Por iso hai que volver. A maqueta queda na mesa; o monte está alá fóra.</p>
+      <p>Por iso hai que volver. O mapa queda aquí; o monte está alá fóra.</p>
       <span id="contados">Ghamusinos vistos: 0</span><br>
       <a class="btn" href="02-maqueta-voo.html" style="background:var(--toxo); font-size:18px; padding:0 24px; min-height:54px">Voar a ruta</a>
     </div>
@@ -219,8 +219,8 @@
 
 <footer>
   <div class="pe">
-    <span><b>ghamusinos</b> · Baiona · feito con papel, cola e datos abertos</span>
-    <span>Terreo: Mapterhorn · Camiños: © OpenStreetMap</span>
+    <span><b>ghamusinos</b> · Baiona · feito con datos abertos e moitas costas</span>
+    <span>Terreo: Mapterhorn · Camiños: © OpenStreetMap · Ortofoto: PNOA 2023 CC-BY 4.0 scne.es · Alturas: Xunta de Galicia · Edificios: Catastro</span>
   </div>
 </footer>
 
@@ -368,85 +368,6 @@ function malla(partes, cores = {}) {
 }
 </script>
 <script>
-// Card terraces from a height grid, watertight by construction: each grid triangle is cut by the level lines,
-// so neighbours always share the same cut points. No contour chaining and no polygon filling.
-/** Gaussian blur, in cells, with clamped borders. */
-function suavizar(H, n, sigma) {
-  const r = Math.ceil(sigma * 2.5), w = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / (2 * sigma * sigma))), t = w.reduce((a, b) => a + b)
-  const paso = (A, dx, dy) => {
-    const B = new Float32Array(n * n)
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      let s = 0
-      for (let k = -r; k <= r; k++) s += w[k + r] * A[Math.min(n - 1, Math.max(0, j + k * dy)) * n + Math.min(n - 1, Math.max(0, i + k * dx))]
-      B[j * n + i] = s / t
-    }
-    return B
-  }
-  return paso(paso(H, 1, 0), 0, 1)
-}
-/** Height grid of size n sampled from `altura(x, y)` (0..1) and blurred: about 1.6 cells removes the 8-bit steps. */
-function grella(altura, n, sigma = 1.6) {
-  const H = new Float32Array(n * n)
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) H[j * n + i] = altura(i / (n - 1), j / (n - 1))
-  return suavizar(H, n, sigma)
-}
-/**
- * cotas: rising ground heights where a new sheet starts; cotas[0] is the coast. Sheet k has its top at altos[k].
- * Returns { tapas, muros }, triangles facing out (counter-clockwise from outside, y up, x and z 0..1 with z to the south):
- *   tapas: x, y, z, k            (normal is up)
- *   muros: x, y, z, nx, nz, k, v (v is 1 at the top edge and 0 at the foot; the smooth normal makes the curve look round)
- * The border of the square is open: draw the model's cut side separately with nivelEn().
- */
-function terrazas(H, n, cotas, altos, base = 0) {
-  const tapas = [], muros = [], g = 1 / (n - 1)
-  const grad = (x, z) => {
-    const h = (a, b) => { const i = Math.min(n - 1, Math.max(0, a)), j = Math.min(n - 1, Math.max(0, b)), i0 = Math.min(n - 2, i | 0), j0 = Math.min(n - 2, j | 0), u = i - i0, v = j - j0, k = j0 * n + i0; return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + n] * (1 - u) + H[k + n + 1] * u) * v }
-    const a = x * (n - 1), b = z * (n - 1), gx = h(a + 1, b) - h(a - 1, b), gz = h(a, b + 1) - h(a, b - 1), l = Math.hypot(gx, gz) || 1
-    return [-gx / l, -gz / l] // downhill
-  }
-  // Same two ends in the same order for both triangles that share an edge, so the cut point is bit for bit equal.
-  const corte = (p, q, c) => { if (p[0] > q[0] || (p[0] === q[0] && p[1] > q[1])) [p, q] = [q, p]; const t = (c - p[2]) / (q[2] - p[2]); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, c] }
-  const tri = (a, b, c) => {
-    const lo = Math.min(a[2], b[2], c[2]), hi = Math.max(a[2], b[2], c[2])
-    if (hi < cotas[0]) return
-    for (let k = 0; k < cotas.length; k++) {
-      const c0 = cotas[k], c1 = cotas[k + 1] ?? Infinity
-      if (c0 > hi) break
-      if (c1 <= lo) continue
-      // part of the triangle with c0 <= h < c1
-      let poli = [a, b, c]
-      for (const [lim, sobre] of [[c0, true], [c1, false]]) {
-        if (sobre ? lo >= lim : hi < lim) continue
-        const fóra = []
-        for (let i = 0; i < poli.length; i++) {
-          const p = poli[i], q = poli[(i + 1) % poli.length], dp = sobre ? p[2] >= lim : p[2] < lim, dq = sobre ? q[2] >= lim : q[2] < lim
-          if (dp) fóra.push(p)
-          if (dp !== dq) fóra.push(corte(p, q, lim))
-        }
-        poli = fóra
-      }
-      const y = altos[k]
-      for (let i = 1; i + 1 < poli.length; i++) for (const p of [poli[0], poli[i], poli[i + 1]]) tapas.push(p[0], y, p[1], k)
-      if (lo < c0) {
-        // the level line crosses here: one wall quad, from the point where the outline leaves the high side to where it returns
-        let sae, entra
-        for (const [p, q] of [[a, b], [b, c], [c, a]]) { const dp = p[2] >= c0, dq = q[2] >= c0; if (dp && !dq) sae = corte(p, q, c0); if (!dp && dq) entra = corte(p, q, c0) }
-        const y0 = k ? altos[k - 1] : base, s = grad(sae[0], sae[1]), e = grad(entra[0], entra[1])
-        const v = (p, m, alto) => muros.push(p[0], alto ? y : y0, p[1], m[0], m[1], k, alto)
-        v(sae, s, 1); v(sae, s, 0); v(entra, e, 0); v(sae, s, 1); v(entra, e, 0); v(entra, e, 1)
-      }
-    }
-  }
-  for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
-    const p = (a, b) => [(i + a) * g, (j + b) * g, H[(j + b) * n + i + a]], A = p(0, 0), B = p(1, 0), C = p(1, 1), D = p(0, 1)
-    if ((i + j) & 1) { tri(A, D, C); tri(A, C, B) } else { tri(A, D, B); tri(B, D, C) }
-  }
-  return { tapas: new Float32Array(tapas), muros: new Float32Array(muros) }
-}
-/** Top of the sheet at ground height h, or base under the coast. */
-const nivelEn = (h, cotas, altos, base = 0) => { let k = -1; while (k + 1 < cotas.length && h >= cotas[k + 1]) k++; return k < 0 ? base : altos[k] }
-</script>
-<script>
 // Prints the 3D models of modelos.js as flat ink shapes for the poster direction. Needs gl.js (V) and modelos.js.
 // const g = gravado(MODELOS.virxe, { alto: 300, tintas }); g.debuxar(ctx, x, y) puts the ground centre of the model at (x, y).
 // Print once and keep the result: it rasterises with a depth buffer, so it is not for every frame.
@@ -506,1114 +427,6 @@ function gravado(partes, { xiro = 0.6, picado = 0.2, alto = 200, tintas = {}, es
 }
 </script>
 <script>
-// Maqueta: shared WebGL architect's-model scene for boards 01 and 02.
-// Depends on kit/datos.js, kit/modelos.js, kit/terrazas.js and kit/gl.js. Uses kit/foto.js (FOTO) only if present.
-// Terraces come from kit/terrazas.js (watertight by construction): caps + walls per level line.
-// World units: metres. X east, Y up (height * EX), Z south. Origin = square centre. x,z of terrazas are 0..1.
-class Maqueta {
-  static EX = 2
-  static BASE = -9       // model bottom, metres
-  static LIFT = 3        // ribbon lift over the running-max sheet line, metres
-
-  constructor(canvas, opts = {}) {
-    this.canvas = canvas
-    this.gl = contexto(canvas)
-    if (!this.gl) return
-    const gl = this.gl
-    this.EX = Maqueta.EX
-    this.nG = opts.n ?? 256
-    this.S = opts.step ?? 20
-    this.lado = DATOS.lado; this.maxH = DATOS.max
-    this.baseY = -2 * this.EX                    // foot of the coast wall, world
-    this.cotas = [0.8]; this.altos = [0.42 * this.S * this.EX]
-    this.K = Math.ceil(this.maxH / this.S)
-    for (let k = 1; k <= this.K; k++) { this.cotas.push(k * this.S); this.altos.push(k * this.S * this.EX) }
-    const b = atob(DATOS.relevo), H0 = new Float32Array(b.length)
-    for (let i = 0; i < b.length; i++) H0[i] = (b.charCodeAt(i) / 255) * this.maxH
-    this.H0 = H0; this.n0 = DATOS.n
-    this.liña = DATOS.ruta.liña; this.paso = DATOS.ruta.paso; this.FIN = (this.liña.length - 1) * this.paso
-    this.H = grella((x, y) => this.alturaBases(x, y), this.nG, opts.sigma ?? 1.6)
-    this._cacheMalla = new Map()
-    this.ghaPiv = new Float32Array(40)
-    const T = terrazas(this.H, this.nG, this.cotas, this.altos, this.baseY)
-    this._buildLand(T)
-    this._buildSea()
-    this._buildProps()
-    this._buildRibbon()
-    this._buildGhamusino()
-    this._buildClouds()
-    this._buildTable()
-    this._buildFoto()
-    this.relTex = texturaRelevo(gl)
-    this.cam = { yaw: -0.62, pitch: 0.52, dist: 13000, tx: 0, ty: 260, tz: 0 }
-    this.vp = new Float32Array(16); this.eye = [0, 0, 0]
-    this._cloudPos = new Float32Array(16)
-    this.gha = null
-    this.fotoT = 0
-    this.ribW = 1
-    this.propK = 1
-    this.css = [1, 1]
-    this.deriv = !!gl.getExtension('OES_standard_derivatives')
-    this.tris = { land: this.trisLand || 0, props: this.trisProps || 0, foto: this.trisFoto || 0, rib: this.ribN / 3, sea: this.seaN / 3 }
-    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL)
-    gl.clearColor(0, 0, 0, 0)
-  }
-
-  // ---------- height field with flat pads under the landmarks ----------
-  rawAt(x, y) {
-    const n = this.n0, u = Math.min(Math.max(x, 0), 1) * (n - 1), v = Math.min(Math.max(y, 0), 1) * (n - 1)
-    const i = Math.min(u | 0, n - 2), j = Math.min(v | 0, n - 2), a = u - i, c = v - j, k = j * n + i, H = this.H0
-    return (H[k] * (1 - a) + H[k + 1] * a) * (1 - c) + (H[k + n] * (1 - a) + H[k + n + 1] * a) * c
-  }
-  alturaBases(x, y) {
-    let h = this.rawAt(x, y)
-    for (const p of this._padsList()) {
-      const d = Math.hypot(x - p.x, y - p.y) * this.lado
-      if (d > p.R + p.F) continue
-      const w = d <= p.R ? 1 : 1 - (d - p.R) / p.F
-      h += (p.z - h) * Math.min(1, w * 1.4)
-    }
-    return h
-  }
-  /** Where the landmark of a history point stands: beside the route, on the left of travel. */
-  sitio(p) {
-    const k = Math.min(this.liña.length - 2, Math.round(p.d / this.paso)), A = this.liña[k], B = this.liña[k + 1]
-    const dx = B[0] - A[0], dy = B[1] - A[1], l = (p.id === 'outeiro-dos-lameiros' ? 78 : 46) / this.lado / (Math.hypot(dx, dy) || 1)
-    return [p.x + dy * l, p.y - dx * l]
-  }
-  _padsList() {
-    if (this._pads) return this._pads
-    this._pads = DATOS.puntos.filter((q) => q.tipo === 'historia').map((p) => {
-      const k = Math.min(this.liña.length - 1, Math.round(p.d / this.paso))
-      const alt = this.liña[k][2], [x, y] = this.sitio(p)
-      return { x: (x + p.x) / 2, y: (y + p.y) / 2, z: Math.max(this.S, Math.round(alt / this.S) * this.S) + this.S * 0.3, R: p.id === 'outeiro-dos-lameiros' ? 135 : 85, F: 30 }
-    })
-    return this._pads
-  }
-  /** Bilinear height (metres) of the working grid. */
-  hAt(x, y) {
-    const n = this.nG, u = Math.min(Math.max(x, 0), 1) * (n - 1), v = Math.min(Math.max(y, 0), 1) * (n - 1)
-    const i = Math.min(u | 0, n - 2), j = Math.min(v | 0, n - 2), a = u - i, c = v - j, k = j * n + i, H = this.H
-    return (H[k] * (1 - a) + H[k + 1] * a) * (1 - c) + (H[k + n] * (1 - a) + H[k + n + 1] * a) * c
-  }
-  /** World Y of the sheet top under a height (base under the coast). */
-  nivel(h) { return nivelEn(h, this.cotas, this.altos, this.baseY) }
-  groundY(x, y) { return this.nivel(this.hAt(x, y)) }
-  wx(x) { return (x - 0.5) * this.lado }
-  wz(y) { return (y - 0.5) * this.lado }
-
-  static paint(m) {
-    const A = [
-      [0, 0.910, 0.847, 0.639], [70, 0.659, 0.804, 0.290], [150, 0.549, 0.761, 0.294],
-      [230, 0.373, 0.659, 0.306], [330, 0.247, 0.541, 0.298], [430, 0.322, 0.522, 0.361],
-      [500, 0.488, 0.431, 0.588], [560, 0.604, 0.510, 0.675], [610, 0.745, 0.726, 0.780],
-      [660, 0.808, 0.816, 0.844],
-    ]
-    m = Math.min(Math.max(m, 0), 660)
-    for (let k = 1; k < A.length; k++) if (m <= A[k][0] || k === A.length - 1) {
-      const t = (m - A[k - 1][0]) / (A[k][0] - A[k - 1][0]), a = A[k - 1], c = A[k]
-      return [a[1] + (c[1] - a[1]) * t, a[2] + (c[2] - a[2]) * t, a[3] + (c[3] - a[3]) * t]
-    }
-  }
-  /** Flat map of the real terrain in card colours with the route on it: what is shown without WebGL. */
-  static plano(lado = 768) {
-    const c = document.createElement('canvas'); c.width = c.height = lado
-    const x = c.getContext('2d')
-    x.fillStyle = '#1767A6'; x.fillRect(0, 0, lado, lado)
-    const p = lado / 256
-    for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
-      const h = altura((i + 0.5) / 256, (j + 0.5) / 256)
-      if (h > 0.8) { x.fillStyle = Maqueta.hex(Math.floor(h / 25) * 25 + 1); x.fillRect(i * p, j * p, p + 0.5, p + 0.5) }
-    }
-    x.lineJoin = x.lineCap = 'round'
-    for (const [cor, w] of [['#12303B', 9], ['#FFD21E', 5]]) {
-      x.strokeStyle = cor; x.lineWidth = w * lado / 768; x.beginPath()
-      for (const q of DATOS.ruta.liña) x.lineTo(q[0] * lado, q[1] * lado)
-      x.stroke()
-    }
-    return c
-  }
-  static hex(m) { const c = Maqueta.paint(m); return '#' + c.map((v) => Math.round(Math.min(1, v) * 255).toString(16).padStart(2, '0')).join('') }
-
-  // ---------- land from terrazas ----------
-  _buildLand(T) {
-    const EX = this.EX, lado = this.lado, S = this.S
-    const f = [] // pos3 nor3 col3 wall2(t, drop) lvl1 = 12
-    const core = (c) => [c[0] + (0.97 - c[0]) * 0.22, c[1] + (0.94 - c[1]) * 0.22, c[2] + (0.86 - c[2]) * 0.22]
-    const tap = T.tapas, mur = T.muros
-    for (let i = 0; i < tap.length; i += 4) {
-      const k = tap[i + 3], col = Maqueta.paint(this.altos[k] / EX)
-      f.push((tap[i] - 0.5) * lado, tap[i + 1], (tap[i + 2] - 0.5) * lado, 0, 1, 0, col[0], col[1], col[2], 1, 0, k)
-    }
-    for (let i = 0; i < mur.length; i += 7) {
-      const k = mur[i + 5], v = mur[i + 6]
-      const y0 = k > 0 ? this.altos[k - 1] : this.baseY
-      const drop = (this.altos[k] - y0) / EX
-      const col = core(Maqueta.paint(this.altos[k] / EX))
-      f.push((mur[i] - 0.5) * lado, mur[i + 1], (mur[i + 2] - 0.5) * lado, mur[i + 3], 0.10, mur[i + 4], col[0], col[1], col[2], v, drop, k)
-    }
-    // the four cut sides of the model, from the border rows of H
-    const n = this.nG, BASET = Maqueta.BASE * EX
-    const sideWall = (x1, z1, x2, z2, h1, h2, nrm) => {
-      const y1 = h1 > this.cotas[0] ? this.nivel(h1) : 0, y2 = h2 > this.cotas[0] ? this.nivel(h2) : 0
-      const sea = h1 <= this.cotas[0] && h2 <= this.cotas[0]
-      const col = sea ? [0.30, 0.52, 0.68] : core(Maqueta.paint((y1 + y2) / 2 / EX))
-      const d1 = (y1 - BASET) / EX, d2 = (y2 - BASET) / EX
-      const V = (x, z, y, t, d) => f.push(x, y, z, nrm[0], nrm[1], nrm[2], col[0], col[1], col[2], t, d, 0)
-      V(x1, z1, y1, 1, d1); V(x2, z2, y2, 1, d2); V(x2, z2, BASET, 0, d2)
-      V(x1, z1, y1, 1, d1); V(x2, z2, BASET, 0, d2); V(x1, z1, BASET, 0, d1)
-    }
-    const X = (i) => (i / (n - 1) - 0.5) * lado, Z = (j) => (j / (n - 1) - 0.5) * lado
-    for (let i = 0; i < n - 1; i++) {
-      sideWall(X(i), Z(0), X(i + 1), Z(0), this.H[i], this.H[i + 1], [0, 0, -1])
-      sideWall(X(i), Z(n - 1), X(i + 1), Z(n - 1), this.H[(n - 1) * n + i], this.H[(n - 1) * n + i + 1], [0, 0, 1])
-      sideWall(X(0), Z(i), X(0), Z(i + 1), this.H[i * n], this.H[(i + 1) * n], [-1, 0, 0])
-      sideWall(X(n - 1), Z(i), X(n - 1), Z(i + 1), this.H[i * n + n - 1], this.H[(i + 1) * n + n - 1], [1, 0, 0])
-    }
-    this.landBuf = this._mkBuf(f)
-    this.landN = f.length / 12
-    this.landFields = [['aPos', 3], ['aNor', 3], ['aCol', 3], ['aWall', 2], ['aLvl', 1]]
-    this.trisLand = f.length / 12 / 3
-  }
-
-  // ---------- sea: sheet + depth rings from terrazas on the blurred field ----------
-  _buildSea() {
-    const lado = this.lado, EX = this.EX
-    const f = [] // pos3 nor3 col3 foam1 = 10
-    const up = [0, 1, 0]
-    const h2 = lado / 2, deep = [0.090, 0.404, 0.651]
-    const quad = (p1, p2, p3, p4, col, foam) => {
-      for (const k of [0, 1, 2, 0, 2, 3]) {
-        const p = [p1, p2, p3, p4][k]
-        f.push(p[0], p[1], p[2], up[0], up[1], up[2], col[0], col[1], col[2], foam)
-      }
-    }
-    quad([-h2, -3, -h2], [-h2, -3, h2], [h2, -3, h2], [h2, -3, -h2], deep, 0)
-    this.seaPlaneN = f.length / 10
-    // depth rings follow the same coast: terrazas on the blurred field, low thresholds
-    const Hs = suavizar(this.H, this.nG, 5)
-    const cot2 = [0.4, 1.2, 2.6, 4.5], alt2 = [0.8, 1.6, 2.4, 3.2]
-    const T2 = terrazas(Hs, this.nG, cot2, alt2, -3)
-    const ringCol = [[0.117, 0.470, 0.686], [0.184, 0.561, 0.769], [0.486, 0.769, 0.863]]
-    const pushV = (x, z, y, col, foam) => f.push((x - 0.5) * lado, y, (z - 0.5) * lado, up[0], up[1], up[2], col[0], col[1], col[2], foam)
-    for (let i = 0; i < T2.tapas.length; i += 4) {
-      const k = T2.tapas[i + 3]
-      if (k > 2) continue
-      pushV(T2.tapas[i], T2.tapas[i + 2], T2.tapas[i + 1], ringCol[k], k === 2 ? 1 : 0)
-    }
-    for (let i = 0; i < T2.muros.length; i += 7) {
-      const k = T2.muros[i + 5]
-      if (k > 2) continue
-      const col = ringCol[k].map((v) => v * 0.8)
-      f.push((T2.muros[i] - 0.5) * lado, T2.muros[i + 1], (T2.muros[i + 2] - 0.5) * lado, T2.muros[i + 3], 0.2, T2.muros[i + 4], col[0], col[1], col[2], 0)
-    }
-    this.seaBuf = this._mkBuf(f)
-    this.seaN = f.length / 10
-    this.seaFields = [['aPos', 3], ['aNor', 3], ['aCol', 3], ['aFoam', 1]]
-  }
-
-  /** One soft shadow of the island on the table: blurred land mass, sampled with a sun offset. */
-  _bil(H, n, x, y) {
-    const u = Math.min(Math.max(x, 0), 1) * (n - 1), v = Math.min(Math.max(y, 0), 1) * (n - 1)
-    const i = Math.min(u | 0, n - 2), j = Math.min(v | 0, n - 2), a = u - i, c = v - j, k = j * n + i
-    return (H[k] * (1 - a) + H[k + 1] * a) * (1 - c) + (H[k + n] * (1 - a) + H[k + n + 1] * a) * c
-  }
-
-  // ---------- props from MODELOS ----------
-  _malla(nome, partes, cores) {
-    const key = nome + (cores ? JSON.stringify(cores) : '')
-    let m = this._cacheMalla.get(key)
-    if (!m) {
-      const arr = malla(partes, cores || {})
-      let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 1e9, maxZ = -1e9
-      for (let k = 0; k < arr.length; k += 9) {
-        minX = Math.min(minX, arr[k]); maxX = Math.max(maxX, arr[k])
-        minY = Math.min(minY, arr[k + 1]); maxY = Math.max(maxY, arr[k + 1])
-        minZ = Math.min(minZ, arr[k + 2]); maxZ = Math.max(maxZ, arr[k + 2])
-      }
-      m = { arr, minX, maxX, minY, maxY, minZ, maxZ }
-      this._cacheMalla.set(key, m)
-    }
-    return m
-  }
-  _put(f, m, { X, Y, Z, yaw = 0, ph = 0.5, target = 10, ex = 1, fit = 'h', leg = [-99, -99] }) {
-    let s = fit === 'w' ? target / Math.max(1e-6, m.maxX - m.minX) : target / Math.max(1e-6, m.maxY - m.minY)
-    if (fit === 'w' && (m.maxZ - m.minZ) > (m.maxX - m.minX)) { yaw += Math.PI / 2; s = target / (m.maxZ - m.minZ) }
-    const c = Math.cos(yaw), sn = Math.sin(yaw)
-    const a = m.arr
-    for (let t = 0; t < a.length; t += 9) {
-      const lx = a[t] * s, ly = (a[t + 1] - m.minY) * s, lz = a[t + 2] * s
-      const nx = a[t + 3], ny = a[t + 4], nz = a[t + 5]
-      f.push(X + lx * c - lz * sn, Y + ly, Z + lx * sn + lz * c,
-        nx * c - nz * sn, ny, nx * sn + nz * c,
-        a[t + 6], a[t + 7], a[t + 8], X, Y, Z, ex, ph, leg[0], leg[1])
-    }
-  }
-
-  _buildProps() {
-    const EX = this.EX, EPS = Maqueta.EPS, lado = this.lado
-    const fP = [], fL = []
-    const rnd = (() => { let s = 20240607; return () => (s = (s * 16807) % 2147483647) / 2147483647 })()
-    const dens = (typeof innerWidth === 'undefined' || innerWidth >= 700) ? 1 : 0.3
-    const disc = (f, cx, cz, y, r, ph) => {
-      const col = [0.16, 0.26, 0.22], ox = 0.3 * r, oz = 0.34 * r
-      for (let k = 0; k < 6; k++) {
-        const a1 = (k / 6) * Math.PI * 2, a2 = ((k + 1) / 6) * Math.PI * 2
-        for (const p of [[cx + ox, y, cz + oz], [cx + ox + Math.cos(a1) * r, y, cz + oz + Math.sin(a1) * r * 0.85], [cx + ox + Math.cos(a2) * r, y, cz + oz + Math.sin(a2) * r * 0.85]])
-          f.push(p[0], p[1], p[2], 0, 1, 0, col[0], col[1], col[2], cx, y, cz, 1, ph, -99, -99)
-      }
-    }
-    const nm = 210, rm = new Uint8Array(nm * nm)
-    for (const [x, y] of this.liña) {
-      const gi = Math.round(x * (nm - 1)), gj = Math.round(y * (nm - 1))
-      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-        const ii = gi + di, jj = gj + dj
-        if (ii >= 0 && ii < nm && jj >= 0 && jj < nm) rm[jj * nm + ii] = 1
-      }
-    }
-    const onRoute = (x, y) => {
-      const ii = Math.round(x * (nm - 1)), jj = Math.round(y * (nm - 1))
-      return ii < 0 || ii >= nm || jj < 0 || jj >= nm ? 1 : rm[jj * nm + ii]
-    }
-    const slope = (x, y) => { const e = 0.006; return Math.max(Math.abs(this.hAt(x + e, y) - this.hAt(x - e, y)), Math.abs(this.hAt(x, y + e) - this.hAt(x, y - e))) / (2 * e * lado) }
-    const groundOf = (x, y) => { const h = this.hAt(x, y); return h <= this.cotas[0] ? null : this.nivel(h) + 0.4 }
-    const grove = (x, y) => 0.7 + 0.3 * Math.max(0, Math.sin(x * 21.7) * Math.sin(y * 17.3 + 1.2) * 0.5 + 0.5 + 0.5 * Math.sin((x + y) * 9.1))
-    const PINO = [{ pino: [0.20, 0.50, 0.30] }, { pino: [0.26, 0.56, 0.34] }, { pino: [0.17, 0.45, 0.27] }]
-    const ARBORE = [{ folla: [0.42, 0.68, 0.34] }, { folla: [0.36, 0.62, 0.30] }, { folla: [0.48, 0.72, 0.36] }]
-    const G = Math.round(74 * (dens === 1 ? 1 : 0.7))
-    for (let jj = 0; jj < G; jj++) for (let ii = 0; ii < G; ii++) {
-      const x = (ii + 0.15 + rnd() * 0.7) / G, y = (jj + 0.15 + rnd() * 0.7) / G
-      const h = this.hAt(x, y)
-      if (h < 26 || h > 548 || onRoute(x, y) || slope(x, y) > 0.9) continue
-      if (this._padsList().some((q) => Math.hypot(x - q.x, y - q.y) * lado < q.R + 60)) continue
-      const townD = Math.hypot(x - 0.52458, y - 0.2354) * lado
-      let p = (h < 95 ? 0.2 : h < 430 ? 0.9 : h < 520 ? 0.5 : 0.05) * grove(x, y)
-      if (townD < 340) p *= 0.10
-      if (rnd() > p * dens) continue
-      const gy = groundOf(x, y); if (gy === null) continue
-      const X0 = this.wx(x), Z0 = this.wz(y), ph = (x * 7.3 + y * 11.1) % 1
-      if (h > 250 ? rnd() < 0.82 : rnd() < 0.38) {
-        const m = this._malla('pino', MODELOS.pino, PINO[(rnd() * 3) | 0])
-        const target = 20 + rnd() * 12
-        disc(fP, X0, Z0, gy + 0.2, target * 0.16, ph)
-        this._put(fP, m, { X: X0, Y: gy, Z: Z0, yaw: rnd() * 6.28, ph, target, ex: 2.5 })
-      } else {
-        const m = this._malla('arb', MODELOS.arbore, ARBORE[(rnd() * 3) | 0])
-        const target = 12 + rnd() * 7
-        disc(fP, X0, Z0, gy + 0.2, target * 0.2, ph)
-        this._put(fP, m, { X: X0, Y: gy, Z: Z0, yaw: rnd() * 6.28, ph, target, ex: 2.5 })
-      }
-    }
-    const CASAS = [{ tella: [0.941, 0.408, 0.235] }, { tella: [0.847, 0.349, 0.196] }, { branco: [0.929, 0.906, 0.847] }]
-    const casa = (x, y, yawBase) => {
-      const gy = groundOf(x, y)
-      if (gy === null || this.hAt(x, y) < 4 || onRoute(x, y)) return
-      const target = 7.5 + rnd() * 3.5
-      const m = this._malla('casa', MODELOS.casa, CASAS[(rnd() * 3) | 0])
-      disc(fP, this.wx(x), this.wz(y), gy + 0.2, target * 0.6, 0.999)
-      this._put(fP, m, { X: this.wx(x), Y: gy, Z: this.wz(y), yaw: yawBase + (rnd() - 0.5) * 0.7, ph: 0.999, target, ex: 5 })
-    }
-    const LI = this.liña, tramos = DATOS.tramos
-    for (let k = 1; k < LI.length - 1; k++) {
-      const d = k * this.paso
-      const tipo = (tramos.find((t2) => d <= t2.ata) ?? tramos.at(-1)).tipo
-      if (tipo !== 'urbano' || rnd() > 0.5 * dens) continue
-      const [x, y] = LI[k], nx = LI[k + 1], pv = LI[k - 1]
-      const dx = nx[0] - pv[0], dy = nx[1] - pv[1], L = Math.hypot(dx, dy) || 1
-      const side = rnd() < 0.5 ? 1 : -1, off = (16 + rnd() * 26) / lado
-      casa(x + (-dy / L) * off * side + (rnd() - 0.5) * 0.003, y + (dx / L) * off * side + (rnd() - 0.5) * 0.003, Math.atan2(-dy, dx) + (side > 0 ? 0 : Math.PI))
-    }
-    for (let k = 0; k < Math.round(90 * dens); k++) {
-      const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 0.033
-      casa(0.52458 + Math.cos(a) * r, 0.2354 + Math.sin(a) * r, rnd() * 6.28)
-    }
-    { // Monterreal
-      const cx = 0.52753, cy = 0.14544, N = 13, pts = []
-      for (let k = 0; k < N; k++) {
-        const a = (k / N) * Math.PI * 2 + 0.22, r = (148 + rnd() * 58) / lado
-        const x = cx + Math.cos(a) * r * 1.22, y = cy + Math.sin(a) * r
-        if (this.hAt(x, y) < 2.5) continue
-        pts.push([x, y])
-      }
-      const mMuro = this._malla('muro', MODELOS.muro), mTorre = this._malla('torre', MODELOS.torre)
-      for (let k = 0; k < pts.length; k++) {
-        const A = pts[k], B = pts[(k + 1) % pts.length]
-        if (this.hAt(A[0], A[1]) < 2.5 || this.hAt(B[0], B[1]) < 2.5) continue
-        const X1 = this.wx(A[0]), Z1 = this.wz(A[1]), X2 = this.wx(B[0]), Z2 = this.wz(B[1])
-        const Lw = Math.hypot(X2 - X1, Z2 - Z1), yaw = Math.atan2(Z2 - Z1, X2 - X1)
-        const sProbe = 9 / Math.max(0.1, mMuro.maxY - mMuro.minY)
-        const lenProbe = sProbe * Math.max(mMuro.maxX - mMuro.minX, mMuro.maxZ - mMuro.minZ)
-        const tiles = Math.max(1, Math.round(Lw / Math.max(1, lenProbe * 0.9)))
-        for (let t2 = 0; t2 < tiles; t2++) {
-          const fr = (t2 + 0.5) / tiles
-          const x = A[0] + (B[0] - A[0]) * fr, y = A[1] + (B[1] - A[1]) * fr
-          const gy = groundOf(x, y); if (gy === null) continue
-          this._put(fL, mMuro, { X: this.wx(x), Y: gy, Z: this.wz(y), yaw, ph: 0.999, target: Lw / tiles, fit: 'w', ex: 2 })
-        }
-        if (k % 4 === 0) {
-          const gy = groundOf(A[0], A[1]); if (gy === null) continue
-          disc(fL, this.wx(A[0]), this.wz(A[1]), gy + 0.2, 9, 0.999)
-          this._put(fL, mTorre, { X: this.wx(A[0]), Y: gy, Z: this.wz(A[1]), yaw: yaw + 0.4, ph: 0.999, target: 17, ex: 5 })
-        }
-      }
-    }
-    const landmark = (nome, partes, id, target, yaw, cores, ex) => {
-      const [px, py] = this.sitio(DATOS.puntos.find((p) => p.id === id))
-      const gy = groundOf(px, py); if (gy === null) return null
-      const m = this._malla(nome, partes, cores)
-      disc(fL, this.wx(px), this.wz(py), gy + 0.2, target * 0.22, 0.998)
-      this._put(fL, m, { X: this.wx(px), Y: gy, Z: this.wz(py), yaw, ph: 0.998, target, ex })
-      return m
-    }
-    { const x = 0.4399, y = 0.2038; landmark('virxe', MODELOS.virxe, 'virxe-da-rocha', 17, Math.atan2(-(0.10 - y), 0.42 - x), { branco: [0.96, 0.952, 0.91], granito: [0.93, 0.925, 0.89], granito_claro: [0.97, 0.965, 0.93] }, 10) }
-    
-    landmark('cruceiro', MODELOS.cruceiro, 'santisima-trindade', 8.5, 0.5, null, 14)
-    {
-      
-      const [px, py] = this.sitio(DATOS.puntos.find((p) => p.id === 'outeiro-dos-lameiros'))
-      const mP = landmark('petro', MODELOS.petro, 'outeiro-dos-lameiros', 6.5, -0.4, { granito: [0.60, 0.585, 0.58] }, 8)
-      if (mP) this._engrave(fL, mP, this.wx(px), this.wz(py), px, py, 6.5, -0.4, 8)
-      const mPen = this._malla('penedo', MODELOS.penedo, { granito: [0.60, 0.585, 0.58] })
-      for (let k = 0; k < 9; k++) {
-        const a = rnd() * Math.PI * 2, r = (62 + rnd() * 60) / lado
-        const qx = px + Math.cos(a) * r, qy = py + Math.sin(a) * r
-        const gy = groundOf(qx, qy); if (gy === null) continue
-        const target = 2.6 + rnd() * 4.6
-        disc(fL, this.wx(qx), this.wz(qy), gy + 0.2, target * 0.5, 0.997)
-        this._put(fL, mPen, { X: this.wx(qx), Y: gy, Z: this.wz(qy), yaw: rnd() * 6.28, ph: 0.997, target, ex: 3 })
-      }
-    }
-    { const mF = this._malla('fonte', MODELOS.fonte)
-      for (const p of DATOS.puntos.filter((q) => q.tipo === 'auga')) {
-        const k = Math.min(LI.length - 2, Math.round(p.d / this.paso))
-        const A = LI[k], B = LI[k + 1]
-        const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1
-        const side = rnd() < 0.5 ? 1 : -1, off = 14 / lado
-        const px = p.x + (-dy / L) * off * side, py = p.y + (dx / L) * off * side
-        const gy = groundOf(px, py); if (gy === null) continue
-        this._put(fL, mF, { X: this.wx(px), Y: gy, Z: this.wz(py), yaw: Math.atan2(-dy, dx), ph: 0.998, target: 3.2, ex: 2 })
-      } }
-    { const mD = this._malla('dorna', MODELOS.dorna)
-      for (const [x0, y0] of [[0.452, 0.128], [0.471, 0.111], [0.431, 0.164], [0.490, 0.100], [0.461, 0.146]]) {
-        let x = x0, y = y0
-        if (this.hAt(x, y) > EPS) { x += 0.013; y += 0.009 }
-        if (this.hAt(x, y) > EPS) continue
-        this._put(fP, mD, { X: this.wx(x), Y: 0.6, Z: this.wz(y), yaw: rnd() * 6.28, ph: 0.995, target: 7.5, ex: 8 })
-      } }
-    this.propBuf = this._mkBuf(fP); this.propN = fP.length / 16
-    this.lmBuf = this._mkBuf(fL); this.lmN = fL.length / 16
-    this.propFields = [['aPos', 3], ['aNor', 3], ['aCol', 3], ['aBase', 3], ['aEx', 1], ['aPh', 1], ['aLeg', 2]]
-    this.trisProps = (fP.length + fL.length) / 16 / 3
-  }
-
-  _engrave(f, m, X0, Z0, px, py, target, yaw, ex) {
-    const EX = this.EX, gy = this.groundY(px, py)
-    const s = target / Math.max(1e-6, m.maxY - m.minY) // same base scale as _put; the shader applies aEx to both
-    const c = Math.cos(yaw), sn = Math.sin(yaw)
-    let cx = 0, cy2 = 0, cz = 0, nx = 0, ny = 0, nz = 0, cnt = 0
-    const a = m.arr
-    for (let t = 0; t < a.length; t += 9) {
-      if (Math.abs(a[t + 4] - 0.978) > 0.008) continue // only the flat face, cut at 12 degrees
-      const lx = a[t] * s, ly = (a[t + 1] - m.minY) * s, lz = a[t + 2] * s
-      cx += X0 + lx * c - lz * sn; cy2 += gy + ly; cz += Z0 + lx * sn + lz * c
-      nx += a[t + 3] * c - a[t + 5] * sn; ny += a[t + 4]; nz += a[t + 3] * sn + a[t + 5] * c
-      cnt++
-    }
-    if (!cnt) return
-    cx /= cnt; cy2 /= cnt; cz /= cnt
-    const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl
-    cy2 += 0.3 * EX
-    let ax = [1, 0, 0]
-    if (Math.abs(nx) > 0.8) ax = [0, 0, 1]
-    const u = V.norm([ax[1] * nz - ax[2] * ny, ax[2] * nx - ax[0] * nz, ax[0] * ny - ax[1] * nx])
-    const v = [ny * u[2] - nz * u[1], nz * u[0] - nx * u[2], nx * u[1] - ny * u[0]]
-    const INK = [0.30, 0.32, 0.36]
-    const P = (du, dv) => [cx + u[0] * du + v[0] * dv, cy2 + u[1] * du + v[1] * dv, cz + u[2] * du + v[2] * dv]
-    const bar = (du, dv, len, wid, ang) => {
-      const ca = Math.cos(ang), sa = Math.sin(ang), hw = wid / 2
-      const p1 = P(du - ca * len / 2 + sa * hw, dv - sa * len / 2 - ca * hw)
-      const p2 = P(du + ca * len / 2 + sa * hw, dv + sa * len / 2 - ca * hw)
-      const p3 = P(du + ca * len / 2 - sa * hw, dv + sa * len / 2 + ca * hw)
-      const p4 = P(du - ca * len / 2 - sa * hw, dv - sa * len / 2 + ca * hw)
-      for (const k of [0, 1, 2, 0, 2, 3]) {
-        const p = [p1, p2, p3, p4][k]
-        f.push(p[0], p[1], p[2], nx, ny, nz, INK[0], INK[1], INK[2], X0, gy, Z0, ex, 0.997, -99, -99)
-      }
-    }
-    const ring = (du, dv, r, wid) => {
-      const N = 26
-      for (let k = 0; k < N; k++) {
-        const a1 = (k / N) * Math.PI * 2, a2 = ((k + 1) / N) * Math.PI * 2
-        bar(du + Math.cos((a1 + a2) / 2) * r, dv + Math.sin((a1 + a2) / 2) * r, 2 * Math.PI * r / N * 1.12, wid, (a1 + a2) / 2 + Math.PI / 2)
-      }
-    }
-    const R = (m.maxX - m.minX) * s * 0.40
-    ring(-R * 0.42, -R * 0.12, R * 0.12, 0.5); ring(-R * 0.42, -R * 0.12, R * 0.22, 0.5); ring(-R * 0.42, -R * 0.12, R * 0.32, 0.5)
-    bar(-R * 0.42, -R * 0.12, 1, 1, 0); bar(-R * 0.20, -R * 0.02, R * 0.42, 0.5, 0.42)
-    // a small herd walking one way: back and neck, four legs, tail, antlers
-    const cervo = (x, y, k) => {
-      const t = (dx, dy, len, ang, w = 0.55) => bar(x + dx * k, y + dy * k, len * k, w, ang)
-      t(0, 0, 0.34, 0.05, 0.8); t(0.20, 0.08, 0.16, 0.9, 0.7); t(0.28, 0.14, 0.09, -0.25)
-      for (const lx of [-0.14, -0.08, 0.09, 0.15]) t(lx, -0.10, 0.17, Math.PI / 2 + lx * 0.7)
-      t(-0.19, 0.03, 0.07, 2.4); t(0.24, 0.24, 0.15, 1.25, 0.4); t(0.29, 0.24, 0.08, 0.5, 0.35); t(0.21, 0.27, 0.08, 2.3, 0.35)
-    }
-    cervo(R * 0.16, R * 0.30, R * 0.95); cervo(R * 0.52, R * 0.04, R * 0.8); cervo(R * 0.12, -R * 0.26, R * 0.75); cervo(R * 0.50, -R * 0.38, R * 0.55); cervo(-R * 0.30, R * 0.42, R * 0.55)
-  }
-
-  // ---------- ghamusino ----------
-  _buildGhamusino() {
-    const GJ = {
-      corpo: [0, -1], barriga: [0, -1], cabeza: [7, -1], nariz: [7, -1], ollos: [7, -1], cellas: [7, -1], cornos: [7, -1],
-      orella_e: [8, 7], orella_d: [9, 7], pata_de: [1, -1], pata_dd: [2, -1], pata_te: [3, -1], pata_td: [4, -1],
-      rabo: [5, -1], borla: [6, 5],
-    }
-    const f = []
-    for (const nome of Object.keys(GJ)) {
-      const partes = GHAMUSINO[nome]
-      if (!partes) continue
-      const m = this._malla('gha.' + nome, partes)
-      const a = m.arr, leg = GJ[nome]
-      for (let t = 0; t < a.length; t += 9)
-        f.push(a[t], a[t + 1], a[t + 2], a[t + 3], a[t + 4], a[t + 5], a[t + 6], a[t + 7], a[t + 8], 0, 0, 0, 1, 0.93, leg[0], leg[1])
-    }
-    this.ghaBuf = this._mkBuf(f)
-    this.ghaN = f.length / 16
-    this.ghaFields = [['aPos', 3], ['aNor', 3], ['aCol', 3], ['aBase', 3], ['aEx', 1], ['aPh', 1], ['aLeg', 2]]
-    const P = PIVOTES
-    this.pivBase = [[0, 0, 0], P.pata_de, P.pata_dd, P.pata_te, P.pata_td, P.rabo, [-0.87, 1.60, 0], P.cabeza, P.orella_e, P.orella_d]
-    for (let k = 0; k < 10; k++) {
-      this.ghaPiv[k * 4] = this.pivBase[k][0]; this.ghaPiv[k * 4 + 1] = this.pivBase[k][1]
-      this.ghaPiv[k * 4 + 2] = this.pivBase[k][2]; this.ghaPiv[k * 4 + 3] = 0
-    }
-  }
-  setGhamusino(d, visible, ph = 0, slope = 0, scale = 10) {
-    this.gha = { d: Math.min(Math.max(d, 0), this.FIN), visible, ph, slope, scale }
-    const pv = this.ghaPiv, mov = visible ? 1 : 0
-    const A = 0.52 * mov
-    const s1 = Math.sin(ph), s2 = Math.sin(ph + Math.PI)
-    pv[1 * 4 + 3] = s1 * A; pv[4 * 4 + 3] = s1 * A
-    pv[2 * 4 + 3] = s2 * A; pv[3 * 4 + 3] = s2 * A
-    pv[7 * 4 + 3] = 0.05 + 0.09 * Math.sin(ph * 0.5 + 0.8) * mov
-    pv[8 * 4 + 3] = 0.20 + 0.34 * Math.sin(ph * 0.5 - 0.7) * mov
-    pv[9 * 4 + 3] = 0.20 + 0.34 * Math.sin(ph * 0.5 - 1.0) * mov
-    pv[5 * 4 + 3] = 0.10 + 0.30 * Math.sin(ph * 0.5 - 1.2) * mov
-    pv[6 * 4 + 3] = 0.42 * Math.sin(ph * 0.5 - 2.0) * mov
-  }
-
-  // ---------- ribbon: Catmull-Rom plan curve, smoothed running-max height, mitred joints ----------
-  _buildRibbon() {
-    const EX = this.EX, S = this.S, lado = this.lado
-    const f = [] // aC3 aL2 aSgn1 aDrop1 aY2 1 aS1 aCol3 = 12
-    const GOR = [1.0, 0.824, 0.118], SIDE = [0.60, 0.47, 0.06]
-    const half = 12.5, drop = (S * 1.5 + 4)
-    this.ribDrop = drop * EX
-    const emit = (cx, cz, y, lat, sgn, dr, y2, s, col) =>
-      f.push(cx, y, cz, lat[0], lat[1], sgn, dr, y2, s, col[0], col[1], col[2])
-    // Catmull-Rom through the route points, resampled every ~8 m
-    const CP = this.liña.map((p) => [(p[0] - 0.5) * lado, (p[1] - 0.5) * lado])
-    const cr = (p0, p1, p2, p3, t) => {
-      const t2 = t * t, t3 = t2 * t
-      return [
-        0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
-        0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3),
-      ]
-    }
-    const raw = [], ds = [] // ds is the route distance used by the profile, not the length of the drawn curve
-    for (let i = 0; i < CP.length - 1; i++) {
-      const p0 = CP[Math.max(0, i - 1)], p1 = CP[i], p2 = CP[i + 1], p3 = CP[Math.min(CP.length - 1, i + 2)]
-      const len = Math.hypot(p2[0] - p1[0], p2[1] - p1[1])
-      const m = Math.max(2, Math.round(len / 8))
-      for (let k = 0; k < m; k++) { raw.push(cr(p0, p1, p2, p3, k / m)); ds.push((i + k / m) * this.paso) }
-    }
-    raw.push(CP.at(-1)); ds.push(this.FIN)
-    // smoothed direction
-    const win = Math.max(2, Math.round(60 / 8 / 2))
-    const sm = (arr) => arr.map((_, i) => {
-      let s = 0, c = 0
-      for (let k = -win; k <= win; k++) { const j = Math.min(arr.length - 1, Math.max(0, i + k)); s += arr[j]; c++ }
-      return s / c
-    })
-    const dirX = sm(raw.map((p, i) => (raw[Math.min(raw.length - 1, i + 1)][0] - raw[Math.max(0, i - 1)][0])))
-    const dirY = sm(raw.map((p, i) => (raw[Math.min(raw.length - 1, i + 1)][1] - raw[Math.max(0, i - 1)][1])))
-    // highest sheet under the whole width of the ribbon, so the uphill edge never sinks
-    const nivM = raw.map((p, i) => {
-      const L = Math.hypot(dirX[i], dirY[i]) || 1
-      return Math.max(...[-22, -11, 0, 11, 22].map((o) => this.nivel(this.hAt((p[0] - dirY[i] / L * o) / lado + 0.5, (p[1] + dirX[i] / L * o) / lado + 0.5)))) / EX
-    })
-    const runMax = nivM.map((_, i) => { let m = 0; for (let k = -win; k <= win; k++) m = Math.max(m, nivM[Math.min(nivM.length - 1, Math.max(0, i + k))]); return m })
-    const runMaxSm = sm(runMax)
-    const hSm = sm(raw.map((p) => this.hAt(p[0] / lado + 0.5, p[1] / lado + 0.5)))
-    const samples = raw.map((p, i) => {
-      const L = Math.hypot(dirX[i], dirY[i]) || 1
-      const dx = dirX[i] / L, dy = dirY[i] / L
-      return { d: ds[i], x: p[0] / lado + 0.5, y: p[1] / lado + 0.5, dx, dy, yC: (runMaxSm[i] + Maqueta.LIFT) * EX, yF: (hSm[i] + 4) * EX }
-    })
-    this.samples = samples
-    // mitred lateral offsets, constant width
-    for (let i = 0; i < samples.length; i++) {
-      const a = samples[Math.max(0, i - 1)], b = samples[Math.min(samples.length - 1, i + 1)]
-      const p1 = [-a.dy, a.dx], p2 = [-b.dy, b.dx]
-      let mx = p1[0] + p2[0], my = p1[1] + p2[1]
-      const ML = Math.hypot(mx, my)
-      if (ML < 1e-4) { mx = p1[0]; my = p1[1] } else { mx /= ML; my /= ML }
-      const sc = 1 / Math.max(0.4, mx * p1[0] + my * p1[1])
-      samples[i].lat = [mx * half * Math.min(sc, 2.6), my * half * Math.min(sc, 2.6)]
-    }
-    for (let k = 0; k < samples.length - 1; k++) {
-      const A = samples[k], B = samples[k + 1]
-      const PX = this.wx(A.x), PZ = this.wz(A.y), QX = this.wx(B.x), QZ = this.wz(B.y)
-      emit(PX, PZ, A.yC, A.lat, -1, 0, A.yF, A.d, GOR); emit(PX, PZ, A.yC, A.lat, 1, 0, A.yF, A.d, GOR); emit(QX, QZ, B.yC, B.lat, 1, 0, B.yF, B.d, GOR)
-      emit(PX, PZ, A.yC, A.lat, -1, 0, A.yF, A.d, GOR); emit(QX, QZ, B.yC, B.lat, 1, 0, B.yF, B.d, GOR); emit(QX, QZ, B.yC, B.lat, -1, 0, B.yF, B.d, GOR)
-      emit(PX, PZ, A.yC, A.lat, -1, 1, A.yF, A.d, SIDE); emit(QX, QZ, B.yC, B.lat, -1, 1, B.yF, B.d, SIDE); emit(QX, QZ, B.yC, B.lat, -1, 0, B.yF, B.d, SIDE)
-      emit(PX, PZ, A.yC, A.lat, -1, 1, A.yF, A.d, SIDE); emit(QX, QZ, B.yC, B.lat, -1, 0, B.yF, B.d, SIDE); emit(PX, PZ, A.yC, A.lat, -1, 0, A.yF, A.d, SIDE)
-      emit(PX, PZ, A.yC, A.lat, 1, 1, A.yF, A.d, SIDE); emit(QX, QZ, B.yC, B.lat, 1, 0, B.yF, B.d, SIDE); emit(QX, QZ, B.yC, B.lat, 1, 1, B.yF, B.d, SIDE)
-      emit(PX, PZ, A.yC, A.lat, 1, 1, A.yF, A.d, SIDE); emit(PX, PZ, A.yC, A.lat, 1, 0, A.yF, A.d, SIDE); emit(QX, QZ, B.yC, B.lat, 1, 0, B.yF, B.d, SIDE)
-    }
-    // signposts
-    const POST = [0.44, 0.36, 0.28], PAPER = [0.97, 0.965, 0.93]
-    for (const p of DATOS.puntos) {
-      let bi = 0
-      for (let i = 0; i < samples.length; i++) if (Math.abs(samples[i].d - p.d) < Math.abs(samples[bi].d - p.d)) bi = i
-      const A = samples[bi]
-      const sideS = (A.dx * (p.y - A.y) - A.dy * (p.x - A.x)) > 0 ? -1 : 1
-      const ox = -A.dy * sideS * 18 / lado, oy = A.dx * sideS * 18 / lado
-      const sx = A.x + ox, sy = A.y + oy
-      const h = this.hAt(sx, sy)
-      const gy = (h <= this.cotas[0] ? 0.3 : this.nivel(h)) + 0.4, ga = (h + 2) * EX
-      const X0 = this.wx(sx), Z0 = this.wz(sy)
-      const c = Math.cos(Math.atan2(-A.dy, A.dx)), sn = Math.sin(Math.atan2(-A.dy, A.dx))
-      const R = (lx, lz, y) => [X0 + lx * c - lz * sn, y, Z0 + lx * sn + lz * c]
-      const s = p.d + 25
-      const h1 = 9, w = 0.3
-      const box = (p1, p2, p3, p4, col) => {
-        for (const q of [p1, p2, p3, p1, p3, p4]) emit(q[0], q[2], q[1], [0, 0], 0, 0, q[1], s, col)
-      }
-      const corners = [[-w, -w], [w, -w], [w, w], [-w, w]]
-      for (let e2 = 0; e2 < 4; e2++) {
-        const cA = corners[e2], cB = corners[(e2 + 1) % 4]
-        box(R(cA[0], cA[1], gy), R(cB[0], cB[1], gy), R(cB[0], cB[1], gy + h1), R(cA[0], cA[1], gy + h1), POST)
-      }
-      const dot = p.tipo === 'auga' ? [0.18, 0.56, 0.77] : [1.0, 0.824, 0.118]
-      const pw = 3.4, ph2 = 2.4, cy = gy + h1 + ph2
-      for (const sgn of [1, -1]) {
-        const Q = (lx, ly) => R(lx, 0.5 * sgn, cy + ly)
-        box(Q(-pw, -ph2), Q(pw, -ph2), Q(pw, ph2), Q(-pw, ph2), PAPER)
-        const mark = (du, dv, r) => box(Q(du - r, dv - r), Q(du + r, dv - r), Q(du + r, dv + r), Q(du - r, dv + r), dot)
-        if (p.tipo === 'auga') mark(0, 0, 0.95)
-        else { mark(-1.3, 0, 0.55); mark(0.55, 0.5, 0.55); mark(0.55, -0.6, 0.55) }
-      }
-    }
-    this.ribBuf = this._mkBuf(f)
-    this.ribN = f.length / 12
-    this.ribFields = [['aC', 3], ['aL', 2], ['aSgn', 1], ['aDrop', 1], ['aY2', 1], ['aS', 1], ['aCol', 3]]
-  }
-
-  // ---------- clouds ----------
-  _buildClouds() {
-    const f = []
-    const emit = (p, col, a, idx) => f.push(p[0], p[1], p[2], col[0], col[1], col[2], a, idx)
-    const m = this._malla('nube', MODELOS.nube)
-    const bases = [[-900, 1420, -1600, 780], [300, 1520, 200, 620], [-300, 1400, 1800, 560], [900, 1560, 2900, 460]]
-    bases.forEach((b, idx) => {
-      const s = b[3] / Math.max(1, m.maxX - m.minX)
-      const a = m.arr
-      for (let t = 0; t < a.length; t += 9)
-        emit([(a[t] - (m.minX + m.maxX) / 2) * s, (a[t + 1] - m.minY) * s, a[t + 2] * s], [a[t + 6], a[t + 7], a[t + 8]], 1, idx)
-      const EDGE = [0.72, 0.79, 0.85], top = (m.maxY - m.minY) * s
-      for (const tx of [-b[3] * 0.22, b[3] * 0.26]) {
-        for (const horiz of [true, false]) {
-          const w2 = 2.6
-          const p = (dx, dz, y, al) => emit([tx + dx, y, dz], EDGE, al, idx)
-          if (horiz) { p(-w2, 0, top, 0.55); p(w2, 0, top, 0.55); p(w2, 0, top + 1250, 0); p(-w2, 0, top, 0.55); p(w2, 0, top + 1250, 0); p(-w2, 0, top + 1250, 0) }
-          else { p(0, -w2, top, 0.55); p(0, w2, top, 0.55); p(0, w2, top + 1250, 0); p(0, -w2, top, 0.55); p(0, w2, top + 1250, 0); p(0, -w2, top + 1250, 0) }
-        }
-      }
-    })
-    this.cloudBuf = this._mkBuf(f)
-    this.cloudN = f.length / 8
-    this.cloudFields = [['aPos', 3], ['aCol', 3], ['aAlpha', 1], ['aIdx', 1]]
-    this.cloudBase = [[-900, 1420, -1600, 430], [300, 1520, 200, 360], [-300, 1400, 1800, 300], [900, 1560, 2900, 250]]
-  }
-
-  _buildTable() {
-    const R = this.lado * 12, y = Maqueta.BASE * this.EX - 0.4
-    const f = []
-    for (const [x1, z1, x2, z2] of [[-R, -R, 0, 0], [0, -R, R, 0], [-R, 0, 0, R], [0, 0, R, R]]) {
-      const ring = [[x1, z1], [x1, z2], [x2, z2], [x2, z1]]
-      for (const k of [0, 1, 2, 0, 2, 3]) f.push(ring[k][0], y, ring[k][1], 0, 1, 0)
-    }
-    this.tableBuf = this._mkBuf(f)
-    this.tableN = f.length / 6
-  }
-
-  _buildFoto() {
-    if (typeof FOTO === 'undefined') return
-    const gl = this.gl, EX = this.EX, n2 = 193, lado = this.lado
-    const pos = new Float32Array(n2 * n2 * 3), nor = new Float32Array(n2 * n2 * 3), uv = new Float32Array(n2 * n2 * 2), idx = []
-    for (let gj = 0; gj < n2; gj++) for (let gi = 0; gi < n2; gi++) {
-      const k = gj * n2 + gi, x = gi / (n2 - 1), y = gj / (n2 - 1)
-      const h = this.hAt(x, y)
-      pos[k * 3] = (x - 0.5) * lado; pos[k * 3 + 1] = (h - 1.1) * EX; pos[k * 3 + 2] = (y - 0.5) * lado
-      const e = 2 / (n2 - 1)
-      const hx = (this.hAt(x + e, y) - this.hAt(x - e, y)) * EX / (e * lado)
-      const hz = (this.hAt(x, y + e) - this.hAt(x, y - e)) * EX / (e * lado)
-      const nn = V.norm([-hx, 1, -hz])
-      nor[k * 3] = nn[0]; nor[k * 3 + 1] = nn[1]; nor[k * 3 + 2] = nn[2]
-      uv[k * 2] = x; uv[k * 2 + 1] = y
-    }
-    for (let gj = 0; gj < n2 - 1; gj++) for (let gi = 0; gi < n2 - 1; gi++) {
-      const a = gj * n2 + gi, b2 = a + 1, c = a + n2, d = c + 1
-      idx.push(a, c, b2, b2, c, d)
-    }
-    this.fotoPos = buffer(gl, pos); this.fotoNor = buffer(gl, nor); this.fotoUv = buffer(gl, uv)
-    this.fotoIdx = buffer(gl, new Uint16Array(idx), gl.ELEMENT_ARRAY_BUFFER)
-    this.fotoIdxN = idx.length
-    this.trisFoto = idx.length / 3
-    this.fotoTex = null
-    const img = new Image()
-    img.onload = () => {
-      const t = gl.createTexture()
-      gl.bindTexture(gl.TEXTURE_2D, t)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
-      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
-      this.fotoTex = t
-      this.needsRender = true
-    }
-    img.src = FOTO
-  }
-
-  _mkBuf(f) { return buffer(this.gl, new Float32Array(f)) }
-
-  // ---------- shaders ----------
-  _shaders() {
-    const gl = this.gl
-    const DERIV = this.deriv ? '#extension GL_OES_standard_derivatives : enable\n' : ''
-    const HEAD = DERIV + `#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif`
-    const FOGPAR = `uniform vec3 uFogCol; uniform vec2 uFogRange; uniform vec3 uEye;
-vec3 foggy(vec3 col, vec3 w){ float d = length(w - uEye); return mix(col, uFogCol, smoothstep(uFogRange.x, uFogRange.y, d) * 0.9); }`
-    const SWEEP = `uniform float uSweep;
-bool swept(vec3 w){ return uSweep > -9000.0 && (w.x + w.z) * 0.7071 < uSweep; }`
-    const CLOUDSH = `uniform vec4 uClouds[4];
-float cloudShade(vec3 w, vec3 sun){
-  float csh = 0.0;
-  for (int k = 0; k < 4; k++){
-    vec4 c = uClouds[k];
-    if (c.w > 0.0){
-      float t = max((c.y - w.y) / max(sun.y, 0.25), 0.0);
-      vec2 p = w.xz + sun.xz * t;
-      csh = max(csh, smoothstep(c.w, c.w * 0.4, length(p - c.xz)));
-    }
-  }
-  return 1.0 - 0.38 * csh;
-}`
-    const MARCH = `uniform sampler2D uRel; uniform float uMaxH, uEx, uLado, uMarchStep; uniform vec3 uSun;
-float terrainShadow(vec3 w, float bias){
-  float tanEl = uSun.y / max(length(uSun.xz), 0.001);
-  vec2 dir = normalize(uSun.xz);
-  float occ = 0.0, wsum = 0.0;
-  for (int k = 1; k <= 12; k++){
-    float dist = float(k) * uMarchStep;
-    float w2 = 1.0 / (1.0 + float(k) * 0.12);
-    vec2 suv = (w.xz + dir * dist) / uLado + 0.5;
-    float sh = texture2D(uRel, clamp(suv, vec2(0.001), vec2(0.999))).r * uMaxH * uEx;
-    float ray = w.y + dist * tanEl + bias;
-    occ += w2 * smoothstep(3.0, 12.0, sh - ray);
-    wsum += w2;
-  }
-  return 1.0 - 0.62 * clamp(occ * 3.0 / wsum, 0.0, 1.0);
-}`
-    const landVS = `attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aCol; attribute vec2 aWall; attribute float aLvl;
-uniform mat4 uVP; uniform float uIntro, uLvlK;
-varying vec3 vCol, vNor, vWorld; varying vec2 vWall;
-void main(){
-  vec3 p = aPos;
-  float t0 = aLvl / uLvlK * 1.15;
-  float e = clamp((uIntro - t0) / 0.45, 0.0, 1.0);
-  e = 1.0 - pow(1.0 - e, 3.0);
-  p.y += (1.0 - e) * (-80.0 - p.y);
-  vCol = aCol; vNor = aNor; vWorld = p; vWall = aWall;
-  gl_Position = uVP * vec4(p, 1.0);
-}`
-    const landFS = `${HEAD}
-varying vec3 vCol, vNor, vWorld; varying vec2 vWall;
-${FOGPAR}
-${SWEEP}
-${CLOUDSH}
-${MARCH}
-uniform vec3 uSunCol, uSkyCol, uInk; uniform float uFoto;
-void main(){
-  if (swept(vWorld)) discard;
-  vec3 n = normalize(vNor);
-  float shadow = terrainShadow(vWorld, 5.0);
-  float sun = max(dot(n, uSun), 0.0);
-  float wallMask = step(0.001, vWall.y);
-  float sunW = mix(sun, 0.30 + 0.70 * sun, wallMask);
-  vec3 lit = vCol * (uSunCol * sunW * shadow + uSkyCol * mix(0.42 + 0.30 * n.y, 0.72, wallMask));
-  float patch = 0.92 + 0.08 * sin(vWorld.x * 0.006 + sin(vWorld.z * 0.005) * 2.0) * sin(vWorld.z * 0.007 + 1.7);
-  lit *= mix(1.0, patch, 1.0 - wallMask);
-  if (vWall.y > 0.001 && vWall.x > 0.5){
-    // ink line only on the wall top edge, constant screen width
-    float mw = (1.0 - vWall.x) * vWall.y;
-    float aa = 0.25;
-    #ifdef GL_OES_standard_derivatives
-    aa = fwidth(mw) * 1.1 + 0.12;
-    #endif
-    float ink = 1.0 - smoothstep(0.55 - aa, 0.55 + aa, mw);
-    lit = mix(lit, uInk * (0.75 + 0.25 * shadow), ink * 0.95);
-  }
-  lit *= cloudShade(vWorld, uSun);
-  gl_FragColor = vec4(foggy(lit, vWorld), 1.0);
-}`
-    const seaVS = `attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aCol; attribute float aFoam;
-uniform mat4 uVP; varying vec3 vCol, vWorld; varying float vFoam;
-void main(){ vCol = aCol; vWorld = aPos; vFoam = aFoam; gl_Position = uVP * vec4(aPos, 1.0); }`
-    const seaFS = `${HEAD}
-varying vec3 vCol, vWorld; varying float vFoam;
-${FOGPAR}
-${CLOUDSH}
-uniform float uT; uniform vec3 uSun;
-void main(){
-  vec3 col = vCol;
-  if (vFoam > 0.5){
-    float lap = sin(vWorld.x * 0.09 + uT * 0.9 + sin(vWorld.z * 0.11) * 1.7) * sin(vWorld.z * 0.10 - uT * 0.7 + 1.3);
-    col = mix(col, vec3(0.98, 0.99, 1.0), smoothstep(0.35, 0.9, lap) * 0.7);
-  } else {
-    float sp = sin(vWorld.x * 0.031 + uT * 0.35) * sin(vWorld.z * 0.037 - uT * 0.27);
-    col += 0.018 * smoothstep(0.65, 1.0, sp);
-  }
-  col *= cloudShade(vWorld, uSun);
-  gl_FragColor = vec4(foggy(col, vWorld), 1.0);
-}`
-    const tableVS = `attribute vec3 aPos; attribute vec3 aNor;
-uniform mat4 uVP; uniform float uLadoT; varying vec3 vWorld; varying vec2 vUv;
-void main(){ vWorld = aPos; vUv = aPos.xz / uLadoT + 0.5; gl_Position = uVP * vec4(aPos, 1.0); }`
-    const tableFS = `${HEAD}
-varying vec3 vWorld; varying vec2 vUv;
-${FOGPAR}
-${CLOUDSH}
-uniform vec3 uSun, uTableCol;
-void main(){
-  // one soft shadow: distance to the square of the model, displaced away from the sun
-  vec2 q = max(abs(vUv - 0.5 + uSun.xz * 0.045) - 0.47, 0.0);
-  float sh = 1.0 - smoothstep(0.0, 0.15, length(q));
-  vec3 col = uTableCol * (1.0 - 0.30 * sh * sh);
-  col *= cloudShade(vWorld, uSun);
-  col = mix(col, uFogCol, clamp(smoothstep(6000.0, 15000.0, length(vWorld - uEye)) * 1.25, 0.0, 1.0));
-  gl_FragColor = vec4(col, 1.0);
-}`
-    const propVS = `attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aCol; attribute vec3 aBase; attribute float aEx; attribute float aPh; attribute vec2 aLeg;
-uniform mat4 uVP, uModel; uniform float uIntro, uPropK, uLift; uniform vec4 uPiv[10];
-varying vec3 vCol, vNor, vWorld;
-vec3 rotZ(vec3 p, vec4 pv){ float c = cos(pv.w), s = sin(pv.w); vec3 d = p - pv.xyz; return pv.xyz + vec3(d.x * c - d.y * s, d.x * s + d.y * c, d.z); }
-vec3 rotZd(vec3 n, float a){ float c = cos(a), s = sin(a); return vec3(n.x * c - n.y * s, n.x * s + n.y * c, n.z); }
-void main(){
-  float k2 = 1.0 + (aEx - 1.0) * uPropK;
-  vec3 p = aBase + (aPos - aBase) * k2;
-  p.y += uLift;
-  float e = clamp((uIntro - 1.05 - aPh * 0.55) / 0.34, 0.0, 1.0);
-  e = 1.0 - pow(1.0 - e, 3.0);
-  p.y = aBase.y + uLift + (p.y - aBase.y - uLift) * e;
-  vec3 nn = aNor;
-  if (aLeg.x > -0.5){
-    for (int k = 0; k < 10; k++) if (float(k) == aLeg.x){ p = rotZ(p, uPiv[k]); nn = rotZd(nn, uPiv[k].w); }
-  }
-  if (aLeg.y > -0.5){
-    for (int k = 0; k < 10; k++) if (float(k) == aLeg.y){ p = rotZ(p, uPiv[k]); nn = rotZd(nn, uPiv[k].w); }
-  }
-  vec4 wp = uModel * vec4(p, 1.0);
-  vWorld = wp.xyz;
-  vNor = mat3(uModel[0].xyz, uModel[1].xyz, uModel[2].xyz) * nn;
-  vCol = aCol;
-  gl_Position = uVP * wp;
-}`
-    const propFS = `${HEAD}
-varying vec3 vCol, vNor, vWorld;
-${FOGPAR}
-${SWEEP}
-${CLOUDSH}
-${MARCH}
-uniform vec3 uSunCol, uSkyCol;
-void main(){
-  if (swept(vWorld)) discard;
-  vec3 n = normalize(vNor);
-  float shadow = mix(1.0, terrainShadow(vWorld, 30.0), 0.6);
-  float sun = max(dot(n, uSun), 0.0);
-  vec3 lit = vCol * (uSunCol * sun * shadow + uSkyCol * (0.92 + 0.26 * n.y));
-  lit *= cloudShade(vWorld, uSun);
-  gl_FragColor = vec4(foggy(lit, vWorld), 1.0);
-}`
-    const ribVS = `attribute vec3 aC; attribute vec2 aL; attribute float aSgn; attribute float aDrop; attribute float aY2; attribute float aS; attribute vec3 aCol;
-uniform mat4 uVP; uniform float uFoto, uRibW, uRibDrop;
-varying vec3 vCol, vNor, vWorld; varying float vS;
-void main(){
-  vec2 lat = aL * aSgn * uRibW;
-  float yT = mix(aC.y, aY2 + 6.0, uFoto) - aDrop * uRibDrop * (1.0 - uFoto);
-  vec3 p = vec3(aC.x + lat.x, yT, aC.z + lat.y);
-  vec3 n = aDrop > 0.5 ? normalize(vec3(aL.x, 0.0, aL.y)) * aSgn : vec3(0.0, 1.0, 0.0);
-  vCol = aCol; vNor = n; vWorld = p; vS = aS;
-  gl_Position = uVP * vec4(p, 1.0);
-}`
-    const ribFS = `${HEAD}
-varying vec3 vCol, vNor, vWorld; varying float vS;
-${FOGPAR}
-${CLOUDSH}
-uniform float uDraw, uDone; uniform highp float uFoto; uniform vec3 uSun, uGorse;
-void main(){
-  if (vS > uDraw) discard;
-  float signFlag = step(0.25, vCol.b);
-  if (uFoto > 0.5 && signFlag < 0.5 && vCol.r < 0.9) discard;
-  vec3 gorse = mix(mix(uGorse, vec3(0.93, 0.95, 0.96), 0.62), uGorse, step(vS, uDone));
-  float side = 1.0 - step(0.9, vCol.r);
-  vec3 ribCol = mix(gorse, gorse * 0.55, side);
-  vec3 col3 = mix(ribCol, vCol, signFlag);
-  float sun = max(dot(normalize(vNor + vec3(0.0, 0.35, 0.0)), uSun), 0.0);
-  col3 *= (0.80 + 0.32 * sun);
-  col3 *= cloudShade(vWorld, uSun);
-  gl_FragColor = vec4(foggy(col3, vWorld), 1.0);
-}`
-    const cloudVS = `attribute vec3 aPos; attribute vec3 aCol; attribute float aAlpha; attribute float aIdx;
-uniform mat4 uVP; uniform vec4 uClouds[4];
-varying vec3 vCol; varying float vAlpha; varying vec3 vWorld;
-void main(){
-  int idx = int(aIdx + 0.5);
-  vec3 off = vec3(0.0);
-  for (int k = 0; k < 4; k++) if (k == idx) off = uClouds[k].xyz;
-  vec3 p = aPos + off;
-  vCol = aCol; vAlpha = aAlpha; vWorld = p;
-  gl_Position = uVP * vec4(p, 1.0);
-}`
-    const cloudFS = `${HEAD}
-varying vec3 vCol; varying float vAlpha; varying vec3 vWorld;
-${FOGPAR}
-${SWEEP}
-uniform float uFoto;
-void main(){
-  if (vAlpha < 0.02) discard;
-  if (swept(vWorld)) discard;
-  vec3 col = foggy(vCol, vWorld);
-  gl_FragColor = vec4(col, vAlpha * (1.0 - uFoto));
-}`
-    const fotoVS = `attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUv;
-uniform mat4 uVP; varying vec2 vUv; varying vec3 vWorld, vNor;
-void main(){ vUv = aUv; vWorld = aPos; vNor = aNor; gl_Position = uVP * vec4(aPos, 1.0); }`
-    const fotoFS = `${HEAD}
-varying vec2 vUv; varying vec3 vWorld, vNor;
-${FOGPAR}
-${CLOUDSH}
-uniform sampler2D uFotoTex; uniform float uSweepOn, uSweepVal; uniform vec3 uSun, uSeaCol;
-void main(){
-  if (uSweepOn > 0.5 && (vWorld.x + vWorld.z) * 0.7071 >= uSweepVal) discard;
-  vec3 f = texture2D(uFotoTex, vUv).rgb;
-  float u = vUv.x, v = vUv.y;
-  float corner = smoothstep(0.34, 0.05, u + 0.55 * min(v, 1.0 - v));
-  f = mix(f, uSeaCol, corner);
-  f *= 0.86 + 0.22 * max(dot(normalize(vNor), uSun), 0.0);
-  f *= cloudShade(vWorld, uSun);
-  float d = length(vWorld - uEye);
-  f = mix(f, uFogCol, smoothstep(12000.0, 26000.0, d) * 0.85);
-  gl_FragColor = vec4(f, 1.0);
-}`
-    this.prog = {
-      land: programa(gl, landVS, landFS),
-      sea: programa(gl, seaVS, seaFS),
-      table: programa(gl, tableVS, tableFS),
-      prop: programa(gl, propVS, propFS),
-      rib: programa(gl, ribVS, ribFS),
-      cloud: programa(gl, cloudVS, cloudFS),
-      foto: programa(gl, fotoVS, fotoFS),
-    }
-  }
-
-  // ---------- camera ----------
-  setFoto(t) { this.fotoT = Math.min(Math.max(t, 0), 1) }
-  setChase(eye, target) { this.chase = { eye, target } }
-  clearChase() { this.chase = null }
-  updateCamera(fov = 0.85) {
-    const aspect = this.css[0] / Math.max(1, this.css[1])
-    if (this.chase) {
-      const eye = this.chase.eye, t = this.chase.target
-      const ux = eye[0] / this.lado + 0.5, uz = eye[2] / this.lado + 0.5
-      const minY = Math.max(this.hAt(ux, uz) * this.EX + 22, 6)
-      if (eye[1] < minY) eye[1] = minY
-      this.eye = eye
-      this.view = M.mirar(eye, t)
-      this.vp = this._lente(M.mul(M.perspectiva(fov, aspect, 6, 60000), this.view))
-      return
-    }
-    const c = this.cam
-    c.pitch = Math.min(Math.max(c.pitch, 0.06), 1.45)
-    c.dist = Math.min(Math.max(c.dist, 350), 30000)
-    const cp = Math.cos(c.pitch)
-    this.eye = [c.tx + c.dist * cp * Math.sin(c.yaw), c.ty + c.dist * Math.sin(c.pitch), c.tz + c.dist * cp * Math.cos(c.yaw)]
-    const ux = this.eye[0] / this.lado + 0.5, uz = this.eye[2] / this.lado + 0.5
-    const minY = Math.max(this.hAt(ux, uz) * this.EX + 26, 8)
-    if (this.eye[1] < minY) this.eye[1] = minY
-    this.view = M.mirar(this.eye, [c.tx, c.ty, c.tz])
-    this.vp = this._lente(M.mul(M.perspectiva(fov, aspect, 6, 60000), this.view))
-  }
-  /** Lens shift in clip units: moves the picture to the free part of the screen without turning the camera. */
-  _lente(m) {
-    const [x, y] = this.lente ?? [0, 0]
-    for (let c = 0; c < 4; c++) { m[c * 4] += x * m[c * 4 + 3]; m[c * 4 + 1] += y * m[c * 4 + 3] }
-    return m
-  }
-  screen(p) { return M.proxectar(this.vp, p, this.css[0], this.css[1]) }
-  /** Point on the ribbon curve at distance d (the ghamusino walks this same curve). */
-  routePoint(d) {
-    d = Math.min(Math.max(d, 0), this.FIN)
-    const S = this.samples
-    let lo = 0, hi = S.length - 1
-    while (lo + 1 < hi) { const m = (lo + hi) >> 1; if (S[m].d < d) lo = m; else hi = m }
-    const A = S[lo], B = S[hi], t = B.d > A.d ? (d - A.d) / (B.d - A.d) : 0
-    const x = A.x + (B.x - A.x) * t, y = A.y + (B.y - A.y) * t
-    const yC = A.yC + (B.yC - A.yC) * t, yF = A.yF + (B.yF - A.yF) * t
-    const dx = A.dx + (B.dx - A.dx) * t, dy = A.dy + (B.dy - A.dy) * t
-    const kf = this.fotoT || 0
-    const yw = yC + (yF + 6 - yC) * kf
-    return { x: this.wx(x), y: yw, z: this.wz(y), rumbo: Math.atan2(-dy, dx) }
-  }
-
-  // ---------- render ----------
-  resize(tope) { this.css = axustar(this.canvas, tope ?? (innerWidth < 700 ? 1.5 : 2)) }
-  render(st) {
-    const gl = this.gl
-    if (!gl) return
-    if (!this.prog) this._shaders()
-    gl.viewport(0, 0, this.canvas.width, this.canvas.height)
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-    const SUN = V.norm([-0.55, 0.62, -0.55])
-    const SUNC = [1.24, 1.10, 0.86], SKYC = [0.40, 0.50, 0.62], INK = [0.07, 0.19, 0.23]
-    const FOG = [0.894, 0.929, 0.949], TABLE = [0.872, 0.906, 0.930]
-    const foto = this.fotoT || 0
-    const sweepOn = foto > 0.002 && foto < 0.998
-    const sweepLine = -12000 + 24000 * foto
-    const cp = this._cloudPos
-    for (let k = 0; k < 4; k++) {
-      const b = this.cloudBase[k]
-      cp[k * 4] = b[0] + (st.clouds ? Math.sin(st.t * 0.021 + k * 2.4) * 320 + Math.sin(st.t * 0.007 + k) * 180 : 0)
-      cp[k * 4 + 1] = b[1]
-      cp[k * 4 + 2] = b[2] + (st.clouds ? Math.cos(st.t * 0.013 + k * 1.7) * 140 : 0)
-      cp[k * 4 + 3] = b[3]
-    }
-    const common = (p) => {
-      gl.uniformMatrix4fv(p.u.uVP, false, this.vp)
-      if (p.u.uEye) gl.uniform3fv(p.u.uEye, this.eye)
-      if (p.u.uFogCol) gl.uniform3fv(p.u.uFogCol, FOG)
-      if (p.u.uFogRange) gl.uniform2fv(p.u.uFogRange, [9000, 26000])
-      if (p.u.uClouds) gl.uniform4fv(p.u.uClouds, cp)
-      if (p.u.uSun) gl.uniform3fv(p.u.uSun, SUN)
-      if (p.u.uSunCol) gl.uniform3fv(p.u.uSunCol, SUNC)
-      if (p.u.uSkyCol) gl.uniform3fv(p.u.uSkyCol, SKYC)
-      if (p.u.uSweep) gl.uniform1f(p.u.uSweep, sweepOn ? sweepLine : -99999)
-      if (p.u.uRel) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.relTex); gl.uniform1i(p.u.uRel, 0) }
-      if (p.u.uMaxH) { gl.uniform1f(p.u.uMaxH, this.maxH); gl.uniform1f(p.u.uEx, this.EX); gl.uniform1f(p.u.uLado, this.lado) }
-    }
-    { // table
-      const p = this.prog.table
-      gl.useProgram(p.p); common(p)
-      gl.uniform3fv(p.u.uTableCol, TABLE)
-      gl.uniform1f(p.u.uLadoT, this.lado)
-      atributos(gl, p, this.tableBuf, [['aPos', 3], ['aNor', 3]])
-      gl.drawArrays(gl.TRIANGLES, 0, this.tableN)
-    }
-    { // sea + rings
-      const p = this.prog.sea
-      gl.useProgram(p.p); common(p)
-      gl.uniform1f(p.u.uT, st.t)
-      atributos(gl, p, this.seaBuf, this.seaFields)
-      gl.drawArrays(gl.TRIANGLES, 0, this.seaPlaneN)
-      if (foto < 0.5) gl.drawArrays(gl.TRIANGLES, this.seaPlaneN, this.seaN - this.seaPlaneN)
-    }
-    if (foto > 0.002 && this.fotoTex) { // photo relief, opaque, sweep-revealed
-      const p = this.prog.foto
-      gl.useProgram(p.p); common(p)
-      gl.uniform1f(p.u.uSweepOn, sweepOn ? 1 : 0)
-      gl.uniform1f(p.u.uSweepVal, sweepLine)
-      gl.uniform3fv(p.u.uSeaCol, [0.10, 0.42, 0.64])
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.fotoTex); gl.uniform1i(p.u.uFotoTex, 1)
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.fotoPos); gl.enableVertexAttribArray(p.a.aPos); gl.vertexAttribPointer(p.a.aPos, 3, gl.FLOAT, false, 0, 0)
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.fotoNor); gl.enableVertexAttribArray(p.a.aNor); gl.vertexAttribPointer(p.a.aNor, 3, gl.FLOAT, false, 0, 0)
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.fotoUv); gl.enableVertexAttribArray(p.a.aUv); gl.vertexAttribPointer(p.a.aUv, 2, gl.FLOAT, false, 0, 0)
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.fotoIdx)
-      gl.drawElements(gl.TRIANGLES, this.fotoIdxN, gl.UNSIGNED_SHORT, 0)
-    }
-    if (foto < 0.995) { // terraces
-      const p = this.prog.land
-      gl.useProgram(p.p); common(p)
-      gl.uniform1f(p.u.uMarchStep, 40); gl.uniform1f(p.u.uIntro, st.intro); gl.uniform1f(p.u.uLvlK, this.K + 1)
-      gl.uniform3fv(p.u.uInk, INK)
-      atributos(gl, p, this.landBuf, this.landFields)
-      gl.drawArrays(gl.TRIANGLES, 0, this.landN)
-    }
-    { // ribbon + signposts: AR overlay over the photo
-      const p = this.prog.rib
-      gl.useProgram(p.p); common(p)
-      gl.uniform1f(p.u.uDraw, st.draw ?? this.FIN)
-      gl.uniform1f(p.u.uDone, st.done ?? 0)
-      gl.uniform1f(p.u.uRibW, this.ribW)
-      gl.uniform1f(p.u.uRibDrop, this.ribDrop)
-      gl.uniform3fv(p.u.uGorse, [1.0, 0.824, 0.118])
-      // over the photo the ribbon lies on the smooth ground: the offset keeps its edges above it, hills still hide it
-      gl.uniform1f(p.u.uFoto, foto)
-      if (foto > 0) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-6, -600) }
-      atributos(gl, p, this.ribBuf, this.ribFields)
-      gl.drawArrays(gl.TRIANGLES, 0, this.ribN)
-      gl.disable(gl.POLYGON_OFFSET_FILL)
-    }
-    { // props + landmarks + ghamusino
-      const p = this.prog.prop
-      gl.useProgram(p.p); common(p)
-      gl.uniform1f(p.u.uMarchStep, 52)
-      gl.uniform1f(p.u.uIntro, st.intro)
-      gl.uniform1f(p.u.uPropK, this.propK)
-      gl.uniform4fv(p.u.uPiv, this.ghaPiv)
-      const ID = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
-      gl.enable(gl.CULL_FACE)
-      gl.uniformMatrix4fv(p.u.uModel, false, ID)
-      gl.uniform1f(p.u.uLift, 0)
-      if (foto < 0.998) {
-        atributos(gl, p, this.propBuf, this.propFields)
-        gl.drawArrays(gl.TRIANGLES, 0, this.propN)
-      }
-      gl.uniform1f(p.u.uSweep, -99999)
-      gl.uniform1f(p.u.uLift, foto * this.S * 0.5 * this.EX)
-      atributos(gl, p, this.lmBuf, this.propFields)
-      gl.drawArrays(gl.TRIANGLES, 0, this.lmN)
-      const g = this.gha
-      if (g && g.visible && (st.draw ?? this.FIN) > 40) {
-        const rp = this.routePoint(g.d)
-        const s = g.scale
-        const bob = (0.030 + 0.026 * Math.abs(Math.sin(g.ph))) * s * (st.walkOn === false ? 0 : 1)
-        const lean = Math.min(Math.max((g.slope || 0) / 100, -0.45), 0.45) * 0.5
-        const cl = Math.cos(lean), sl = Math.sin(lean)
-        const rz = new Float32Array([cl, sl, 0, 0, -sl, cl, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
-        const cy = Math.cos(rp.rumbo), sy = Math.sin(rp.rumbo)
-        const ry = new Float32Array([cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1])
-        const sc = new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1])
-        const tr = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, rp.x, rp.y + bob, rp.z, 1])
-        gl.uniform1f(p.u.uLift, 0)
-        gl.uniformMatrix4fv(p.u.uModel, false, M.mul(tr, M.mul(ry, M.mul(rz, sc))))
-        atributos(gl, p, this.ghaBuf, this.ghaFields)
-        gl.drawArrays(gl.TRIANGLES, 0, this.ghaN)
-      }
-      gl.disable(gl.CULL_FACE)
-    }
-    if (st.clouds !== false && foto < 0.995) { // clouds
-      const p = this.prog.cloud
-      gl.useProgram(p.p); common(p)
-      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
-      atributos(gl, p, this.cloudBuf, this.cloudFields)
-      gl.drawArrays(gl.TRIANGLES, 0, this.cloudN)
-      gl.disable(gl.BLEND)
-    }
-  }
-}
-</script>
-<script>
 // Outlines of Anybody Expanded ExtraBold (Regular), SIL Open Font License 1.1.
 (window.LETRAS??={}).anybody={"asc":795,"desc":240,"cap":675,"g":{"0":[792,"M388 8L388 8Q565 8 651-49Q737-106 737-228L737-228L737-446Q737-568 651-624Q565-681 388-681L388-681Q212-681 125-625Q39-568 39-446L39-446L39-228Q39-106 125-49Q211 8 388 8ZM388-141L388-141Q320-141 291-163Q262-186 262-232L262-232L262-442Q262-488 291-510Q319-533 388-533L388-533Q454-533 483-510Q513-487 513-442L513-442L513-232Q513-187 483-164Q454-141 388-141Z"],"1":[757,"M41-149L41 0L718 0L718-149L496-149L496-676L314-676L41-604L41-444L272-497L272-149L41-149Z"],"2":[814,"M52-134L52 0L759 0L759-149L286-149Q286-169 336-186Q386-203 492-230L492-230Q610-262 685-317Q761-372 761-470L761-470Q761-551 688-616Q616-681 419-681L419-681Q223-681 135-612Q48-544 48-434L48-434L272-434Q272-490 311-511Q351-533 417-533L417-533Q474-533 504-517Q535-502 535-463L535-463Q535-428 506-409Q477-390 334-356L334-356Q188-320 120-268Q52-216 52-134L52-134Z"],"3":[816,"M408 8L408 8Q609 8 689-50Q768-107 768-200L768-200Q768-270 716-303Q663-337 576-341L576-341Q663-344 716-380Q768-417 768-487L768-487Q768-577 689-629Q609-681 408-681L408-681Q217-681 131-617Q44-552 44-433L44-433L267-433Q267-500 305-518Q343-537 409-537L409-537Q472-537 509-522Q545-507 545-460L545-460Q545-430 508-416Q472-403 375-402L375-402L375-271Q472-271 508-259Q545-247 545-217L545-217Q545-170 509-153Q473-137 409-137L409-137Q344-137 306-155Q267-173 267-235L267-235L44-235Q44-116 130-54Q216 8 408 8Z"],"4":[790,"M422-138L422 0L644 0L644-138L752-138L752-275L644-275L644-675L335-675L29-281L29-138L422-138ZM422-275L254-275L421-518L422-518L422-275Z"],"5":[803,"M378 7L378 7Q566 7 657-52Q748-112 748-241L748-241Q748-351 675-402Q603-452 474-452L474-452Q352-452 249-410Q146-367 131-282L131-282L261-276Q264-301 299-314Q335-328 393-328L393-328Q451-328 485-310Q518-292 518-235L518-235Q518-174 484-154Q451-135 391-135L391-135Q331-135 297-149Q263-162 261-208L261-208L37-208Q37-103 127-48Q216 7 378 7ZM37-675L37-276L261-276L261-528L724-528L724-675L37-675Z"],"6":[813,"M388 7L388 7Q596 7 677-60Q758-127 758-241L758-241Q758-349 687-399Q617-449 476-449L476-449Q346-449 254-397Q162-345 155-302L155-302L259-251Q268-284 306-305Q344-327 405-327L405-327Q467-327 497-307Q528-288 528-231L528-231Q528-176 497-155Q467-135 403-135L403-135Q341-135 301-164Q261-193 261-312L261-312Q261-461 303-501Q346-542 411-542L411-542Q462-542 486-525Q511-509 515-476L515-476L740-476Q740-553 665-617Q591-681 411-681L411-681Q201-681 119-585Q37-489 37-322L37-322Q37-161 111-77Q185 7 388 7Z"],"7":[733,"M166 0L166 0L408 0Q407-179 494-302Q581-425 717-530L717-530L717-675L16-675L16-527L477-527L476-525Q346-452 256-319Q166-186 166 0Z"],"8":[800,"M399 8L399 8Q571 8 661-54Q751-116 751-214L751-214Q751-305 657-354Q563-403 399-403L399-403Q234-403 140-354Q46-306 46-214L46-214Q46-116 129-54Q212 8 399 8ZM398-137L398-137Q336-137 302-156Q269-175 269-218L269-218Q269-263 303-280Q337-297 398-297L398-297Q460-297 494-280Q528-263 528-218L528-218Q528-175 494-156Q461-137 398-137ZM399-316L399-316Q565-316 650-358Q736-400 736-488L736-488Q736-576 649-629Q562-681 399-681L399-681Q223-681 142-629Q61-576 61-488L61-488Q61-399 146-358Q232-316 399-316ZM398-415L398-415Q337-415 305-430Q274-444 274-481L274-481Q274-511 306-526Q339-541 398-541L398-541Q457-541 490-526Q523-511 523-481L523-481Q523-444 491-430Q460-415 398-415Z"],"9":[814,"M398 7L398 7Q606 7 688-91Q771-188 771-352L771-352Q771-509 697-595Q623-681 421-681L421-681Q211-681 130-618Q49-554 49-442L49-442Q49-334 120-280Q191-225 332-225L332-225Q461-225 553-277Q646-329 652-373L652-373L548-424Q543-391 503-372Q464-354 403-354L403-354Q341-354 307-373Q274-391 274-445L274-445Q274-497 310-517Q347-537 410-537L410-537Q472-537 509-507Q546-477 546-363L546-363Q546-208 505-170Q465-133 397-133L397-133Q346-133 321-149Q297-166 293-197L293-197L68-197Q68-133 136-63Q205 7 398 7Z"],"A":[970,"M333-676L40 0L274 0L332-148L641-148L698 0L932 0L639-676L333-676ZM592-290L381-290L486-555L487-555L592-290Z"],"B":[897,"M55-675L55 0L584 0Q737 0 784-52Q831-105 831-190L831-190Q831-269 780-309Q729-350 666-354L666-354Q729-356 767-400Q806-444 806-511L806-511Q806-581 758-628Q709-675 555-675L555-675L55-675ZM534-149L281-149L281-287L528-287Q577-287 591-271Q605-254 605-218L605-218Q605-181 592-165Q579-149 534-149L534-149ZM508-413L281-413L281-527L512-527Q551-527 564-514Q578-501 578-474L578-474Q578-445 564-429Q550-413 508-413L508-413Z"],"C":[890,"M442 4L442 4Q654 4 747-81Q841-166 841-273L841-273L610-273Q610-211 564-178Q518-145 439-145L439-145Q358-145 306-184Q254-223 254-339L254-339Q254-455 306-494Q359-533 439-533L439-533Q519-533 564-501Q610-469 610-406L610-406L841-406Q841-515 748-598Q655-682 442-682L442-682Q231-682 127-592Q24-503 24-339L24-339Q24-176 127-86Q231 4 442 4Z"],"D":[886,"M55-675L55 0L514 0Q678 0 762-78Q847-157 847-338L847-338Q847-519 763-597Q679-675 514-675L514-675L55-675ZM458-149L281-149L281-527L458-527Q540-527 580-492Q621-457 621-338L621-338Q621-219 580-184Q540-149 458-149L458-149Z"],"E":[775,"M49-675L49 0L715 0L715-149L275-149L275-271L678-271L678-410L275-410L275-527L715-527L715-675L49-675Z"],"F":[714,"M43-675L43 0L269 0L269-229L629-229L629-368L269-368L269-527L665-527L665-675L43-675Z"],"G":[925,"M436 4L436 4Q629 3 690-93L690-93L713 0L846 0L846-369L465-369L465-244L611-244L611-237Q603-189 567-167Q532-144 451-144L451-144Q364-144 313-188Q263-232 263-337L263-337Q263-454 313-494Q364-534 449-534L449-534Q531-534 572-510Q612-486 620-431L620-431L846-431Q840-535 739-608Q638-682 449-682L449-682Q240-682 137-594Q35-506 35-340L35-340Q35-176 134-86Q234 4 436 4Z"],"H":[914,"M55-675L55 0L281 0L281-257L610-257L610 0L836 0L836-675L610-675L610-405L281-405L281-675L55-675Z"],"I":[413,"M89-675L89 0L313 0L313-675L89-675Z"],"J":[883,"M421 7L421 7Q614 7 710-58Q807-122 807-238L807-238L807-675L581-675L581-263Q581-201 546-171Q511-142 421-142L421-142Q330-142 297-174Q263-206 263-269L263-269L263-310L37-310L37-253Q37-122 133-58Q230 7 421 7Z"],"K":[837,"M55-675L55 0L280 0L280-283L560 0L821 0L485-337L820-675L559-675L280-392L280-675L55-675Z"],"L":[693,"M55-675L55 0L645 0L645-148L281-148L281-675L55-675Z"],"M":[1170,"M55-675L55 0L278 0L278-523L280-523L439-11L707-11L867-523L869-523L869 0L1092 0L1092-675L726-675L574-167L573-167L420-675L55-675Z"],"N":[1030,"M55-675L55 0L280 0L280-518L283-518L596 0L951 0L951-675L725-675L724-171L723-171L417-675L55-675Z"],"O":[927,"M461 7L461 7Q671 7 780-82Q888-170 888-338L888-338Q888-506 780-594Q671-682 461-682L461-682Q251-682 143-594Q35-506 35-338L35-338Q35-170 143-82Q252 7 461 7ZM461-142L461-142Q372-142 316-181Q261-221 261-338L261-338Q261-456 316-495Q372-533 461-533L461-533Q551-533 607-495Q663-456 663-338L663-338Q663-221 607-181Q551-142 461-142Z"],"P":[846,"M55-675L55 0L281 0L281-169L538-169Q685-169 745-237Q806-305 806-423L806-423Q806-540 745-608Q685-675 538-675L538-675L55-675ZM476-318L281-318L281-527L476-527Q531-527 556-503Q582-480 582-422L582-422Q582-364 557-341Q531-318 476-318L476-318Z"],"Q":[928,"M540-60L713 163L873 72L708-139L540-60ZM461 7L461 7Q672 7 780-79Q888-165 888-338L888-338Q888-511 780-596Q672-682 461-682L461-682Q250-682 142-597Q35-512 35-338L35-338Q35-165 143-79Q251 7 461 7ZM461-142L461-142Q371-142 316-182Q261-221 261-338L261-338Q261-456 316-494Q371-533 461-533L461-533Q552-533 607-494Q663-456 663-338L663-338Q663-221 607-182Q552-142 461-142Z"],"R":[875,"M55-675L55 0L281 0L281-243L555-243Q688-243 750-299Q813-356 813-457L813-457Q813-559 754-617Q694-675 567-675L567-675L55-675ZM368-315L581 0L832 0L595-319L368-315ZM498-380L281-380L281-527L498-527Q546-527 566-508Q587-490 587-453L587-453Q587-417 567-398Q547-380 498-380L498-380Z"],"S":[896,"M444 4L444 4Q645 4 741-56Q838-115 838-223L838-223Q838-312 768-348Q697-385 509-409L509-409Q403-422 329-433Q255-445 255-478L255-478Q255-505 306-519Q358-534 435-534L435-534Q505-534 558-515Q612-496 612-439L612-439L838-439Q838-554 738-618Q638-682 438-682L438-682Q239-682 139-623Q40-565 40-461L40-461Q40-370 113-330Q186-290 363-268L363-268Q474-254 546-243Q618-233 618-199L618-199Q618-170 567-157Q516-145 442-145L442-145Q368-145 316-164Q264-184 264-242L264-242L39-242Q39-122 137-59Q235 4 444 4Z"],"T":[862,"M317-527L317 0L543 0L543-527L811-527L811-675L49-675L49-527L317-527Z"],"U":[928,"M458 4L458 4Q659 4 760-63Q862-129 862-284L862-284L862-675L636-675L636-305Q636-220 594-182Q553-145 458-145L458-145Q364-145 322-183Q281-221 281-305L281-305L281-675L55-675L55-284Q55-129 156-63Q257 4 458 4Z"],"V":[911,"M33-675L308 0L597 0L872-675L643-675L454-157L453-157L262-675L33-675Z"],"W":[1325,"M25-675L186 0L535 0L653-529L655-529L773 0L1122 0L1290-675L1042-675L939-163L938-163L812-675L496-675L371-164L369-164L272-675L25-675Z"],"X":[905,"M291-334L5 0L272 0L451-240L629 0L896 0L609-334L888-675L621-675L451-430L281-675L13-675L291-334Z"],"Y":[933,"M354-261L354 0L579 0L579-260L925-675L675-675L467-410L467-410L257-675L7-675L354-261Z"],"Z":[799,"M41-155L41 0L738 0L738-149L303-149L728-526L728-675L48-675L48-528L465-528L41-155Z"],"a":[877,"M339 8L339 8Q386 8 427 1Q469-7 503-18Q537-30 561-45Q586-61 598-78L598-78L615 0L808 0L808-355Q808-438 764-491Q720-544 634-570Q549-596 425-596L425-596Q365-596 306-588Q247-580 195-564Q143-548 104-524Q66-500 48-468L48-468L261-385Q273-409 298-424Q323-439 357-446Q390-453 426-453L426-453Q475-453 510-444Q546-436 565-418Q584-401 584-373L584-373L584-360L350-360Q274-360 215-349Q157-339 117-317Q78-295 58-261Q38-228 38-180L38-180Q38-131 58-95Q78-59 117-37Q157-14 212-3Q268 8 339 8ZM382-127L382-127Q355-127 333-130Q311-133 295-140Q279-147 271-158Q262-169 262-187L262-187Q262-204 270-216Q278-228 293-234Q308-240 331-243Q353-246 382-246L382-246L580-246L580-195Q565-176 534-160Q504-145 464-136Q425-127 382-127Z"],"b":[879,"M56-785L56 0L267 0L280-88L280-785L56-785ZM523 4L523 4Q667 4 749-74Q832-152 832-297L832-297Q832-441 749-518Q667-595 523-595L523-595Q385-595 284-538Q184-482 184-433L184-433L279-337Q279-379 332-413Q384-446 451-446L451-446Q524-446 565-412Q605-378 605-295L605-295Q605-212 565-178Q524-144 451-144L451-144Q384-144 332-177Q279-211 279-255L279-255L184-157Q184-108 284-52Q385 4 523 4Z"],"c":[819,"M420 7L420 7Q575 7 664-44Q754-94 770-141L770-141L582-239Q576-198 531-170Q487-142 420-142L420-142Q354-142 305-175Q255-208 255-294L255-294Q255-380 304-413Q353-446 420-446L420-446Q487-446 531-418Q576-391 582-348L582-348L770-441Q754-490 664-543Q575-595 420-595L420-595Q231-595 129-519Q27-443 27-294L27-294Q27-144 129-69Q231 7 420 7Z"],"d":[886,"M586-88L593 0L809 0L809-785L586-785L586-88ZM344 4L344 4Q482 4 582-52Q682-108 682-157L682-157L586-255Q586-212 534-178Q483-144 416-144L416-144Q343-144 302-178Q261-212 261-295L261-295Q261-378 302-412Q343-446 416-446L416-446Q483-446 534-413Q586-379 586-337L586-337L682-433Q682-482 582-538Q482-595 344-595L344-595Q200-595 117-518Q35-442 35-297L35-297Q35-152 117-74Q200 4 344 4Z"],"e":[877,"M438 7L438 7L438-129Q354-129 300-165L300-165Q247-198 247-293L247-293Q247-389 300-425L300-425Q353-461 432-461L432-461Q513-461 560-431L560-431Q592-408 602-361L602-361L227-361L227-232L821-232Q827-259 827-293L827-293Q827-433 727-515L727-515Q625-596 431-596L431-596Q246-596 141-517L141-517Q34-438 34-293L34-293Q34-149 141-71L141-71Q246 7 438 7ZM438-129L438-129L438 7Q544 7 607-8L607-8Q670-21 724-49L724-49Q778-76 796-117L796-117L605-193Q588-172 569-158L569-158Q549-144 518-137L518-137Q488-129 438-129Z"],"f":[658,"M174-441L174 0L397 0L397-441L603-441L603-590L397-590L397-596Q397-632 436-642Q475-652 585-652L585-652L605-652L605-792L589-792Q385-792 279-751Q174-709 174-597L174-597L174-590L15-590L15-441L174-441Z"],"g":[891,"M417 239L417 239Q538 239 616 212Q694 186 752 121Q811 56 811-57L811-57L811-590L649-590L587-460L587-26Q587 52 542 78Q497 104 426 104L426 104Q385 104 351 95Q317 86 296 67Q276 48 271 21L271 21L53 21Q71 139 177 189Q284 239 417 239ZM347 4L347 4Q486 4 584-52Q683-108 683-157L683-157L586-255Q586-212 534-178Q483-144 416-144L416-144Q343-144 302-178Q261-212 261-295L261-295Q261-378 302-412Q343-446 416-446L416-446Q483-446 534-413Q586-379 586-337L586-337L682-431Q682-480 582-537Q482-595 344-595L344-595Q200-595 117-518Q35-442 35-297L35-297Q35-152 119-74Q203 4 347 4Z"],"h":[868,"M56-785L56 0L280 0L280-785L56-785ZM567-288L567 0L790 0L790-303Q790-447 722-521Q655-595 520-595L520-595Q360-595 263-500Q167-405 167-331L167-331L275-272Q275-348 324-397Q374-446 441-446L441-446Q503-446 535-412Q567-379 567-288L567-288Z"],"i":[384,"M73-590L73 0L297 0L297-590L73-590ZM297-780L73-780L73-642L297-642L297-780Z"],"j":[403,"M-87 81L-87 230Q112 230 214 170Q316 109 316-65L316-65L316-590L93-590L93-60Q93 27 46 54Q-1 81-87 81L-87 81ZM316-780L93-780L93-642L316-642L316-780Z"],"k":[824,"M540-383L391-255L551 0L792 0L540-383ZM56-785L56 0L279 0L279-162L399-255L538-371L782-590L511-590L279-386L279-785L56-785Z"],"l":[383,"M77-785L77 0L300 0L300-785L77-785Z"],"m":[1269,"M56-590L56 0L280 0L280-503L231-590L56-590ZM514-305L514 0L737 0L737-327Q737-447 677-521Q616-595 478-595L478-595Q351-595 250-506Q149-418 149-328L149-328L277-294Q277-365 315-406Q353-446 410-446L410-446Q462-446 488-413Q514-379 514-305L514-305ZM968-305L968 0L1192 0L1192-327Q1192-447 1133-521Q1074-595 936-595L936-595Q809-595 708-504Q606-414 606-328L606-328L736-294Q736-365 773-406Q811-446 868-446L868-446Q920-446 944-413Q968-379 968-305L968-305Z"],"n":[862,"M56-590L56 0L279 0L279-490L231-590L56-590ZM561-288L561 0L785 0L785-299Q785-443 718-519Q651-595 515-595L515-595Q356-595 258-500Q161-405 161-331L161-331L270-272Q270-348 319-397Q369-446 437-446L437-446Q499-446 530-412Q561-379 561-288L561-288Z"],"o":[882,"M434 5L434 5Q620 5 727-74Q834-152 834-299L834-299Q834-446 727-521Q620-597 434-597L434-597Q250-597 142-521Q35-446 35-299L35-299Q35-152 142-74Q250 5 434 5ZM434-141L434-141Q359-141 308-175Q258-208 258-297L258-297Q258-386 308-419Q359-451 434-451L434-451Q510-451 561-419Q611-386 611-297L611-297Q611-208 561-175Q510-141 434-141Z"],"p":[879,"M56-590L56 224L279 224L279-494L231-590L56-590ZM523 4L523 4Q667 4 749-74Q832-152 832-297L832-297Q832-441 749-518Q667-595 523-595L523-595Q385-595 284-538Q184-482 184-433L184-433L279-337Q279-379 332-413Q384-446 451-446L451-446Q524-446 565-412Q605-378 605-295L605-295Q605-212 565-178Q524-144 451-144L451-144Q384-144 332-177Q279-211 279-255L279-255L184-157Q184-108 284-52Q385 4 523 4Z"],"q":[881,"M584-478L584 224L807 224L807-590L632-590L584-478ZM344 4L344 4Q482 4 582-52Q682-108 682-157L682-157L586-255Q586-212 534-178Q483-144 416-144L416-144Q343-144 302-178Q261-212 261-295L261-295Q261-378 302-412Q343-446 416-446L416-446Q483-446 534-413Q586-379 586-337L586-337L682-433Q682-482 582-538Q482-595 344-595L344-595Q200-595 117-518Q35-442 35-297L35-297Q35-152 117-74Q200 4 344 4Z"],"r":[858,"M557-290L557-290L781-290Q781-451 716-523Q652-595 508-595L508-595Q364-595 279-524Q193-454 193-375L193-375L278-314Q278-368 320-407Q362-446 429-446L429-446Q487-446 522-414Q557-382 557-290ZM56-590L56 0L279 0L279-484L231-590L56-590Z"],"s":[863,"M448 5L448 5Q615 5 714-39Q813-83 813-191L813-191Q813-285 721-319Q629-354 498-365L498-365Q405-375 338-382Q271-390 271-416L271-416Q271-437 305-448Q339-459 407-459L407-459Q481-459 538-437Q596-414 614-386L614-386L798-482Q761-538 656-566Q552-595 411-595L411-595Q262-595 158-552Q55-509 55-416L55-416Q55-322 140-278Q226-235 357-224L357-224Q455-214 525-208Q596-203 596-177L596-177Q596-155 556-144Q517-133 453-133L453-133Q368-133 309-155Q250-178 231-209L231-209L48-112Q89-55 200-25Q311 5 448 5Z"],"t":[699,"M442 9L442 9Q532 9 612-10L612-10L612-151Q563-133 515-133L515-133Q470-133 443-149Q417-165 417-216L417-216L417-441L656-441L656-590L417-590L417-733L194-733L194-590L13-590L13-441L194-441L194-165Q194-70 268-31Q343 9 442 9Z"],"u":[860,"M562-102L613 0L785 0L785-590L562-590L562-102ZM271-302L271-590L48-590L48-287Q48-144 113-70Q179 5 315 5L315 5Q490 5 581-91Q672-186 672-259L672-259L563-312Q563-236 512-190Q461-144 393-144L393-144Q331-144 301-177Q271-211 271-302L271-302Z"],"v":[826,"M11-590L261 0L550 0L801-590L568-590L407-147L406-147L245-590L11-590Z"],"w":[1212,"M34-590L203 0L500 0L603-369L708 0L1002 0L1170-590L944-590L849-141L848-141L712-590L499-590L362-140L360-140L262-590L34-590Z"],"x":[855,"M274-295L14 0L269 0L418-203L573 0L832 0L576-295L828-590L572-590L431-388L283-590L24-590L274-295Z"],"y":[812,"M14-590L236 0L563 0L783-590L549-590L400-134L398-134L248-590L14-590ZM78 92L78 236Q275 236 391 190Q507 145 563 0L563 0L354-1Q331 61 270 76Q210 92 78 92L78 92Z"],"z":[746,"M51-149L51 0L690 0L690-148L334-148L334-149L683-442L683-590L49-590L49-441L411-441L411-441L51-149Z"],"Á":[970,"M333-676L40 0L274 0L332-148L641-148L698 0L932 0L639-676L333-676ZM592-290L381-290L486-555L487-555L592-290ZM462-821L358-699L457-699L611-821L462-821Z"],"É":[775,"M49-675L49 0L715 0L715-149L275-149L275-271L678-271L678-410L275-410L275-527L715-527L715-675L49-675ZM356-821L251-699L350-699L505-821L356-821Z"],"Í":[413,"M89-675L89 0L313 0L313-675L89-675ZM179-821L74-699L173-699L328-821L179-821Z"],"Ó":[927,"M461 7L461 7Q671 7 780-82Q888-170 888-338L888-338Q888-506 780-594Q671-682 461-682L461-682Q251-682 143-594Q35-506 35-338L35-338Q35-170 143-82Q252 7 461 7ZM461-142L461-142Q372-142 316-181Q261-221 261-338L261-338Q261-456 316-495Q372-533 461-533L461-533Q551-533 607-495Q663-456 663-338L663-338Q663-221 607-181Q551-142 461-142ZM440-821L336-699L435-699L589-821L440-821Z"],"Ú":[928,"M458 4L458 4Q659 4 760-63Q862-129 862-284L862-284L862-675L636-675L636-305Q636-220 594-182Q553-145 458-145L458-145Q364-145 322-183Q281-221 281-305L281-305L281-675L55-675L55-284Q55-129 156-63Q257 4 458 4ZM441-821L336-699L435-699L590-821L441-821Z"],"Ñ":[1030,"M55-675L55 0L280 0L280-518L283-518L596 0L951 0L951-675L725-675L724-171L723-171L417-675L55-675ZM598-707L598-707Q637-707 662-717Q687-728 703-745Q718-762 726-780Q735-799 738-815Q741-831 740-840L740-840L632-840Q631-832 627-821Q622-810 612-802Q601-794 585-794L585-794Q566-794 551-802Q536-809 520-820Q504-831 484-838Q464-846 433-846L433-846Q394-846 367-836Q340-825 324-809Q308-793 300-774Q292-755 290-739Q287-724 286-714L286-714L396-714Q396-722 400-733Q404-745 414-753Q425-761 443-761L443-761Q461-761 477-752Q492-744 509-734Q525-723 546-715Q568-707 598-707Z"],"Ü":[928,"M458 4L458 4Q659 4 760-63Q862-129 862-284L862-284L862-675L636-675L636-305Q636-220 594-182Q553-145 458-145L458-145Q364-145 322-183Q281-221 281-305L281-305L281-675L55-675L55-284Q55-129 156-63Q257 4 458 4ZM329-707L329-707Q354-707 371-725Q389-742 389-768L389-768Q389-793 371-810Q354-828 329-828L329-828Q303-828 285-810Q268-793 268-768L268-768Q268-742 285-725Q303-707 329-707ZM592-707L592-707Q618-707 635-725Q653-742 653-768L653-768Q653-793 635-810Q618-828 592-828L592-828Q568-828 550-810Q532-793 532-768L532-768Q532-742 549-725Q567-707 592-707Z"],"á":[877,"M339 8L339 8Q386 8 427 1Q469-7 503-18Q537-30 561-45Q586-61 598-78L598-78L615 0L808 0L808-355Q808-438 764-491Q720-544 634-570Q549-596 425-596L425-596Q365-596 306-588Q247-580 195-564Q143-548 104-524Q66-500 48-468L48-468L261-385Q273-409 298-424Q323-439 357-446Q390-453 426-453L426-453Q475-453 510-444Q546-436 565-418Q584-401 584-373L584-373L584-360L350-360Q274-360 215-349Q157-339 117-317Q78-295 58-261Q38-228 38-180L38-180Q38-131 58-95Q78-59 117-37Q157-14 212-3Q268 8 339 8ZM382-127L382-127Q355-127 333-130Q311-133 295-140Q279-147 271-158Q262-169 262-187L262-187Q262-204 270-216Q278-228 293-234Q308-240 331-243Q353-246 382-246L382-246L580-246L580-195Q565-176 534-160Q504-145 464-136Q425-127 382-127ZM399-736L295-614L394-614L548-736L399-736Z"],"é":[877,"M438 7L438 7L438-129Q354-129 300-165L300-165Q247-198 247-293L247-293Q247-389 300-425L300-425Q353-461 432-461L432-461Q513-461 560-431L560-431Q592-408 602-361L602-361L227-361L227-232L821-232Q827-259 827-293L827-293Q827-433 727-515L727-515Q625-596 431-596L431-596Q246-596 141-517L141-517Q34-438 34-293L34-293Q34-149 141-71L141-71Q246 7 438 7ZM438-129L438-129L438 7Q544 7 607-8L607-8Q670-21 724-49L724-49Q778-76 796-117L796-117L605-193Q588-172 569-158L569-158Q549-144 518-137L518-137Q488-129 438-129ZM410-735L305-613L404-613L559-735L410-735Z"],"í":[370,"M63-590L63 0L287 0L287-590L63-590ZM154-735L49-613L148-613L303-735L154-735Z"],"ó":[882,"M434 5L434 5Q620 5 727-74Q834-152 834-299L834-299Q834-446 727-521Q620-597 434-597L434-597Q250-597 142-521Q35-446 35-299L35-299Q35-152 142-74Q250 5 434 5ZM434-141L434-141Q359-141 308-175Q258-208 258-297L258-297Q258-386 308-419Q359-451 434-451L434-451Q510-451 561-419Q611-386 611-297L611-297Q611-208 561-175Q510-141 434-141ZM412-736L308-614L407-614L561-736L412-736Z"],"ú":[860,"M562-102L613 0L785 0L785-590L562-590L562-102ZM271-302L271-590L48-590L48-287Q48-144 113-70Q179 5 315 5L315 5Q490 5 581-91Q672-186 672-259L672-259L563-312Q563-236 512-190Q461-144 393-144L393-144Q331-144 301-177Q271-211 271-302L271-302ZM402-735L298-613L397-613L551-735L402-735Z"],"ñ":[862,"M56-590L56 0L279 0L279-490L231-590L56-590ZM561-288L561 0L785 0L785-299Q785-443 718-519Q651-595 515-595L515-595Q356-595 258-500Q161-405 161-331L161-331L270-272Q270-348 319-397Q369-446 437-446L437-446Q499-446 530-412Q561-379 561-288L561-288ZM517-621L517-621Q555-621 580-632Q606-643 621-660Q637-677 645-695Q653-713 656-729Q659-746 659-755L659-755L550-755Q550-747 545-735Q541-724 530-716Q520-709 504-709L504-709Q485-709 470-716Q455-724 439-734Q423-745 402-753Q382-761 352-761L352-761Q312-761 285-750Q258-740 242-723Q226-707 218-688Q211-670 208-654Q206-638 205-629L205-629L314-629Q314-637 318-648Q323-659 333-667Q343-675 361-675L361-675Q380-675 395-667Q411-659 427-648Q444-638 465-629Q486-621 517-621Z"],"ü":[860,"M562-102L613 0L785 0L785-590L562-590L562-102ZM271-302L271-590L48-590L48-287Q48-144 113-70Q179 5 315 5L315 5Q490 5 581-91Q672-186 672-259L672-259L563-312Q563-236 512-190Q461-144 393-144L393-144Q331-144 301-177Q271-211 271-302L271-302ZM291-622L291-622Q316-622 333-639Q351-657 351-682L351-682Q351-707 333-725Q316-743 291-743L291-743Q265-743 247-725Q230-707 230-682L230-682Q230-657 247-639Q265-622 291-622ZM554-622L554-622Q580-622 597-639Q615-657 615-682L615-682Q615-707 597-725Q580-743 554-743L554-743Q530-743 512-725Q494-707 494-682L494-682Q494-657 511-639Q529-622 554-622Z"],"·":[312,"M258-400L53-400L53-250L258-250L258-400Z"],".":[304,"M248-150L44-150L44 0L248 0L248-150Z"],",":[398,"M88-95L27 163L155 163L288-95L88-95Z"],":":[312,"M248-150L44-150L44 0L248 0L248-150ZM248-532L44-532L44-383L248-383L248-532Z"],";":[375,"M282-533L78-533L78-384L282-384L282-533ZM73-149L12 110L140 110L273-149L73-149Z"],"¿":[780,"M494-344L494-344L277-344Q276-318 257-291Q238-265 175-235L175-235Q120-212 74-179Q28-146 28-74L28-74Q28 7 109 55Q189 104 385 104L385 104Q570 104 658 46Q746-12 746-134L746-134L530-134Q530-84 492-59Q453-34 379-34L379-34Q309-34 279-48Q249-62 249-87L249-87Q249-108 279-124Q310-141 357-162L357-162Q425-191 459-236Q494-281 494-344ZM281-442L485-442L485-590L281-590L281-442Z"],"?":[810,"M295-233L295-233L513-233Q514-260 532-287Q551-314 615-342L615-342Q671-366 716-399Q761-432 761-504L761-504Q761-584 681-632Q600-680 405-680L405-680Q220-680 132-622Q44-565 44-443L44-443L259-443Q259-493 298-518Q336-543 410-543L410-543Q480-543 510-529Q541-515 541-490L541-490Q541-468 510-453Q480-438 432-415L432-415Q366-387 330-341Q295-296 295-233ZM509-137L304-137L304 13L509 13L509-137Z"],"¡":[298,"M261-332L48-332L19 101L290 101L261-332ZM41-589L41-430L262-430L262-589L41-589Z"],"!":[326,"M29-675L58-243L272-243L300-675L29-675ZM50-147L50 15L271 15L271-147L50-147Z"],"%":[960,"M738-674L51 0L215 0L901-674L738-674ZM271-412L271-412Q374-412 427-442Q480-471 480-533L480-533L480-563Q480-627 427-656Q374-686 271-686L271-686Q167-686 113-656Q60-626 60-563L60-563L60-533Q60-472 114-442Q168-412 271-412ZM270-492L270-492Q233-492 216-502Q199-512 199-535L199-535L199-562Q199-585 216-595Q233-606 270-606L270-606Q306-606 324-595Q342-585 342-562L342-562L342-535Q342-512 324-502Q306-492 270-492ZM709 5L709 5Q812 5 865-25Q918-54 918-116L918-116L918-146Q918-210 865-239Q812-269 709-269L709-269Q605-269 551-239Q497-209 497-146L497-146L497-116Q497-55 551-25Q605 5 709 5ZM707-75L707-75Q671-75 654-85Q637-95 637-118L637-118L637-145Q637-168 654-178Q671-189 707-189L707-189Q744-189 761-178Q779-168 779-145L779-145L779-118Q779-95 761-85Q744-75 707-75Z"],"+":[357,"M116-176L116-82L258-82L258-176L352-176L352-305L258-305L258-400L116-400L116-305L21-305L21-176L116-176Z"],"-":[609,"M40-312L40-166L555-166L555-312L40-312Z"],"−":[309,"M23-304L23-175L294-175L294-304L23-304Z"],"–":[682,"M35-312L35-166L635-166L635-312L35-312Z"],"’":[260,"M223-531L223-675L62-675L62-533L67-532L26-372L178-372L223-531Z"],"\"":[359,"M203-675L203-367L325-367L325-675L203-675ZM31-675L31-367L159-367L159-675L31-675Z"],"(":[476,"M264 270L264 270L422 171Q406 158 383 134Q361 110 336 74Q312 38 290-11Q269-59 255-119Q241-180 241-254L241-254Q241-328 255-390Q269-452 290-501Q312-551 336-588Q361-625 383-650Q406-676 422-688L422-688L264-786Q248-774 221-746Q194-718 163-673Q133-629 105-567Q78-506 61-428Q43-350 43-254L43-254Q43-159 61-81Q78-3 105 57Q133 116 163 159Q194 202 221 230Q248 258 264 270Z"],")":[482,"M44 171L200 270Q217 258 244 230Q271 202 301 159Q332 116 359 57Q386-3 403-81Q421-159 421-254L421-254Q421-350 403-428Q386-506 359-567Q332-629 301-673Q271-718 244-746Q217-774 200-786L200-786L44-688Q58-676 81-650Q104-625 128-588Q153-551 175-501Q197-452 210-390Q223-328 223-254L223-254Q223-180 210-119Q197-59 175-11Q153 38 128 74Q104 110 81 134Q58 158 44 171L44 171Z"],"/":[647,"M442-674L12 0L203 0L634-674L442-674Z"],"×":[365,"M22-320L267-72L358-163L113-411L22-320ZM22-163L113-72L358-320L267-411L22-163Z"],"º":[446,"M231-412L231-412Q335-412 388-442Q441-471 441-533L441-533L441-563Q441-627 388-656Q335-686 231-686L231-686Q127-686 73-656Q19-626 19-563L19-563L19-533Q19-472 73-442Q127-412 231-412ZM229-492L229-492Q193-492 176-502Q159-512 159-535L159-535L159-562Q159-585 176-595Q193-606 229-606L229-606Q266-606 284-595Q302-585 302-562L302-562L302-535Q302-512 284-502Q266-492 229-492Z"],"ª":[477,"M291-435L295-416L408-416L408-565Q408-623 367-652Q327-682 229-682L229-682Q151-682 100-670Q49-658 45-639L45-639L106-586Q107-595 143-603Q179-611 218-611L218-611Q263-611 277-603Q291-594 291-567L291-567L291-435ZM174-412L174-412Q248-412 295-433Q343-455 343-496L343-496L291-510Q291-495 269-486Q247-478 202-478L202-478Q177-478 165-482Q154-486 154-497L154-497Q154-507 171-512Q187-516 214-517L214-517Q246-518 306-518L306-518L306-577Q244-577 209-576L209-576Q112-575 75-553Q38-532 38-495L38-495Q38-451 72-431Q107-412 174-412Z"],"&":[1052,"M420 6L420 6Q640 6 820-90Q1000-187 1000-350L1000-350L795-350Q795-251 678-196Q561-141 427-141L427-141Q324-141 283-153Q243-165 243-197L243-197Q243-229 292-251Q341-273 466-307L466-307Q585-340 673-382Q762-423 762-503L762-503Q762-595 668-638Q573-681 431-681L431-681Q302-681 205-637Q109-592 109-501L109-501Q109-436 174-384Q239-332 296-296L296-296L752 0L1022 0L462-383Q397-425 361-451Q325-478 325-501L325-501Q325-523 353-533Q382-544 434-544L434-544Q485-544 517-533Q549-523 549-501L549-501Q549-478 503-456Q457-435 358-416L358-416Q270-390 143-337Q17-284 17-184L17-184Q17-89 120-41Q223 6 420 6Z"]," ":[343,""]},"kern":{"74":-44,"AC":-52,"AG":-52,"AO":-52,"AQ":-52,"AS":-44,"AT":-149,"AV":-129,"AW":-102,"AY":-142,"Ac":-40,"Ad":-40,"Ae":-40,"Ag":-40,"Ao":-40,"Ap":-30,"Aq":-40,"At":-82,"Au":-47,"Av":-97,"Aw":-73,"Ay":-97,"AÓ":-52,"Aé":-40,"Aó":-40,"Aú":-47,"Aü":-47,"A’":-92,"A\"":-92,"BA":-45,"BV":-60,"BW":-30,"BY":-38,"Bb":-11,"Bh":-11,"Bi":-22,"Bk":-11,"Bl":-11,"Bu":-11,"BÁ":-45,"Bú":-11,"Bü":-11,"CA":-82,"CT":-45,"CV":-53,"CW":-46,"CX":-28,"CY":-51,"Ca":-15,"CÁ":-82,"Cá":-15,"DA":-82,"DT":-45,"DV":-53,"DW":-46,"DX":-28,"DY":-51,"Da":-15,"DÁ":-82,"Dá":-15,"EA":-30,"Ev":-15,"Ey":-15,"EÁ":-30,"FA":-101,"FJ":-22,"FT":-15,"Fa":-17,"Ff":-60,"Ft":-52,"FÁ":-101,"Fá":-17,"F·":-65,"F.":-65,"F,":-65,"F:":-65,"F;":-65,"GA":-22,"GY":-15,"GÁ":-22,"HA":-22,"HY":-15,"HÁ":-22,"IA":-22,"IY":-15,"IÁ":-22,"JA":-90,"JÁ":-90,"J·":-37,"J.":-37,"J,":-37,"J:":-37,"J;":-37,"KA":-25,"KC":-37,"KG":-37,"KO":-37,"KQ":-37,"Ka":-44,"Kc":-31,"Kd":-31,"Ke":-31,"Kg":-31,"Ko":-31,"Kq":-31,"Ks":-22,"Ku":-24,"Kv":-37,"Kw":-30,"Ky":-37,"KÁ":-25,"KÓ":-37,"Ká":-44,"Ké":-31,"Kó":-31,"Kú":-24,"Kü":-24,"LS":-20,"LT":-174,"LU":-27,"LV":-101,"LW":-76,"LY":-146,"Lu":-24,"Lv":-12,"Lw":-9,"Ly":-12,"LÚ":-27,"LÜ":-27,"Lú":-24,"Lü":-24,"L’":-92,"L\"":-47,"MA":-22,"MY":-15,"MÁ":-22,"NA":-22,"NY":-15,"NÁ":-22,"OA":-82,"OT":-45,"OV":-53,"OW":-46,"OX":-28,"OY":-51,"Oa":-15,"OÁ":-82,"Oá":-15,"PA":-78,"PY":-48,"PÁ":-78,"P·":-75,"P.":-75,"P,":-75,"P:":-75,"P;":-75,"QA":-82,"QT":-45,"QV":-53,"QW":-46,"QX":-28,"QY":-51,"Qa":-15,"QÁ":-82,"Qá":-15,"RA":-32,"RB":-13,"RC":-20,"RD":-13,"RE":-13,"RF":-13,"RG":-20,"RH":-13,"RI":-13,"RK":-13,"RL":-13,"RM":-13,"RN":-13,"RO":-20,"RP":-13,"RQ":-20,"RR":-13,"RT":-31,"RV":-33,"RW":-15,"RY":-53,"RÁ":-32,"RÉ":-13,"RÍ":-13,"RÓ":-20,"RÑ":-13,"SA":-50,"ST":-30,"SÁ":-50,"TA":-143,"TC":-23,"TG":-23,"TJ":-13,"TO":-23,"TQ":-23,"Ta":-77,"Tc":-77,"Td":-77,"Te":-77,"Tg":-77,"Ti":-30,"Tm":-76,"Tn":-76,"To":-77,"Tq":-77,"Tr":-76,"Ts":-77,"Tu":-62,"Tw":-93,"TÁ":-143,"TÓ":-23,"Tá":-77,"Té":-77,"Tó":-77,"Tú":-62,"Tñ":-76,"Tü":-62,"T·":-79,"T.":-79,"T,":-79,"T:":-79,"T;":-79,"T ":-45,"UA":-68,"UÁ":-68,"VA":-136,"VC":-46,"VG":-46,"VO":-46,"VQ":-46,"VS":-46,"Va":-45,"Vc":-45,"Vd":-45,"Ve":-45,"Vg":-45,"Vo":-45,"Vq":-45,"VÁ":-136,"VÓ":-46,"Vá":-45,"Vé":-45,"Vó":-45,"V·":-78,"V.":-78,"V,":-78,"V:":-78,"V;":-78,"WA":-120,"WC":-23,"WG":-23,"WO":-23,"WQ":-23,"Wa":-30,"Wc":-22,"Wd":-22,"We":-22,"Wg":-22,"Wo":-22,"Wq":-22,"WÁ":-120,"WÓ":-23,"Wá":-30,"Wé":-22,"Wó":-22,"W·":-52,"W.":-52,"W,":-52,"W:":-52,"W;":-52,"XC":-39,"XG":-39,"XO":-39,"XQ":-39,"Xa":-22,"Xc":-22,"Xd":-22,"Xe":-22,"Xg":-22,"Xo":-22,"Xq":-22,"Xu":-15,"XÓ":-39,"Xá":-22,"Xé":-22,"Xó":-22,"Xú":-15,"Xü":-15,"YA":-99,"YC":-30,"YG":-30,"YO":-30,"YQ":-30,"YS":-30,"Yc":-30,"Yd":-30,"Ye":-30,"Yg":-30,"Yo":-30,"Yq":-30,"Yu":-22,"YÁ":-99,"YÓ":-30,"Yé":-30,"Yó":-30,"Yú":-22,"Yü":-22,"Y·":-79,"Y.":-79,"Y,":-79,"Y:":-79,"Y;":-79,"Y ":-51,"aT":-113,"af":-30,"at":-9,"av":-23,"aw":-22,"ay":-23,"a’":-37,"bj":-18,"bv":-22,"bw":-11,"bx":-42,"by":-22,"dv":-11,"dw":-11,"dy":-11,"ej":-18,"ev":-22,"ew":-11,"ex":-42,"ey":-22,"fa":-36,"fb":-11,"fc":-17,"fd":-17,"fe":-17,"ff":-37,"fg":-17,"fh":-11,"fk":-11,"fl":-11,"fo":-17,"fq":-17,"fá":-36,"fé":-17,"fó":-17,"f·":-57,"f.":-57,"f,":-57,"f:":-57,"f;":-57,"f’":-22,"hT":-113,"hf":-30,"ht":-9,"hv":-23,"hw":-22,"hy":-23,"h’":-37,"it":-15,"jt":-15,"ka":-25,"kc":-26,"kd":-26,"ke":-26,"kg":-26,"ko":-26,"kq":-26,"ks":-38,"ká":-25,"ké":-26,"kó":-26,"lv":-11,"lw":-11,"ly":-11,"mT":-113,"mf":-30,"mt":-9,"mv":-23,"mw":-22,"my":-23,"m’":-37,"nT":-113,"nf":-30,"nt":-9,"nv":-23,"nw":-22,"ny":-23,"n’":-37,"oj":-18,"ov":-22,"ow":-11,"ox":-42,"oy":-22,"pj":-18,"pv":-22,"pw":-11,"px":-42,"py":-22,"ra":-15,"rc":-10,"rd":-10,"re":-10,"rf":-25,"rg":-10,"rj":-37,"ro":-10,"rq":-10,"rá":-15,"ré":-10,"ró":-10,"r·":-79,"r.":-79,"r,":-79,"r:":-79,"r;":-79,"st":-15,"s’":-22,"t’":-22,"va":-24,"vc":-15,"vd":-15,"ve":-15,"vg":-15,"vo":-15,"vq":-15,"vá":-24,"vé":-15,"vó":-15,"v·":-45,"v.":-45,"v,":-45,"v:":-45,"v;":-45,"v’":-30,"wa":-30,"wc":-19,"wd":-19,"we":-19,"wg":-19,"wo":-19,"wq":-19,"wá":-30,"wé":-19,"wó":-19,"w·":-45,"w.":-45,"w,":-45,"w:":-45,"w;":-45,"w’":-30,"xc":-56,"xd":-56,"xe":-56,"xg":-56,"xo":-56,"xq":-56,"xé":-56,"xó":-56,"ya":-24,"yc":-15,"yd":-15,"ye":-15,"yg":-15,"yo":-15,"yq":-15,"yá":-24,"yé":-15,"yó":-15,"y·":-45,"y.":-45,"y,":-45,"y:":-45,"y;":-45,"y’":-30,"ÁC":-52,"ÁG":-52,"ÁO":-52,"ÁQ":-52,"ÁS":-44,"ÁT":-149,"ÁV":-129,"ÁW":-102,"ÁY":-142,"Ác":-40,"Ád":-40,"Áe":-40,"Ág":-40,"Áo":-40,"Áp":-30,"Áq":-40,"Át":-82,"Áu":-47,"Áv":-97,"Áw":-73,"Áy":-97,"ÁÓ":-52,"Áé":-40,"Áó":-40,"Áú":-47,"Áü":-47,"Á’":-92,"Á\"":-92,"ÉA":-30,"Év":-15,"Éy":-15,"ÉÁ":-30,"ÍA":-22,"ÍY":-15,"ÍÁ":-22,"ÓA":-82,"ÓT":-45,"ÓV":-53,"ÓW":-46,"ÓX":-28,"ÓY":-51,"Óa":-15,"ÓÁ":-82,"Óá":-15,"ÚA":-68,"ÚÁ":-68,"ÑA":-22,"ÑY":-15,"ÑÁ":-22,"ÜA":-68,"ÜÁ":-68,"áT":-113,"áf":-30,"át":-9,"áv":-23,"áw":-22,"áy":-23,"á’":-37,"ét":-29,"év":-22,"éw":-15,"éx":-27,"éy":-22,"é’":-37,"ój":-18,"óv":-22,"ów":-11,"óx":-42,"óy":-22,"ñT":-113,"ñf":-30,"ñt":-9,"ñv":-23,"ñw":-22,"ñy":-23,"ñ’":-37,"-f":-43,"–f":-43,"’s":-22}}
 </script>
@@ -1646,9 +459,8 @@ function escribir(el, texto, { fonte = el.dataset.letras, fixa = 'fixa' in el.da
 }
 document.querySelectorAll('[data-letras]').forEach((el) => escribir(el, el.textContent.trim()))
 </script>
-<script>
-'use strict'
-;(() => {
+<script type="module">
+import { montarReal, orbita, plano } from './mapa/escena-real.js'
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches
 const PHONE = matchMedia('(max-width:700px)').matches
 const $ = (id) => document.getElementById(id)
@@ -1658,10 +470,6 @@ const GHA_HEAD = (s) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" ari
 document.querySelectorAll('[data-head]').forEach((el) => { el.innerHTML = GHA_HEAD(el.dataset.head); el.style.display = 'inline-flex' })
 
 const canvas = $('escena')
-const mq0 = new Maqueta(canvas, PHONE ? { n: 200, step: 25 } : { n: 256, step: 20 })
-const mq = mq0.gl ? mq0 : null
-window.mq = mq
-if (mq) mq.propK = 1
 
 /* content */
 for (const p of DATOS.puntos.filter((q) => q.tipo === 'historia')) {
@@ -1671,23 +479,14 @@ for (const p of DATOS.puntos.filter((q) => q.tipo === 'historia')) {
   $('e-' + id).textContent = p.estado
 }
 
-/* route shape + cut-card profile */
+/* profile */
 ;(function () {
-  const LI = DATOS.ruta.liña, S = mq ? mq.S : 22
-  const svg = $('mapaRuta')
-  let minX = 1, maxX = 0, minY = 1, maxY = 0
-  for (const [x, y] of LI) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y) }
-  const W = 380, H = 300, pad = 26
-  const fx = (x) => pad + ((x - minX) / (maxX - minX)) * (W - pad * 2)
-  const fy = (y) => pad + ((y - minY) / (maxY - minY)) * (H - pad * 2)
-  let d = ''
-  LI.forEach(([x, y], i) => { d += (i ? 'L' : 'M') + fx(x).toFixed(1) + ' ' + fy(y).toFixed(1) + ' ' })
-  svg.innerHTML = `<rect x="6" y="6" width="${W - 12}" height="${H - 12}" fill="#DDEBF2" stroke="#12303B" stroke-width="2" rx="8"/>
-    <path d="${d}Z" fill="none" stroke="#12303B" stroke-width="7" stroke-linejoin="round" opacity=".2"/>
-    <path d="${d}Z" fill="none" stroke="#FFD21E" stroke-width="4.5" stroke-linejoin="round"/>
-    <circle cx="${fx(LI[0][0])}" cy="${fy(LI[0][1])}" r="6" fill="#F0683C" stroke="#12303B" stroke-width="2.4"/>
-    <text x="${fx(LI[0][0]) + 10}" y="${fy(LI[0][1]) + 4}" font-size="12" font-weight="800" fill="#12303B" font-family="inherit">Baiona</text>
-    <text x="${W - 14}" y="${H - 14}" text-anchor="end" font-size="11" fill="rgba(18,48,59,.7)" font-family="inherit">forma real da ruta</text>`
+  const LI = DATOS.ruta.liña, S = 20, W = 380
+  const CORES_ALT = [[0, [214, 200, 160]], [40, [138, 158, 92]], [160, [82, 120, 66]], [330, [92, 104, 66]], [440, [150, 124, 92]], [560, [184, 164, 136]]]
+  const corAltura = (a) => {
+    const i = Math.max(1, CORES_ALT.findIndex((c) => c[0] > a)), [p, q] = [CORES_ALT[i - 1], CORES_ALT[i]], t = (a - p[0]) / (q[0] - p[0])
+    return `rgb(${p[1].map((v, k) => Math.round(v + (q[1][k] - v) * t))})`
+  }
   const pv = $('perfilCasa'), PH = 120, padB = 22, maxY2 = 560, FINm = (LI.length - 1) * DATOS.ruta.paso
   const px = (dd) => (dd / FINm) * W
   const py = (a) => PH - padB - (a / maxY2) * (PH - padB - 8)
@@ -1697,7 +496,7 @@ for (const p of DATOS.puntos.filter((q) => q.tipo === 'historia')) {
   let bandas = ''
   for (let a = 0; a < maxY2; a += S) {
     const y1 = py(Math.min(a + S, maxY2)), y0 = py(a)
-    bandas += `<rect x="0" y="${y1.toFixed(1)}" width="${W}" height="${(y0 - y1).toFixed(1)}" fill="${Maqueta.hex(a + 1)}"/>`
+    bandas += `<rect x="0" y="${y1.toFixed(1)}" width="${W}" height="${(y0 - y1).toFixed(1)}" fill="${corAltura(a)}"/>`
   }
   const cores = { sendeiro: '#4E9A3F', pista: '#B98A4E', urbano: '#8E9AA5', escaleiras: '#F0683C' }
   let tipos = '', ata = 0
@@ -1705,7 +504,6 @@ for (const p of DATOS.puntos.filter((q) => q.tipo === 'historia')) {
   pv.innerHTML = `<defs><clipPath id="cpc"><path d="${dp}"/></clipPath></defs><g clip-path="url(#cpc)">${bandas}</g><path d="${dp}" fill="none" stroke="#12303B" stroke-width="2.4"/>${tipos}`
 })()
 
-if (mq) $('mapaRuta').remove() // the model beside the sheet already shows the shape
 
 /* closing ghamusino */
 {
@@ -1714,161 +512,77 @@ if (mq) $('mapaRuta').remove() // the model beside the sheet already shows the s
   c.getContext('2d').drawImage(g.tela, 0, 0)
 }
 
-/* labels */
-const ETIS = mq ? [
-  ...DATOS.lugares.map((l) => ({ x: l.x, y: l.y, txt: l.nome, pri: 1 })),
-  ...DATOS.cimas.map((c) => ({ x: c.x, y: c.y, txt: c.nome + ' ', sub: c.alt + ' m', cima: true, pri: 0 })),
-].map((e) => {
-  e.p = [mq.wx(e.x), Math.max(0, mq.groundY(e.x, e.y)) + (e.cima ? 30 : 16), mq.wz(e.y)]
-  const d = document.createElement('span')
-  d.className = 'eti' + (e.cima ? ' cima' : '')
-  d.innerHTML = e.sub ? `${e.txt}<small>${e.sub}</small>` : e.txt
-  $('etiquetas').appendChild(d)
-  e.el = d
-  return e
-}) : []
-const cajas = []
-function etiquetas() {
-  cajas.length = 0
-  const W = mq.css[0], H = mq.css[1]
-  const sec = Math.round(scrollProg * 6)
-  const zone = sec === 0 ? [0, 0, W * 0.4, H] : sec === 2 || sec === 4 ? [0, 0, 540, H] : sec === 6 ? [0, 0, W * 0.4, H] : [W - 470, 0, W, H]
-  for (const e of ETIS) {
-    const [sx, sy, w] = mq.screen(e.p)
-    let vis = w > 0 && sx > 30 && sx < W - 30 && sy > 20 && sy < H + 40
-    if (vis && !PHONE && sx > zone[0] && sx < zone[2] && sy > zone[1] && sy < zone[3]) vis = false
-    if (vis) {
-      const r = { x: sx - 44, y: sy - 26, w: 88, h: 26 }
-      for (const c of cajas) if (!(r.x + r.w < c.x || c.x + c.w < r.x || r.y + r.h < c.y || c.y + c.h < r.y)) { vis = false; break }
-      if (vis) cajas.push(r)
-    }
-    if (PHONE && sy > H * 0.56) vis = false
-    e.el.style.display = vis ? '' : 'none'
-    if (vis) e.el.style.transform = `translate(${sx.toFixed(0)}px,${sy.toFixed(0)}px) translate(-50%,-100%)`
-  }
-}
-
-/* no-GL poster */
-if (!mq) {
-  $('sen-gl').append(Maqueta.plano())
-  $('pista').hidden = true
-  $('sen-gl').style.display = 'block'
-}
-
-/* scroll camera keyframes; sh = lateral shift of the aim so the landmark lands in the free area */
-/** Camera behind the route at a history point; lado moves the landmark to the half without the sheet. */
-function perto(id, dist, pitch, lado) {
-  const p = DATOS.puntos.find((q) => q.id === id), [x, y] = mq.sitio(p), r = mq.routePoint(p.d).rumbo - 0.4
-  return { yaw: Math.atan2(-Math.cos(r), Math.sin(r)), pitch, dist, t: [mq.wx(x), mq.groundY(x, y) + 45, mq.wz(y)], sh: 0, lx: PHONE ? 0 : 0.36 * lado }
-}
-const KF = mq ? [
-  { yaw: -2.75, pitch: 0.44, dist: 9600, t: [0, 200, 0], sh: 0, lx: PHONE ? 0 : 0.46, ly: PHONE ? 0 : -0.10 },   // hero: bay and Baiona face the visitor, Groba behind
-  { yaw: -0.15, pitch: 1.02, dist: 9800, t: [-150, 300, 300], sh: 0, lx: PHONE ? 0 : -0.34 },
-  perto('virxe-da-rocha', 660, 0.40, 1), perto('outeiro-dos-lameiros', 640, 0.62, -1), perto('santisima-trindade', 640, 0.42, 1),
-  { yaw: 0.95, pitch: 0.62, dist: 11500, t: [0, 260, 200], sh: 0, lx: PHONE ? 0 : -0.34 },
-  { yaw: -2.2, pitch: 0.44, dist: 9600, t: [0, 200, 0], sh: 0, lx: PHONE ? 0 : 0.46, ly: PHONE ? 0 : -0.10 },
-] : []
-const user = { yaw: 0, pitch: 0, dist: 1, vyaw: 0, vpitch: 0, down: false }
-const ease = (x) => x * x * (3 - 2 * x)
-let scrollProg = 0
-function camBase() {
-  const n = KF.length - 1
-  const s = Math.min(Math.max(scrollProg * n, 0), n)
-  const i = Math.min(Math.floor(s), n - 1), f = ease(s - i)
-  const A = KF[i], B = KF[i + 1]
-  let dy = B.yaw - A.yaw
-  while (dy > Math.PI) dy -= Math.PI * 2
-  while (dy < -Math.PI) dy += Math.PI * 2
-  const yaw = A.yaw + dy * f
-  const t = V.mix(A.t, B.t, f)
-  const sh = A.sh + (B.sh - A.sh) * f
-  const right = [Math.cos(yaw), 0, -Math.sin(yaw)]
-  return { yaw, pitch: A.pitch + (B.pitch - A.pitch) * f, dist: (A.dist + (B.dist - A.dist) * f) * (PHONE ? 1.2 : 1) * user.dist, t: [t[0] + right[0] * sh, t[1], t[2] + right[2] * sh], lente: [(A.lx ?? 0) * (1 - f) + (B.lx ?? 0) * f, (A.ly ?? 0) * (1 - f) + (B.ly ?? 0) * f] }
-}
+/* one camera per section: [target, heading, pitch, distance, hour, side the sheet leaves free] */
+const lugar = (id) => { const p = DATOS.puntos.find((q) => q.id === id); return [p.x, p.y] }
+const VISTAS = [
+  { xy: [0.5, 0.36], alto: 60, rumbo: 166, picado: 13, dist: 4300, hora: 17.2, lado: 0, sobe: 0.13 }, // over the bay, the town and the Groba behind
+  { xy: [0.53, 0.52], alto: 160, rumbo: 176, picado: 47, dist: 7600, hora: 16, lado: -1 },
+  { xy: lugar('virxe-da-rocha'), alto: 8, rumbo: 300, picado: 17, dist: 150, hora: 17.5, lado: 1 },
+  { xy: lugar('outeiro-dos-lameiros'), alto: 6, rumbo: 10, picado: 24, dist: 330, hora: 11, lado: -1 },
+  { xy: lugar('santisima-trindade'), alto: 4, rumbo: 330, picado: 26, dist: 210, hora: 12, lado: 1 },
+  { xy: [0.42, 0.45], alto: 200, rumbo: 235, picado: 17, dist: 5200, hora: 18.2, lado: -1 },
+  { xy: [0.62, 0.5], alto: 160, rumbo: 338, picado: 15, dist: 5600, hora: 19.25, lado: 1 }, // sunset over the bay
+]
 const SECCIONS = [...document.querySelectorAll('main .tela')]
-function onScroll() {
-  // each keyframe belongs to one section and is reached when that section is centred
-  const c = SECCIONS.map((e) => { const f = PHONE ? e.firstElementChild : e, r = f.getBoundingClientRect(); return r.top + scrollY + (PHONE ? 0 : r.height / 2) }), y = scrollY + innerHeight * (PHONE ? 0.6 : 0.5)
+const suave = (x) => x * x * (3 - 2 * x), mix = (a, b, t) => a + (b - a) * t
+/** Section under the reader as a decimal index: 2.4 is 40 % of the way from the third to the fourth. */
+function onde() {
+  const c = SECCIONS.map((e, i) => { const f = PHONE && i ? e.firstElementChild : e, r = f.getBoundingClientRect(); return r.top + (PHONE && i ? innerHeight * 0.1 : r.height / 2) }), y = innerHeight * (PHONE ? 0.62 : 0.5)
+  if (y <= c[0]) return 0
   let i = 0
   while (i < c.length - 2 && y > c[i + 1]) i++
-  scrollProg = (i + Math.min(1, Math.max(0, (y - c[i]) / (c[i + 1] - c[i])))) / (c.length - 1)
-  pedirRender()
+  return i + Math.min(1, Math.max(0, (y - c[i]) / (c[i + 1] - c[i])))
 }
-addEventListener('scroll', onScroll, { passive: true })
-
-/* orbit input */
-if (mq) {
-  let lx = 0, ly = 0, id = null
-  canvas.addEventListener('pointerdown', (e) => { id = e.pointerId; lx = e.clientX; ly = e.clientY; user.down = true; canvas.setPointerCapture(id) })
+const user = { rumbo: 0, picado: 0, zoom: 1, vel: 0 }
+{
+  let id = null, px = 0, py = 0
+  canvas.addEventListener('pointerdown', (e) => { id = e.pointerId; px = e.clientX; py = e.clientY; canvas.setPointerCapture(id) })
   canvas.addEventListener('pointermove', (e) => {
-    if (!user.down || e.pointerId !== id) return
-    const dx = e.clientX - lx, dy = e.clientY - ly
-    lx = e.clientX; ly = e.clientY
-    user.yaw -= dx * 0.005; user.vyaw = -dx * 0.005
-    user.pitch += dy * 0.003; user.vpitch = dy * 0.003
-    pedirRender()
+    if (e.pointerId !== id) return
+    user.vel = -(e.clientX - px) * 0.2; user.rumbo += user.vel
+    if (!PHONE) user.picado = Math.min(Math.max(user.picado + (e.clientY - py) * 0.12, -10), 40)
+    px = e.clientX; py = e.clientY
   })
-  const up = (e) => { if (e.pointerId === id) { user.down = false; id = null } }
-  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up)
-  canvas.addEventListener('wheel', (e) => { if (!e.ctrlKey) return /* the wheel scrolls the page */; e.preventDefault(); user.dist = Math.min(Math.max(user.dist * Math.exp(Math.min(Math.max(e.deltaY, -120), 120) * 0.0012), 0.45), 2.4); pedirRender() }, { passive: false })
+  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => (id = null))
+  canvas.addEventListener('wheel', (e) => { if (!e.ctrlKey) return /* the wheel scrolls the page */; e.preventDefault(); user.zoom = Math.min(Math.max(user.zoom * Math.exp(e.deltaY * 0.004), 0.5), 2.2) }, { passive: false })
   canvas.addEventListener('keydown', (e) => {
-    const st = 0.07
-    if (e.key === 'ArrowLeft') { user.yaw -= st; user.vyaw = -st * 0.5 }
-    else if (e.key === 'ArrowRight') { user.yaw += st; user.vyaw = st * 0.5 }
-    else if (e.key === 'ArrowUp') user.pitch += st * 0.6
-    else if (e.key === 'ArrowDown') user.pitch -= st * 0.6
-    else if (e.key === '+' || e.key === '=') user.dist *= 0.88
-    else if (e.key === '-' || e.key === '_') user.dist *= 1.14
-    else if (e.key === 'Home') { user.yaw = 0; user.pitch = 0; user.dist = 1 }
-    else return
-    e.preventDefault(); pedirRender()
+    const f = { ArrowLeft: () => (user.rumbo -= 5), ArrowRight: () => (user.rumbo += 5), ArrowUp: () => (user.picado = Math.min(user.picado + 4, 40)), ArrowDown: () => (user.picado = Math.max(user.picado - 4, -10)), '+': () => (user.zoom = Math.max(user.zoom * 0.88, 0.5)), '-': () => (user.zoom = Math.min(user.zoom * 1.14, 2.2)), Home: () => Object.assign(user, { rumbo: 0, picado: 0, zoom: 1 }) }[e.key]
+    if (f) { e.preventDefault(); f() }
   })
 }
-
-/* loop */
-let needs = true
-function pedirRender() { needs = true }
-addEventListener('resize', () => { mq && mq.resize(); pedirRender() })
-document.addEventListener('visibilitychange', pedirRender)
-if (mq) {
-  mq.resize(); onScroll()
-  const t0 = performance.now()
-  let ultimo = t0
-  const FINm = mq.FIN
-  function frame(tms) {
-    requestAnimationFrame(frame)
-    if (document.hidden) { ultimo = tms; return }
-    const dt = Math.min((tms - ultimo) / 1000, 0.5); ultimo = tms
-    const t = (tms - t0) / 1000
-    const intro = REDUCED ? 99 : t
-    const draw = REDUCED ? FINm : FINm * Math.min(1, Math.max(0, (t - 1.55) / 1.0)) ** 0.85
-    const walkD = REDUCED ? 5000 : ((Math.max(0, t - 2.6) * 70) % FINm)
-    if (!user.down) {
-      user.yaw += user.vyaw; user.pitch += user.vpitch
-      user.vyaw *= 0.92; user.vpitch *= 0.92
-      if (!REDUCED && Math.abs(user.vyaw) < 1e-4 && Math.abs(user.vpitch) < 1e-4) user.yaw += 0.00035 * dt * 60
-    }
-    user.pitch = Math.min(Math.max(user.pitch, -0.5), 0.7)
-    const b = camBase()
-    mq.cam.yaw = b.yaw + user.yaw
-    mq.cam.pitch = Math.min(Math.max(b.pitch + user.pitch, 0.08), 1.4)
-    mq.cam.dist = b.dist
-    mq.lente = PHONE ? [0, 0.36] : b.lente // on phones the text takes the lower part
-    mq.cam.tx = b.t[0]; mq.cam.ty = b.t[1]; mq.cam.tz = b.t[2]
-    mq.setGhamusino(walkD, draw > 60, REDUCED ? 0.4 : t * 6, 0, 34)
-    const dCam = b.dist
-    const minW = 4 * (2 * dCam * Math.tan(0.425)) / Math.max(1, mq.css[1])
-    mq.ribW = Math.min(3.2, Math.max(1, minW / 25))
-    if (!REDUCED) needs = true
-    if (!needs) return
-    needs = false
-    mq.updateCamera()
-    mq.render({ t: REDUCED ? 3 : t, intro, draw, done: FINm, clouds: !REDUCED, walkOn: !REDUCED && t > 2.6 })
-    etiquetas()
-  }
-  requestAnimationFrame(frame)
-}
-})()
+let s = onde(), hora = VISTAS[0].hora, debuxo = 0, xiro = 0
+window.real = await montarReal({
+  canvas, datos: DATOS, movil: PHONE, etiquetas: $('etiquetas'), virxe: malla(MODELOS.virxe),
+  hora: () => hora, feito: () => debuxo * FIN,
+  camara(real, t, dt) {
+    s = REDUCED ? Math.round(onde()) : mix(s, onde(), 1 - Math.exp(-dt / 0.22))
+    const i = Math.min(Math.floor(s), VISTAS.length - 2), f = suave(s - i), A = VISTAS[i], B = VISTAS[i + 1]
+    const alvo = (v) => { const [x, z] = real.local(...v.xy); return [x, Math.max(real.chan(x, z), 0) + v.alto, z] }
+    const a = alvo(A), b = alvo(B), p = a.map((v, k) => mix(v, b[k], f))
+    hora = mix(A.hora, B.hora, f)
+    user.rumbo += user.vel *= 0.9
+    if (Math.abs(user.vel) < 0.01) user.vel = 0
+    if (!REDUCED) { xiro += dt * 0.35 * (s < 0.5 ? 1 : 0); debuxo = Math.min(1, Math.max(0, (t - 1) / 3.2)) } else debuxo = 1
+    const vir = ((B.rumbo - A.rumbo + 540) % 360) - 180
+    // Between two close-ups the camera climbs, so it never ploughs through the hill.
+    const dist = Math.exp(mix(Math.log(A.dist), Math.log(B.dist), f)) * (1 + 7 * Math.min(1, Math.hypot(a[0] - b[0], a[2] - b[2]) / Math.max(A.dist, B.dist) / 6) * Math.sin(f * Math.PI)) * (PHONE ? 1.35 : 1) * user.zoom
+    const lado = mix(A.lado, B.lado, f)
+    return { cam: orbita(p, A.rumbo + vir * f + user.rumbo + Math.sin(xiro * 0.12) * 9, Math.max(mix(A.picado, B.picado, f) + user.picado, 5), dist), alvo: p, lente: PHONE ? [0, mix(i ? 0.24 : 0.12, 0.24, f)] : [0.2 * lado, mix(A.sobe ?? 0, B.sobe ?? 0, f)] }
+  },
+  libre(x, y, w) {
+    if (y < 80) return false
+    if (PHONE) return y < innerHeight * 0.5
+    const k = Math.round(s)
+    return k === 0 ? y < innerHeight * 0.6 : VISTAS[k].lado > 0 ? x - w / 2 > 560 : x + w / 2 < innerWidth - 560
+  },
+  avance: (v) => { $('cargaBarra').value = v },
+  pronto: () => { $('carga').remove(); canvas.classList.add('pronto') },
+  fallo: async () => {
+    canvas.remove(); $('pista').hidden = true; $('sen-gl').style.display = 'block'
+    try { await plano($('sen-gl').firstElementChild) } catch { /* the page reads the same on the plain sea colour */ }
+    $('carga').remove()
+  },
+})
 </script>
 </body>
 </html>

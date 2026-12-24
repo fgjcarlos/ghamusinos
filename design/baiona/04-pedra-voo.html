@@ -727,21 +727,19 @@ body{font-family:var(--serif);color:var(--cal);background:#20262e;overflow:hidde
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:var(--facho)}
 
-#ceo{position:absolute;inset:0;width:100%;height:100%;display:block}
-#camiñante3d{position:fixed;left:0;top:0;z-index:2;color:var(--lique);pointer-events:none;
-  filter:drop-shadow(0 2px 3px rgba(8,10,14,.75));will-change:transform}
-#ceoWrap::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.85;filter:blur(9px);
-  background:repeating-linear-gradient(179deg, transparent 0 8vh, var(--nube,rgba(255,255,255,.13)) 8vh 11vh, transparent 11vh 22vh);
-  -webkit-mask-image:linear-gradient(#000 0%, rgba(0,0,0,.55) 30%, transparent 58%);
-  mask-image:linear-gradient(#000 0%, rgba(0,0,0,.55) 30%, transparent 58%);
-  animation:deriva 160s linear infinite alternate}
-@keyframes deriva{from{background-position:0 0}to{background-position:160px 0}}
-@media (prefers-reduced-motion: reduce){#ceoWrap::after{animation:none}}
-.signo{position:fixed;z-index:2;left:0;top:0;color:var(--cal);font-size:13px;letter-spacing:.04em;pointer-events:none;
-  text-shadow:0 1px 2px rgba(10,12,16,.95),0 0 6px rgba(10,12,16,.8);white-space:nowrap}
-#camiñante3d.andando svg{animation:camina .5s ease-in-out infinite alternate}
-@keyframes camina{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-@media (prefers-reduced-motion: reduce){#camiñante3d.andando svg{animation:none}}
+#ceo{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.2s ease-out}
+#ceo.pronto{opacity:1}
+#etiquetas{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.eti{position:absolute;left:0;top:0;color:var(--cal);font-size:14px;letter-spacing:.02em;white-space:nowrap;padding:3px 9px 4px;background:rgba(30,36,44,.82);clip-path:polygon(2% 0,98% 6%,100% 88%,60% 100%,3% 94%,0 10%)}
+.eti small{color:var(--cal2)}
+.eti.historia{background:var(--lique);color:#232930;font-weight:600}
+#andante{position:absolute;left:0;top:0;width:0;height:0}
+#andante i{position:absolute;left:-22px;top:-54px;width:44px;height:44px;border-radius:50% 46% 52% 48%;background:var(--lique);color:#232930;display:grid;place-items:center;box-shadow:0 6px 14px rgba(5,8,12,.6)}
+#andante::after{content:"";position:absolute;left:-1.5px;top:-11px;width:3px;height:11px;background:var(--lique)}
+#carga{position:absolute;left:calc(50% + 200px);top:44%;translate:-50% -50%;display:grid;gap:12px;justify-items:center;font-size:1.25rem}
+#carga progress{width:210px;height:10px;appearance:none;border:1.5px solid var(--cal2);border-radius:3px;overflow:hidden;background:var(--lousa)}
+#carga progress::-webkit-progress-bar{background:var(--lousa)}#carga progress::-webkit-progress-value{background:var(--lique);transition:width .3s}#carga progress::-moz-progress-bar{background:var(--lique)}
+#plano{position:absolute;display:none;left:calc(50% + 200px);top:50%;translate:-50% -50%;height:min(92vh,70vw)}
 
 /* ---------- the slate strip ---------- */
 #lousa{position:fixed;z-index:3;top:0;bottom:0;left:0;width:min(400px,100vw);
@@ -784,6 +782,7 @@ a{color:var(--facho)}
 .provLiña{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.74rem;color:var(--cal2);margin:0 0 8px}
 .provLiña .aviso{font-size:.74rem;padding:3px 8px;margin:0}
 #descProv{margin:0}
+.fontesMapa{font-size:.7rem;line-height:1.35;color:var(--cal2);margin:2px 0 6px}
 .ritmo{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--cal2)}
 .ritmo[hidden]{display:none}
 .ritmo input{width:90px;accent-color:var(--lique)}
@@ -827,7 +826,7 @@ a{color:var(--facho)}
 #perfilEtq{display:flex;justify-content:space-between;font-size:.75rem;color:var(--cal2);margin-top:2px}
 
 /* ---------- history card ---------- */
-#tarxeta{position:fixed;z-index:4;max-width:340px;background:var(--lousaFondo);color:var(--cal);
+#tarxeta{position:fixed;z-index:4;left:412px;top:16px;max-width:340px;background:var(--lousaFondo);color:var(--cal);
   padding:18px 22px;border-radius:6px;box-shadow:0 8px 30px rgba(5,8,12,.55);display:none}
 #tarxeta.aberta{display:block}
 #tarxeta h2{margin:0 0 6px;font-size:1.2rem}
@@ -840,7 +839,8 @@ a{color:var(--facho)}
 @media (max-width:860px){
   body{overflow:hidden}
   #ceoWrap{height:54vh;bottom:auto}
-  #camiñante3d{display:none}
+  #carga{left:50%}
+  #plano{left:50%;height:50vh}
   #lousa{top:54vh;bottom:0;left:0;right:0;width:auto;padding:12px 16px 12px;clip-path:none;
     border-top:2px solid rgba(243,238,230,.20)}
   #lousa header{position:fixed;top:0;left:0;right:0;z-index:6;margin:0;padding:10px 14px;
@@ -854,17 +854,13 @@ a{color:var(--facho)}
   #perfilWrap{margin-top:6px}
   #tarxeta{left:10px;right:10px;max-width:none;top:66px;padding:12px 16px}
   #tarxeta p{font-size:.85rem;line-height:1.35;margin-bottom:5px}
-  .signo{display:none}
 }
-body.sen-gl #ceoWrap{display:none}
-body.sen-gl{background:linear-gradient(165deg,#5d646d,#41474f 55%,#31363d)}
-body.sen-gl #mapa2d{position:fixed;inset:0;width:100%;height:100%;display:block}
-@media (max-width:860px){body.sen-gl #mapa2d{height:54vh}}
 </style>
 </head>
 <body>
-<div id="ceoWrap"><canvas id="ceo" aria-label="Voo sobre o terreo de Baiona tallado en granito" role="img"></canvas></div>
-<canvas id="mapa2d" aria-hidden="true" style="display:none"></canvas>
+<div id="ceoWrap"><canvas id="ceo" aria-label="Voo en 3D sobre o monte real de Baiona, coa luz da hora do camiño. Arrastra para mirar arredor." role="img"></canvas>
+  <div id="etiquetas" aria-hidden="true"><div id="andante" style="display:none"></div></div><div id="plano" aria-hidden="true"></div>
+  <div id="carga" role="status"><b>Acendendo o monte…</b><progress id="cargaBarra" max="1" value="0"></progress></div></div>
 
 <aside id="lousa" aria-label="Datos do voo">
   <div id="fixTop">
@@ -895,7 +891,7 @@ body.sen-gl #mapa2d{position:fixed;inset:0;width:100%;height:100%;display:block}
 
   <p class="provLiña"><span class="aviso" id="avisoProv"></span><span id="descProv" data-es="Calculado sobre caminos de OpenStreetMap, sin comprobar en el monte. No lo uses para orientarte.">Calculado sobre camiños de OpenStreetMap, sen comprobar no monte. Non o uses para orientarte.</span></p>
 
-  <p class="reloxo"><span id="horaViva" data-letras="grenze" data-fixa>9:00</span><small id="horaEtq" data-es="si sales a las 9:00">se saes ás 9:00</small></p>
+  <p class="reloxo"><span id="horaViva" data-letras="grenze" data-fixa>14:00</span><small id="horaEtq" data-es="si sales a las 14:00">se saes ás 14:00</small></p>
   <p class="quedan"><b id="dTempo">–</b><span id="dTempoEtq"></span>
     <span class="modos" role="group" aria-label="Modo de tempo">
       <button data-m="andar" aria-pressed="true" data-es="Andando">Andando</button>
@@ -919,10 +915,12 @@ body.sen-gl #mapa2d{position:fixed;inset:0;width:100%;height:100%;display:block}
 
   <ul class="puntosLista" id="listaPuntos" aria-label="Puntos de historia"></ul>
 
+  <p class="fontesMapa" data-es="Terreno: Mapterhorn · Caminos: © OpenStreetMap · Ortofoto: PNOA 2023 CC-BY 4.0 scne.es · Alturas: Xunta de Galicia · Edificios: Catastro">Terreo: Mapterhorn · Camiños: © OpenStreetMap · Ortofoto: PNOA 2023 CC-BY 4.0 scne.es · Alturas: Xunta de Galicia · Edificios: Catastro</p>
+
   <div id="perfilWrap">
     <div id="perfil">
       <svg id="perfilSvg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <input id="scrub" type="range" min="0" max="15640" step="10" value="0" aria-label="Posición na ruta">
+      <input id="scrub" type="range" min="0" max="15660" step="10" value="0" aria-label="Posición na ruta">
       <div id="pedraScrub" aria-hidden="true"></div>
     </div>
     <div id="perfilEtq"><span>0 km</span><span id="etqMedio" data-es="Monte y petroglifos">Monte e petróglifos</span><span>15,6 km</span></div>
@@ -938,162 +936,12 @@ body.sen-gl #mapa2d{position:fixed;inset:0;width:100%;height:100%;display:block}
 
 <div class="sr" aria-live="polite" id="anuncio"></div>
 
-<script>
-(() => {
-  'use strict'
-  const P = PEDRA, { limita, mestura, suave, azar } = P
-  const RED = REDUCIDO.matches
-  const EXAG = 2, LADO = DATOS.lado, N = DATOS.n
+<script type="module">
+  import { montarReal, perseguir, plano } from './mapa/escena-real.js'
+  const P = PEDRA, SAIDA = 14 // leaving time, hours
   const FINM = (DATOS.ruta.liña.length - 1) * DATOS.ruta.paso
   let LING = 'gl'
   const T = (gl, es) => LING === 'gl' ? gl : es
-
-  // ---------- smoothed relief (8-bit source shows stair-steps under raking light) ----------
-  const H0 = RELEVO // metres, 256x256, y to the south
-  const HS = new Float32Array(N * N)
-  ;(() => {
-    const tmp = new Float32Array(N * N)
-    const pasa = (src, dst) => {
-      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-        const a = src[y * N + Math.max(0, x - 1)], b = src[y * N + x], c = src[y * N + Math.min(N - 1, x + 1)]
-        dst[y * N + x] = (a + 2 * b + c) / 4
-      }
-      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-        const a = dst[Math.max(0, y - 1) * N + x], b = dst[y * N + x], c = dst[Math.min(N - 1, y + 1) * N + x]
-        tmp[y * N + x] = (a + 2 * b + c) / 4
-      }
-      dst.set(tmp)
-    }
-    HS.set(H0)
-    pasa(HS, HS); pasa(HS, HS)
-  })()
-  const MAR = 3 // sea level, metres
-  /** smoothed height in metres at (x, y) in 0..1 */
-  function hSuave(x, y) {
-    const u = limita(x, 0, 1) * (N - 1), v = limita(y, 0, 1) * (N - 1)
-    const i = Math.min(u | 0, N - 2), j = Math.min(v | 0, N - 2), a = u - i, b = v - j, k = j * N + i
-    return (HS[k] * (1 - a) + HS[k + 1] * a) * (1 - b) + (HS[k + N] * (1 - a) + HS[k + N + 1] * a) * b
-  }
-
-  // ---------- smoothed track (Chaikin) so the groove has no zigzag steps ----------
-  const LINSA = (() => {
-    let pts = LIÑA.map(([x, y]) => [x, y])
-    for (let it = 0; it < 2; it++) {
-      const o = [pts[0]]
-      for (let i = 0; i < pts.length - 1; i++) {
-        const [ax, ay] = pts[i], [bx, by] = pts[i + 1]
-        o.push([ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25], [ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75])
-      }
-      o.push(pts.at(-1))
-      pts = o
-    }
-    // t = fraction of arc length
-    let tot = 0
-    const cum = [0]
-    for (let i = 1; i < pts.length; i++) { tot += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); cum.push(tot) }
-    return pts.map(([x, y], i) => [x, y, cum[i] / tot])
-  })()
-
-  // ---------- route mask, per texel at 512² (B = mask, A = distance along route) ----------
-  // Drawn per pixel, not with canvas alpha: overlapping strokes would inflate the t channel.
-  const N2 = 512
-  const maskBytes = (() => {
-    const out = new Uint8Array(N2 * N2 * 4)
-    const wR = 18 / LADO   // half-width of the groove, in terrain units (≈36 m wide on the ground)
-    const celda = 1 / (N2 - 1)
-    // bucket the route samples so the nearest search stays cheap
-    const B = 8, NB = Math.ceil(N2 / B)
-    const buckets = Array.from({ length: NB * NB }, () => [])
-    LINSA.forEach(([x, y, t], s) => {
-      const bi = Math.min(NB - 1, (x * N2 / B) | 0), bj = Math.min(NB - 1, (y * N2 / B) | 0)
-      buckets[bj * NB + bi].push(s)
-    })
-    const cand = (bi, bj) => {
-      const r = []
-      for (let j = Math.max(0, bj - 2); j <= Math.min(NB - 1, bj + 2); j++)
-        for (let i = Math.max(0, bi - 2); i <= Math.min(NB - 1, bi + 2); i++) r.push(...buckets[j * NB + i])
-      return r
-    }
-    for (let j = 0; j < N2; j++) for (let i = 0; i < N2; i++) {
-      const x = i * celda, y = j * celda, k = (j * N2 + i) * 4
-      const cs = cand((i / B) | 0, (j / B) | 0)
-      let md = 9, mt = 0
-      for (const s of cs) {
-        const dx = LINSA[s][0] - x, dy = LINSA[s][1] - y
-        const d = dx * dx + dy * dy
-        if (d < md) { md = d; mt = LINSA[s][2] }
-      }
-      md = Math.sqrt(md)
-      let m = 0, t = 0
-      if (md < wR + celda) { m = Math.sqrt(Math.max(0, 1 - (md / wR) * (md / wR))) * limita((wR + celda - md) / celda, 0, 1); t = mt * 254 }
-      out[k] = 0; out[k + 1] = 0; out[k + 2] = Math.round(m * 255); out[k + 3] = Math.round(t)
-    }
-    return out
-  })()
-
-  // ---------- carved height (rounded route groove) and baked normals at 512² ----------
-  const HC = new Float32Array(N2 * N2)   // carved height, metres
-  const HMAX = DATOS.max + 60
-  for (let j = 0; j < N2; j++) for (let i = 0; i < N2; i++) {
-    const k = j * N2 + i
-    const m = maskBytes[k * 4 + 2] / 255
-    HC[k] = hSuave(i / (N2 - 1), j / (N2 - 1)) - m * 10   // rounded engraved groove
-  }
-  function texRelevoBake(gl) {
-    const na = new Uint8Array(N2 * N2 * 4), hh = new Uint8Array(N2 * N2 * 4)
-    const celda = LADO / (N2 - 1)
-    for (let y = 0; y < N2; y++) for (let x = 0; x < N2; x++) {
-      const k = y * N2 + x
-      const hl = HC[y * N2 + Math.max(0, x - 1)], hr = HC[y * N2 + Math.min(N2 - 1, x + 1)]
-      const hd = HC[Math.max(0, y - 1) * N2 + x], hu = HC[Math.min(N2 - 1, y + 1) * N2 + x]
-      const dx = ((hr - hl) / (2 * celda)) * EXAG, dy = ((hu - hd) / (2 * celda)) * EXAG
-      const l = Math.hypot(dx, dy, 1)
-      na[k * 4] = (-dx / l * 0.5 + 0.5) * 255; na[k * 4 + 1] = (-dy / l * 0.5 + 0.5) * 255; na[k * 4 + 2] = (1 / l * 0.5 + 0.5) * 255; na[k * 4 + 3] = 255
-      const v = limita(HC[k] / HMAX, 0, 1) * 65535
-      hh[k * 4] = v >> 8; hh[k * 4 + 1] = v & 255
-      hh[k * 4 + 2] = maskBytes[k * 4 + 2]; hh[k * 4 + 3] = maskBytes[k * 4 + 3]
-    }
-    const tex = (bytes) => {
-      const t = gl.createTexture()
-      gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N2, N2, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes)
-      for (const [kk, vv] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, kk, vv)
-      return t
-    }
-    return { normal: tex(na), altura: tex(hh) }
-  }
-
-  // ---------- terrain mesh (CPU displaced) + skirt ----------
-  function mallaTerreo() {
-    const Q = 239
-    const nv = (Q + 1) * (Q + 1)
-    const pos = new Float32Array(nv * 3), uv = new Float32Array(nv * 2)
-    for (let j = 0; j <= Q; j++) for (let i = 0; i <= Q; i++) {
-      const x = i / Q, y = j / Q, k = j * (Q + 1) + i
-      pos[k * 3] = x * LADO; pos[k * 3 + 1] = y * LADO; pos[k * 3 + 2] = hSuave(x, y) * EXAG
-      uv[k * 2] = x; uv[k * 2 + 1] = y
-    }
-    const idx = []
-    for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) {
-      const a = j * (Q + 1) + i, b = a + 1, c = a + Q + 1, d = c + 1
-      idx.push(a, c, b, b, c, d)
-    }
-    // skirt: boundary ring dropped to -700 m so the terrain reads as a carved block
-    const base = nv, FB = -700
-    const borde = []
-    for (let i = 0; i <= Q; i++) borde.push(i)                                   // north
-    for (let j = 1; j <= Q; j++) borde.push(j * (Q + 1) + Q)                     // east
-    for (let i = Q - 1; i >= 0; i--) borde.push(Q * (Q + 1) + i)                 // south
-    for (let j = Q - 1; j >= 1; j--) borde.push(j * (Q + 1))                     // west
-    const sp = new Float32Array((nv + borde.length) * 3), su = new Float32Array((nv + borde.length) * 2)
-    sp.set(pos); su.set(uv)
-    borde.forEach((v, i) => { sp[(base + i) * 3] = pos[v * 3]; sp[(base + i) * 3 + 1] = pos[v * 3 + 1]; sp[(base + i) * 3 + 2] = FB; su[(base + i) * 2] = uv[v * 2]; su[(base + i) * 2 + 1] = uv[v * 2 + 1] })
-    for (let i = 0; i < borde.length; i++) {
-      const a = borde[i], b = borde[(i + 1) % borde.length], a2 = base + i, b2 = base + (i + 1) % borde.length
-      idx.push(a, a2, b, b, a2, b2)
-    }
-    return { pos: sp, uv: su, idx: new Uint16Array(idx) }
-  }
 
   // ---------- UI wiring ----------
   const $ = (id) => document.getElementById(id)
@@ -1150,70 +998,20 @@ body.sen-gl #mapa2d{position:fixed;inset:0;width:100%;height:100%;display:block}
   $('conmutador').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) lingua(b.dataset.cod) })
 
   // ---------- flight state ----------
-  const voo = new Voo((v) => { pintarUI(v); precisa = true; pedir() })
+  const voo = new Voo((v) => { pintarUI(v) })
   window.voo = voo
-  let precisa = true, visible = true, raf = null, SEN_GL = false
-  let proximaMatriz = null
   let modoTempo = 'andar', ritmo = 6
   const fmtRitmo = (r) => `${Math.floor(r)}:${String(Math.round((r % 1) * 60)).padStart(2, '0')}`
   $('scrub').max = String(FINM)
   pintarUI(voo)
-
-  const cam = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, listo: false }
-  function obxectivoCamara(d) {
-    const e = estado(d), a = estado(Math.min(FINM, d + 240))
-    const preto = DATOS.puntos.find((p) => p.tipo === 'historia' && Math.abs(p.d - d) <= 150)
-    const cerca = preto ? 1 - Math.abs(preto.d - d) / 150 : 0
-    const back = mestura(300, 190, cerca), alto = mestura(170, 110, cerca)
-    const hx = e.x * LADO, hy = e.y * LADO
-    const dx = Math.cos(e.rumbo), dy = Math.sin(e.rumbo)
-    // base chase camera
-    let ox = hx - dx * back, oy = hy - dy * back, oz = hSuave(e.x, e.y) * EXAG + alto
-    let tx = a.x * LADO, ty = a.y * LADO, tz = hSuave(a.x, a.y) * EXAG + mestura(30, 12, cerca)
-    if (preto && cerca > 0.01) {
-      // at a history point: orbit close over the rings so the engravings read
-      const px = preto.x * LADO, py = preto.y * LADO, pz = hSuave(preto.x, preto.y) * EXAG
-      // from behind the walker: a fixed compass side would swing over the point when the route comes from the other way
-      const r = estado(preto.d).rumbo + 0.3
-      ox = mestura(ox, px - Math.cos(r) * 255, cerca); oy = mestura(oy, py - Math.sin(r) * 255, cerca); oz = mestura(oz, pz + 245, cerca)
-      tx = mestura(tx, px + 20, cerca); ty = mestura(ty, py + 10, cerca); tz = mestura(tz, pz + 6, cerca)
-      // aim left of the point so it lands in the free area, right of the strip and card
-      const vdx = tx - ox, vdy = ty - oy, vl = Math.hypot(vdx, vdy) || 1
-      const rx = -vdy / vl, ry = vdx / vl // screen-right: south when looking east
-      const movil = innerWidth <= 860
-      if (movil) tz += 105 * cerca // the card is on top there, so the point goes to the lower part
-      const off = movil ? 0 : 0.3 * vl * cerca
-      tx -= rx * off; ty -= ry * off
-    }
-    return { x: ox, y: oy, z: oz, tx, ty, tz, cerca, punto: preto }
-  }
-
-  // ---------- sun: dawn east → noon → sunset over the sea ----------
-  function solDe(t) {
-    const e = t < 0.5 ? mestura(9, 60, suave(t * 2)) : mestura(60, 6, suave((t - 0.5) * 2))
-    const az = Math.PI * t // east → south → west
-    const el = e * Math.PI / 180
-    const dir = [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)]
-    const alto = limita(Math.sin(el), 0, 1)
-    const cor = alto < 0.45
-      ? [1, mestura(0.55, 0.86, alto / 0.45), mestura(0.30, 0.72, alto / 0.45)]
-      : [1, mestura(0.86, 0.94, (alto - 0.45) / 0.55), mestura(0.72, 0.85, (alto - 0.45) / 0.55)]
-    const ceoZen = alto < 0.45
-      ? [mestura(0.18, 0.36, alto / 0.45), mestura(0.24, 0.47, alto / 0.45), mestura(0.34, 0.58, alto / 0.45)]
-      : [0.36, 0.47, 0.58]
-    const ceoHor = alto < 0.45
-      ? [mestura(0.60, 0.66, alto / 0.45), mestura(0.45, 0.72, alto / 0.45), mestura(0.34, 0.74, alto / 0.45)]
-      : [0.66, 0.72, 0.74]
-    return { dir, cor, ceoZen, ceoHor, inten: 0.45 + 0.75 * alto }
-  }
 
   // ---------- UI paint ----------
   let ultimoAnuncio = 0
   function pintarUI(v) {
     const e = estado(v.d)
     escribir($('kmVivo'), num(v.d >= FINM - 5 ? DATOS.ruta.km : v.d / 1000, 1), { fonte: 'grenze', fixa: true })
-    const h9 = 9 * 60 + e.minutos
-    escribir($('horaViva'), `${Math.floor(h9 / 60)}:${String(Math.round(h9) % 60).padStart(2, '0')}`, { fonte: 'grenze', fixa: true })
+    const h = SAIDA * 60 + e.minutos
+    escribir($('horaViva'), `${Math.floor(h / 60)}:${String(Math.floor(h) % 60).padStart(2, '0')}`, { fonte: 'grenze', fixa: true })
     $('terreoNome').textContent = T(...NOMES_TERREO[e.tramo])
     $('terreoIcona').innerHTML = P.icon(e.tramo, 22)
     $('dAlt').textContent = `${num(e.alt)} m`
@@ -1264,21 +1062,9 @@ body.sen-gl #mapa2d{position:fixed;inset:0;width:100%;height:100%;display:block}
     $('tarxetaFonte').innerHTML = `${p.estado} · <a href="${p.fonte.url}" target="_blank" rel="noopener">${p.fonte.nome}</a>`
     t.classList.add('aberta')
     t.dataset.id = p.id
-    posicionTarxeta(p)
   }
   function pecharTarxeta() { $('tarxeta').classList.remove('aberta') }
   $('tarxetaPechar').addEventListener('click', () => { tarxetaPechada = true; pecharTarxeta() })
-  function posicionTarxeta(p) {
-    if (innerWidth <= 860 || !proximaMatriz) return
-    const [sx, sy, w] = M.proxectar(proximaMatriz, [p.x * LADO, p.y * LADO, hSuave(p.x, p.y) * EXAG + 30], innerWidth, innerHeight)
-    if (w <= 0) return
-    const t = $('tarxeta')
-    // the card lives beside the strip; the camera keeps the point in the free area
-    t.style.left = '412px'
-    t.style.top = limita(sy - 90, 10, innerHeight - 260) + 'px'
-    void sx
-  }
-
   // controls
   $('btnPlay').addEventListener('click', () => voo.alternar())
   $('btnReplay').addEventListener('click', () => { voo.ir(0); tarxetaPechada = false; if (!voo.voando) voo.alternar() })
@@ -1301,507 +1087,22 @@ body.sen-gl #mapa2d{position:fixed;inset:0;width:100%;height:100%;display:block}
     if (e.target.matches('input,button,a,textarea,select')) return
     if (e.code === 'Space') { e.preventDefault(); voo.alternar() }
   })
-  document.addEventListener('visibilitychange', () => {
-    visible = !document.hidden
-    if (visible) { antes = performance.now(); pedir() }
+
+  // ---------- realistic map: the light is that of the clock, so leaving at two the walk ends at sunset ----------
+  const canvas = $('ceo'), PHONE = innerWidth <= 860
+  $('andante').innerHTML = `<i>${P.simbolo(30)}</i>`
+  window.real = await montarReal({
+    canvas, datos: DATOS, movil: PHONE, cor: '#E9BC2E', etiquetas: $('etiquetas'), marca: $('andante'), virxe: malla(MODELOS.virxe),
+    d: () => voo.d, hora: () => SAIDA + estado(voo.d).minutos / 60,
+    camara: perseguir({ canvas, datos: DATOS, d: () => voo.d, voando: () => voo.voando, lente: (preto) => PHONE ? [0, preto ? -0.2 : 0] : [preto ? 0.24 : 200 / innerWidth, 0] }),
+    libre: (x, y, w) => PHONE ? y > 70 && !($('tarxeta').classList.contains('aberta') && y < 300) : x - w / 2 > 410 && !($('tarxeta').classList.contains('aberta') && x - w / 2 < 770 && y < 330),
+    avance: (v) => { $('cargaBarra').value = v },
+    pronto: () => { $('carga').remove(); canvas.classList.add('pronto') },
+    fallo: async () => {
+      canvas.remove(); $('plano').style.display = 'block'
+      try { const ir = await plano($('plano')), vello = voo.pintar; voo.pintar = (v) => { vello(v); const e = estado(v.d); ir(e.x, e.y) }; voo.ir(voo.d); $('carga').remove() } catch { $('carga').textContent = T('Non se puido cargar o mapa.', 'No se pudo cargar el mapa.') }
+    },
   })
-
-  // ---------- WebGL scene ----------
-  const canvas = $('ceo')
-  const gl = contexto(canvas)
-  if (!gl) { senGl(); return }
-  window._pedraVoo = { maskBytes, HC, HS, hSuave }
-
-  const gran = P.bakeGranito({ tam: 512, semente: 23 })
-  const texAlbedo = P.texCanvas(gl, gran.albedo, { repeat: true })
-  const texPedraAlt = (() => {
-    const t = gl.createTexture()
-    gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gran.tam, gran.tam, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, gran.altura)
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
-    return t
-  })()
-  const relevo = texRelevoBake(gl)
-  const m = mallaTerreo()
-  const bufPos = buffer(gl, m.pos)
-  const bufUv = buffer(gl, m.uv)
-  const bufIdx = buffer(gl, m.idx, gl.ELEMENT_ARRAY_BUFFER)
-
-  // ---------- stone sculptures: village, walls, monuments, pines, boulders ----------
-const CORES_PEDRA = { branco: [.66, .62, .58], granito: [.60, .56, .52], granito_claro: [.70, .66, .61], tella: [.40, .36, .34], tinta: [.28, .26, .25], folla: [.42, .45, .40], pino: [.38, .42, .38], tronco: [.44, .40, .36], toxo: [.48, .46, .38], rocha: [.48, .44, .41], auga: [.34, .40, .45], dorna: [.52, .48, .44] }
-  const ALTO = {}, ANCHO = {}
-  function dims(k) {
-    if (!ALTO[k]) {
-      const m = malla(MODELOS[k], {}); let my = 0, mx = 0
-      for (let i = 0; i < m.length; i += 9) { my = Math.max(my, m[i + 1]); mx = Math.max(mx, Math.abs(m[i]), Math.abs(m[i + 2])) }
-      ALTO[k] = my; ANCHO[k] = mx * 2
-    }
-    return [ALTO[k], ANCHO[k]]
-  }
-const SOMBRAS = [] // contact shadows baked in a ground texture
-  function engadirEsc(lista, modelo, x, y, z, rot, esc, afunde = 2, sombra = 0) {
-    const m = malla(MODELOS[modelo], CORES_PEDRA)
-    const c = Math.cos(rot), sn = Math.sin(rot)
-    for (let i = 0; i < m.length; i += 9) {
-      const mx = m[i] * esc, my = m[i + 1] * esc, mz = m[i + 2] * sc1(esc)
-      const nx = m[i + 3], ny = m[i + 4], nz = m[i + 5]
-      lista.push(
-        x + c * mx - sn * mz, y + sn * mx + c * mz, z + my - afunde,
-        c * nx - sn * nz, sn * nx + c * nz, ny,
-        m[i + 6], m[i + 7], m[i + 8])
-    }
-    if (sombra) SOMBRAS.push([x, y, sombra])
-  }
-  const sc1 = (e) => e
-const PHONE0 = innerWidth < 860
-  const escLista = []
-  const rndE = azar(9001)
-  const PUNTO = (id) => DATOS.puntos.find((p) => p.id === id)
-  const LUG = (n) => DATOS.lugares.find((l) => l.nome === n)
-  // Baiona: houses around the place, low ground only
-  const bai = LUG('Baiona')
-  let n = 0, intentos = 0
-  while (n < 44 && intentos++ < 500) {
-    const a = rndE() * 6.283, d = Math.sqrt(rndE()) * 430
-    const x = bai.x * LADO + Math.cos(a) * d, y = bai.y * LADO + Math.sin(a) * d
-    const h = hSuave(x / LADO, y / LADO)
-    if (h > MAR + 2 && h < 48) { engadirEsc(escLista, 'casa', x, y, h * EXAG, rndE() * 6.283, 28 / dims('casa')[0], 3, 26); n++ }
-  }
-// Monterreal: wall and towers along the peninsula
-  const mon = LUG('Monterreal')
-  for (let i = 0; i < 6; i++) {
-    const t = i / 5
-    const x = (mon.x - 0.012 + t * 0.020) * LADO, y = (mon.y + 0.018 - t * 0.036) * LADO
-    engadirEsc(escLista, 'muro', x, y, hSuave(x / LADO, y / LADO) * EXAG, Math.atan2(-0.036, 0.020) + Math.PI / 2, 30 / dims('muro')[0], 3, 24)
-  }
-  for (const [dx, dy] of [[-0.014, 0.020], [0.010, -0.020]]) {
-    const x = (mon.x + dx) * LADO, y = (mon.y + dy) * LADO
-    engadirEsc(escLista, 'torre', x, y, hSuave(x / LADO, y / LADO) * EXAG, 0.6, 34 / dims('torre')[0], 3, 20)
-  }
-// monuments at their real points
-  for (const [id, mod, alto] of [['virxe-da-rocha', 'virxe', 70], ['santisima-trindade', 'cruceiro', 55]]) {
-    const p = PUNTO(id)
-    engadirEsc(escLista, mod, p.x * LADO, p.y * LADO, hSuave(p.x, p.y) * EXAG, id === 'virxe-da-rocha' ? 2.8 : 0.5, alto / dims(mod)[0], 4, alto * 0.5)
-  }
-// Outeiro dos Lameiros: engraved rock among boulders
-  const lam = PUNTO('outeiro-dos-lameiros')
-  engadirEsc(escLista, 'petro', lam.x * LADO + 34, lam.y * LADO - 26, hSuave(lam.x, lam.y) * EXAG, 0.3, 12 / dims('petro')[0], 2, 14)
-  for (let i = 0; i < 8; i++) {
-    const a = rndE() * 6.283, d = 60 + rndE() * 110
-    const x = lam.x * LADO + Math.cos(a) * d, y = lam.y * LADO + Math.sin(a) * d
-    engadirEsc(escLista, 'penedo', x, y, hSuave(x / LADO, y / LADO) * EXAG, rndE() * 6.283, (8 + rndE() * 8) / dims('penedo')[0], 3, 12)
-  }
-// fountains at the water points
-  for (const p of DATOS.puntos.filter((q) => q.tipo === 'auga'))
-    engadirEsc(escLista, 'fonte', p.x * LADO, p.y * LADO, hSuave(p.x, p.y) * EXAG, rndE() * 6.283, 7 / dims('fonte')[0], 1, 6)
-// dornas on the sea in the bay
-  n = 0; intentos = 0
-  while (n < 5 && intentos++ < 300) {
-    const x = (0.44 + rndE() * 0.08) * LADO, y = (0.16 + rndE() * 0.09) * LADO
-    if (hSuave(x / LADO, y / LADO) < 1.2) { engadirEsc(escLista, 'dorna', x, y, MAR * EXAG * 0.4, rndE() * 6.283, 12 / dims('dorna')[0], 0, 0); n++ }
-  }
-// boulders on the summit area
-  n = 0; intentos = 0
-  while (n < 26 && intentos++ < 600) {
-    const x = rndE() * LADO, y = rndE() * LADO
-    const h = hSuave(x / LADO, y / LADO)
-    if (h > 420) { engadirEsc(escLista, 'penedo', x, y, h * EXAG, rndE() * 6.283, (6 + rndE() * 10) / dims('penedo')[0], 4, 10); n++ }
-  }
-// carved signs for the named places
-  const SINAIS = []
-  for (const [nome, xx, yy] of [['Baiona', 0.52458, 0.2354], ['Monterreal', 0.52753, 0.14544], ['Alto da Groba', 0.70011, 0.87322]]) {
-    const x = xx * LADO, y = yy * LADO
-    engadirEsc(escLista, 'petro', x, y, hSuave(xx, yy) * EXAG, 0.9, 9 / dims('petro')[0], 2, 8)
-    const d = document.createElement('div'); d.className = 'signo'; d.textContent = nome; document.body.appendChild(d)
-    SINAIS.push({ nome, x, y, el: d })
-  }
-// pines in seeded groups on the slopes, never near the route, none on the summit
-  const N_PINOS = PHONE0 ? 350 : 700
-  const rutaC = LIÑA.filter((_, i) => i % 3 === 0)
-  const pretoRuta = (x, y) => {
-    for (let i = 0; i < rutaC.length; i++) { const dx = rutaC[i][0] * LADO - x, dy = rutaC[i][1] * LADO - y; if (dx * dx + dy * dy < 2025) return true }
-    return false
-  }
-  n = 0; intentos = 0
-  while (n < N_PINOS && intentos++ < 900) {
-    const cx = rndE() * LADO, cy = rndE() * LADO
-    const hc = hSuave(cx / LADO, cy / LADO)
-    if (hc < 60 || hc > 400 || pretoRuta(cx, cy)) continue
-    const cant = 8 + (rndE() * 14 | 0)
-    for (let i = 0; i < cant && n < N_PINOS; i++) {
-      const x = cx + (rndE() - 0.5) * 280, y = cy + (rndE() - 0.5) * 280
-      const h = hSuave(x / LADO, y / LADO)
-      if (h < 55 || h > 420 || pretoRuta(x, y)) continue
-      engadirEsc(escLista, rndE() < 0.82 ? 'pino' : 'arbore', x, y, h * EXAG, rndE() * 6.283, (30 * (0.75 + rndE() * 0.5)) / dims('pino')[0], 3, 9)
-      n++
-    }
-  }
-const escArr = new Float32Array(escLista)
-  const bufEsc = buffer(gl, escArr)
-  const nEscTris = escArr.length / 9
-
-  // contact shadows: soft dark discs baked in a ground texture
-  const texSombra = (() => {
-    const cv = document.createElement('canvas'); cv.width = cv.height = N2
-    const c = cv.getContext('2d')
-    c.fillStyle = '#fff'; c.fillRect(0, 0, N2, N2)
-    const k = N2 / LADO
-    for (const [x, y, r] of SOMBRAS) {
-      const g = c.createRadialGradient(x * k, y * k, 0, x * k, y * k, r * k)
-      g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)')
-      c.fillStyle = g; c.beginPath(); c.arc(x * k, y * k, r * k, 0, 7); c.fill()
-    }
-    const t = gl.createTexture()
-    gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, N2, N2, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, c.getImageData(0, 0, N2, N2).data)
-    for (const [kk, vv] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, kk, vv)
-    return t
-  })()
-
-  // ---------- shared program for sculptures, walker and clouds ----------
-  const progEsc = programa(gl,
-    `attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aCor;
-     uniform mat4 uM, uMVP; varying vec3 vPos; varying vec3 vN; varying vec3 vC;
-     void main(){ vec4 wp = uM * vec4(aPos, 1.0); vPos = wp.xyz; vN = mat3(uM) * aNor; vC = aCor; gl_Position = uMVP * wp; }`,
-    `precision highp float;
-     varying vec3 vPos; varying vec3 vN; varying vec3 vC;
-     uniform vec3 uSolDir, uSolCor, uCeoZen, uCeoHor, uCam, uTint; uniform float uSolInten; uniform float uAlfa;
-     void main(){
-       vec3 N = normalize(vN);
-       vec3 alb = pow(vC, vec3(2.2)) * uTint;
-       vec3 cor = alb * uSolCor * max(dot(N, uSolDir), 0.0) * uSolInten;
-       cor += alb * mix(pow(uCeoHor, vec3(2.2)), pow(uCeoZen, vec3(2.2)), 0.35) * (0.5 + 0.3 * clamp(N.z, 0.0, 1.0)) * (0.55 + 0.45 * uSolInten);
-       cor = pow(clamp(cor / (1.0 + cor * 0.22) * 1.08, 0.0, 1.0), vec3(0.4545));
-       float f = 1.0 - exp(-length(vPos - uCam) * 0.00020);
-       gl_FragColor = vec4(mix(cor, uCeoHor, clamp(f, 0.0, 0.80)), uAlfa);
-     }`)
-  const MIDENT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
-  const mTrans = (x, y, z) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1])
-  const mEsc = (e) => new Float32Array([e, 0, 0, 0, 0, e, 0, 0, 0, 0, e, 0, 0, 0, 0, 1])
-  const mEsc3Eixos = (x, y, z) => new Float32Array([x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1])
-  const mRotZ = (a) => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]) }
-  const mBase = new Float32Array([1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1]) // model y-up -> world z-up
-  let SOLCUR = null
-  let alfaEsc = 1.0
-  function debuxarEsc(buf, nTris, m, mvp, tint, alfa) {
-    alfaEsc = alfa == null ? 1.0 : alfa
-    gl.useProgram(progEsc.p)
-    gl.uniform3fv(progEsc.u.uSolDir, SOLCUR.dir)
-    gl.uniform3fv(progEsc.u.uSolCor, SOLCUR.cor)
-    gl.uniform3fv(progEsc.u.uCeoZen, SOLCUR.zen)
-    gl.uniform3fv(progEsc.u.uCeoHor, SOLCUR.hor)
-    gl.uniform3fv(progEsc.u.uCam, SOLCUR.cam)
-    gl.uniform1f(progEsc.u.uSolInten, SOLCUR.inten)
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf)
-    gl.enableVertexAttribArray(progEsc.a.aPos); gl.vertexAttribPointer(progEsc.a.aPos, 3, gl.FLOAT, false, 36, 0)
-    gl.enableVertexAttribArray(progEsc.a.aNor); gl.vertexAttribPointer(progEsc.a.aNor, 3, gl.FLOAT, false, 36, 12)
-    gl.enableVertexAttribArray(progEsc.a.aCor); gl.vertexAttribPointer(progEsc.a.aCor, 3, gl.FLOAT, false, 36, 24)
-    gl.uniformMatrix4fv(progEsc.u.uM, false, m)
-    gl.uniformMatrix4fv(progEsc.u.uMVP, false, mvp)
-    gl.uniform3fv(progEsc.u.uTint, tint || [1, 1, 1])
-    gl.uniform1f(progEsc.u.uAlfa, alfaEsc)
-    gl.drawArrays(gl.TRIANGLES, 0, nTris)
-  }
-
-// ---------- the ghamusino walker: stone sculpture with lichen coat, legs on pivots ----------
-  const CORES_GHA = { claro: [.84, .66, .22], pel: [.80, .62, .20], tinta: [.42, .34, .12] }
-  const GHA = {}
-  for (const [k, parte] of Object.entries(GHAMUSINO)) {
-    const arr = malla(parte, CORES_GHA)
-    GHA[k] = { buf: buffer(gl, arr), n: arr.length / 9 }
-  }
-  const ghaEsc = 45 / (() => { const m = malla(Object.values(GHAMUSINO).flat(), {}); let a = 9, b = -9; for (let i = 0; i < m.length; i += 9) { a = Math.min(a, m[i]); b = Math.max(b, m[i]) } return b - a })()
-  let faseCamiña = 0
-
-// ---------- cloud banks ----------
-  const nubeArr = malla(MODELOS.nube, { nube: [1, 1, 1] })
-  const bufNube = buffer(gl, nubeArr)
-  const nNubeTris = nubeArr.length / 9
-  const NUBES = [[0.22, 0.16, 780, 1500, 0.4], [0.82, 0.30, 860, 1700, 1.7], [0.16, 0.72, 820, 1400, 2.6], [0.68, 0.88, 940, 1600, 4.1]]
-  const nubeEsc = NUBES.map(([,, , w]) => w / dims('nube')[1])
-  const mEsc3 = (e, e2) => new Float32Array([e, 0, 0, 0, 0, e, 0, 0, 0, 0, e2, 0, 0, 0, 0, 1])
-
-  const VS = `
-    attribute vec3 aPos; attribute vec2 aUv;
-    uniform mat4 uMVP;
-    varying vec3 vPos; varying vec2 vUv;
-    void main(){ vPos = aPos; vUv = aUv; gl_Position = uMVP * vec4(aPos, 1.0); }`
-  const FS = `
-    precision highp float;
-    varying vec3 vPos; varying vec2 vUv;
-    uniform sampler2D uNormal, uAltura, uAlbedo, uPedraAlt, uSombra;
-    uniform vec3 uSolDir, uSolCor, uCeoZen, uCeoHor, uCam;
-    uniform float uSolInten, uProgreso, uTempo;
-    uniform vec4 uAneis[3];
-    ${P.GLSL.comun}
-    float alturaEn(vec2 p){ // metres (exaggerated), from the 16-bit height texture
-      vec4 t = texture2D(uAltura, p / ${LADO.toFixed(1)});
-      return (t.r * 65280.0 + t.g * 255.0) / 65535.0 * ${HMAX.toFixed(1)} * ${EXAG.toFixed(1)};
-    }
-    ${P.GLSL.marcha}
-    vec3 misturarCeo(vec3 cor, vec3 p, vec3 hor, vec3 cam){
-      float d = length(p - cam);
-      float f = 1.0 - exp(-d * 0.00024);
-      return mix(cor, hor, clamp(f, 0.0, 0.9));
-    }
-    void main(){
-      vec4 rel = texture2D(uAltura, vUv);
-      float hM = (rel.r * 65280.0 + rel.g * 255.0) / 65535.0 * ${HMAX.toFixed(1)};
-      float mask = rel.b, tr = rel.a;
-      vec3 N = normalize(texture2D(uNormal, vUv).rgb * 2.0 - 1.0);
-      vec3 V = normalize(uCam - vPos);
-      vec3 solC = pow(uSolCor, vec3(2.2));
-      vec3 zenL = pow(uCeoZen, vec3(2.2));
-      vec3 horL = pow(uCeoHor, vec3(2.2));
-      // granite albedo, tiled over the ground
-      vec4 albT = texture2D(uAlbedo, vPos.xy / 420.0);
-      vec3 alb = albT.rgb;
-      float lusca = (albT.a - 0.5) * 2.0;
-      // contact shadows of the stone sculptures
-      alb *= texture2D(uSombra, vUv).r;
-      // macro mottling: big mineral patches so the massif never reads as flat sand
-      vec4 macro = texture2D(uAlbedo, vPos.xy / 2600.0);
-      alb = mix(alb, alb * macro.rgb * 1.75, 0.55);
-      // steep slopes are darker raw rock, flats weathered pale
-      alb *= mix(0.78, 1.06, clamp(N.z, 0.0, 1.0));
-      // fine grain normal from the stone height tile, faded with distance to avoid shimmer
-      float e = 3.0;
-      float dCam = length(uCam - vPos);
-      float microAmp = 2.6 / (1.0 + dCam * 0.0015);
-      float gx = texture2D(uPedraAlt, (vPos.xy + vec2(e, 0.0)) / 90.0).r - texture2D(uPedraAlt, (vPos.xy - vec2(e, 0.0)) / 90.0).r;
-      float gy = texture2D(uPedraAlt, (vPos.xy + vec2(0.0, e)) / 90.0).r - texture2D(uPedraAlt, (vPos.xy - vec2(0.0, e)) / 90.0).r;
-      float gx2 = texture2D(uPedraAlt, (vPos.xy + vec2(e * 0.5, 0.0)) / 26.0).r - texture2D(uPedraAlt, (vPos.xy - vec2(e * 0.5, 0.0)) / 26.0).r;
-      float gy2 = texture2D(uPedraAlt, (vPos.xy + vec2(0.0, e * 0.5)) / 26.0).r - texture2D(uPedraAlt, (vPos.xy - vec2(0.0, e * 0.5)) / 26.0).r;
-      N = normalize(N + (vec3(-gx, -gy, 0.0) + vec3(-gx2, -gy2, 0.0) * 0.6) * microAmp);
-      // contour grooves every 25 m, cut thin
-      float c = abs(fract(hM / 25.0 + 0.5) - 0.5) * 25.0;
-      float crena = (1.0 - smoothstep(0.5, 1.5, c)) / (1.0 + length(uCam - vPos) * 0.0006);
-      alb *= 1.0 - crena * 0.34;
-      // concentric rings around the history points, analytic so they stay crisp
-      float anel = 0.0, anelGlow = 0.0;
-      for (int i = 0; i < 3; i++) {
-        float d = length(vPos.xy - uAneis[i].xy);
-        float r = exp(-pow((d - 34.0) / 5.0, 2.0)) + exp(-pow((d - 62.0) / 5.0, 2.0)) + exp(-pow((d - 92.0) / 5.0, 2.0));
-        anel = max(anel, min(r, 1.0));
-        anelGlow = max(anelGlow, min(r, 1.0) * uAneis[i].z);
-      }
-      alb *= 1.0 - anel * 0.30;
-      alb = mix(alb, COR_LIQUE * 0.85, clamp(anelGlow * 0.70, 0.0, 1.0));
-      alb += COR_FACHO * anelGlow * 0.18;
-      // route groove: lichen yellow fills it progressively with a soft front, dark stone ahead
-      float face = clamp(dot(N, V), 0.0, 1.0);
-      if (mask > 0.35) {
-        float fill = 1.0 - smoothstep(uProgreso - 0.002, uProgreso + 0.006, tr);
-        alb = mix(alb, COR_LIQUE * (0.55 + 0.45 * albT.r), mask * fill * 0.72 * (0.5 + 0.5 * face));
-        alb *= 1.0 - mask * (1.0 - fill) * 0.45;
-      }
-      vec3 cor = vec3(0.0);
-      alb = pow(alb, vec3(2.2)); // albedo is authored in sRGB, light in linear
-      // sea: polished dark stone with a wet reflection (the route corridor stays stone: harbour walk)
-      if (hM < ${(MAR + 1).toFixed(1)} && mask < 0.45) {
-        float onda = sin(vPos.x * 0.045 + uTempo * 0.7) * 0.4 + sin(vPos.y * 0.031 - uTempo * 0.5) * 0.3 + sin((vPos.x + vPos.y) * 0.021 + uTempo * 0.33) * 0.3;
-        vec3 Ns = normalize(vec3(onda * 0.035, sin(vPos.y * 0.052 + uTempo * 0.6) * 0.035, 1.0));
-        vec3 R = reflect(-V, Ns);
-        float fres = 0.10 + 0.5 * pow(1.0 - max(dot(Ns, V), 0.0), 4.0);
-        vec3 ceo = mix(horL, zenL, clamp(R.z, 0.0, 1.0));
-        vec3 mar = pow(mix(vec3(0.085, 0.105, 0.130), vec3(0.12, 0.15, 0.18), 0.5 + 0.5 * onda * 0.3), vec3(2.2));
-        cor = mar + ceo * fres;
-        cor += solC * pow(max(dot(R, uSolDir), 0.0), 140.0) * 2.2 * uSolInten;
-        // wet rim at the shore
-        float beira = 1.0 - smoothstep(${(MAR - 2).toFixed(1)}, ${(MAR + 1).toFixed(1)}, hM);
-        cor = mix(cor, pow(vec3(0.10, 0.12, 0.13), vec3(2.2)), beira * 0.5);
-        cor = pow(clamp(cor, 0.0, 1.0), vec3(0.4545));
-        gl_FragColor = vec4(misturarCeo(cor, vPos, uCeoHor, uCam), 1.0);
-        return;
-      }
-      // sun with terrain self-shadow
-      float dist = length(uSolDir.xy);
-      float sombra = marchaSombra(vPos.xy, normalize(uSolDir.xy), 900.0, vPos.z, vPos.z + 900.0 * (uSolDir.z / max(dist, 0.08)), 1.0, 10, 5.0);
-      float ndl = max(dot(N, uSolDir), 0.0);
-      cor += alb * solC * ndl * uSolInten * sombra;
-      // sky ambient + warm bounce, quieter when the sun is low but never chocolate
-      cor += alb * mix(horL, zenL, 0.35) * (0.50 + 0.30 * clamp(N.z, 0.0, 1.0)) * (0.55 + 0.45 * uSolInten);
-      cor += alb * solC * 0.16 * (0.5 - 0.5 * N.z);
-      // mica sparkle
-      vec3 H = normalize(uSolDir + V);
-      cor += solC * pow(max(dot(N, H), 0.0), 26.0) * max(lusca, 0.0) * 0.5 * sombra;
-      cor = cor / (1.0 + cor * 0.22) * 1.08;
-      cor = pow(clamp(cor, 0.0, 1.0), vec3(0.4545));
-      gl_FragColor = vec4(misturarCeo(cor, vPos, uCeoHor, uCam), 1.0);
-    }`
-  const prog = programa(gl, VS, FS)
-
-  const aneis = new Float32Array(12)
-  let ultimoCeo = '', ultimaNube = ''
-  DATOS.puntos.filter((p) => p.tipo === 'historia').forEach((p, i) => {
-    aneis[i * 4] = p.x * LADO; aneis[i * 4 + 1] = p.y * LADO; aneis[i * 4 + 3] = 130
-  })
-
-  let antes = performance.now()
-  function pintar(t) {
-    const dt = Math.min((t - antes) / 1000, 0.1); antes = t
-    const [w, h] = axustar(canvas, innerWidth < 860 ? 1.5 : 2)
-    const e = estado(voo.d)
-    const ob = obxectivoCamara(voo.d)
-    const k = RED ? 1 : 1 - Math.pow(0.0025, dt)
-    // a jump along the route cuts to the new place instead of flying across the map
-    if (Math.abs(voo.d - (cam.d ?? voo.d)) > 400) cam.listo = false
-    cam.d = voo.d
-    if (!cam.listo) { Object.assign(cam, { x: ob.x, y: ob.y, z: ob.z, tx: ob.tx, ty: ob.ty, tz: ob.tz }); cam.listo = true }
-    cam.x += (ob.x - cam.x) * k; cam.y += (ob.y - cam.y) * k; cam.z += (ob.z - cam.z) * k
-    cam.tx += (ob.tx - cam.tx) * k; cam.ty += (ob.ty - cam.ty) * k; cam.tz += (ob.tz - cam.tz) * k
-    const movendo = Math.abs(ob.x - cam.x) + Math.abs(ob.y - cam.y) + Math.abs(ob.z - cam.z) > 1.5
-    const pro = M.perspectiva(52 * Math.PI / 180, w / h, 2, 40000)
-    const vis = M.mirar([cam.x, cam.y, cam.z], [cam.tx, cam.ty, cam.tz], [0, 0, 1])
-    // World axes are x east, y south, z up, which is left-handed: without this flip the whole flight is a mirror image.
-    const mvp = M.mul(M.mul(mEsc3Eixos(-1, 1, 1), pro), vis)
-    proximaMatriz = mvp
-    const sol = solDe(voo.d / FINM)
-    const tempo = RED ? 40 : t / 1000
-    // sky gradient behind the transparent canvas
-    const zen = sol.ceoZen.map((v) => Math.round(v * 255)), hor = sol.ceoHor.map((v) => Math.round(v * 255))
-    const ceoCss = `linear-gradient(rgb(${zen[0]},${zen[1]},${zen[2]}) 0%, rgb(${hor[0]},${hor[1]},${hor[2]}) 100%)`
-    if (ceoCss !== ultimoCeo) { ultimoCeo = ceoCss; $('ceoWrap').style.background = ceoCss }
-    const altoSol = sol.dir[2]
-    const nube = altoSol < 0.35 ? 'rgba(255,196,150,.17)' : altoSol < 0.7 ? 'rgba(255,255,255,.13)' : 'rgba(255,176,120,.18)'
-    if (nube !== ultimaNube) { ultimaNube = nube; $('ceoWrap').style.setProperty('--nube', nube) }
-    // ring glow near history points
-    DATOS.puntos.filter((p) => p.tipo === 'historia').forEach((p, i) => {
-      aneis[i * 4 + 2] = limita(1 - Math.abs(p.d - voo.d) / 150, 0, 1)
-    })
-    gl.viewport(0, 0, canvas.width, canvas.height)
-    gl.clearColor(0, 0, 0, 0)
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-    gl.enable(gl.DEPTH_TEST)
-    gl.useProgram(prog.p)
-    gl.bindBuffer(gl.ARRAY_BUFFER, bufPos); gl.enableVertexAttribArray(prog.a.aPos); gl.vertexAttribPointer(prog.a.aPos, 3, gl.FLOAT, false, 0, 0)
-    gl.bindBuffer(gl.ARRAY_BUFFER, bufUv); gl.enableVertexAttribArray(prog.a.aUv); gl.vertexAttribPointer(prog.a.aUv, 2, gl.FLOAT, false, 0, 0)
-    gl.uniformMatrix4fv(prog.u.uMVP, false, mvp)
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, relevo.normal); gl.uniform1i(prog.u.uNormal, 0)
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, relevo.altura); gl.uniform1i(prog.u.uAltura, 1)
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texAlbedo); gl.uniform1i(prog.u.uAlbedo, 2)
-    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texPedraAlt); gl.uniform1i(prog.u.uPedraAlt, 3)
-    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, texSombra); gl.uniform1i(prog.u.uSombra, 4)
-    gl.uniform3fv(prog.u.uSolDir, sol.dir)
-    gl.uniform3fv(prog.u.uSolCor, sol.cor)
-    gl.uniform3fv(prog.u.uCeoZen, sol.ceoZen)
-    gl.uniform3fv(prog.u.uCeoHor, sol.ceoHor)
-    gl.uniform3fv(prog.u.uCam, [cam.x, cam.y, cam.z])
-    gl.uniform1f(prog.u.uSolInten, sol.inten)
-    gl.uniform1f(prog.u.uProgreso, voo.d / FINM)
-    gl.uniform1f(prog.u.uTempo, tempo)
-    gl.uniform4fv(prog.u.uAneis, aneis)
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufIdx)
-    gl.drawElements(gl.TRIANGLES, m.idx.length, gl.UNSIGNED_SHORT, 0)
-    // stone sculptures (village, walls, monuments, pines, boulders, signs)
-    SOLCUR = { dir: sol.dir, cor: sol.cor, zen: sol.ceoZen, hor: sol.ceoHor, cam: [cam.x, cam.y, cam.z], inten: sol.inten }
-    debuxarEsc(bufEsc, nEscTris, MIDENT, mvp)
-    for (const sg of SINAIS) {
-      const [lx, ly, lw] = M.proxectar(mvp, [sg.x, sg.y, hSuave(sg.x / LADO, sg.y / LADO) * EXAG + 14], w, h)
-      if (lw > 0 && lx > 400 && lx < w - 60 && ly > 20 && ly < h - 20) {
-        sg.el.style.display = 'block'
-        sg.el.style.transform = `translate(${lx - 40}px, ${ly - 24}px)`
-      } else sg.el.style.display = 'none'
-    }
-    // cloud banks, lit by the hour, drifting slowly
-    const tintNube = [0.55 + 0.45 * sol.cor[0], 0.55 + 0.45 * sol.cor[1], 0.58 + 0.42 * sol.cor[2]]
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
-    NUBES.forEach(([nx, ny, nz, , rot], i) => {
-      const drift = RED ? 0 : (t / 1000) * 4
-      const mm = M.mul(mTrans(nx * LADO + drift, ny * LADO, nz), M.mul(mRotZ(rot), M.mul(mEsc3(nubeEsc[i], nubeEsc[i] * 0.30), mBase)))
-      debuxarEsc(bufNube, nNubeTris, mm, mvp, tintNube, 0.94)
-    })
-    gl.disable(gl.BLEND)
-    // the ghamusino: stone sculpture with a lichen coat, legs on pivots, never hidden
-    const e2 = estado(voo.d)
-    if (voo.voando && !RED) faseCamiña += dt * (5 + 3 * voo.rapidez)
-    const Mw = M.mul(mTrans(e2.x * LADO, e2.y * LADO, hSuave(e2.x, e2.y) * EXAG + 1), M.mul(mRotZ(e2.rumbo), M.mul(mEsc(ghaEsc), mBase)))
-    const sw = Math.sin(faseCamiña)
-    const ANG = { pata_de: sw * 0.5, pata_td: sw * 0.5, pata_dd: -sw * 0.5, pata_te: -sw * 0.5, cabeza: sw * 0.05, orella_e: Math.sin(faseCamiña * 0.7) * 0.10, orella_d: -Math.sin(faseCamiña * 0.7) * 0.10, rabo: Math.sin(faseCamiña * 0.6 + 1) * 0.22 }
-    gl.clear(gl.DEPTH_BUFFER_BIT) // over the terrain, but with its own depth
-    for (const [k, parte] of Object.entries(GHA)) {
-      let mm = Mw
-      const pv = PIVOTES[k]
-      if (pv && ANG[k]) mm = M.mul(Mw, M.mul(mTrans(pv[0], pv[1], pv[2]), M.mul(mRotZ(ANG[k]), mTrans(-pv[0], -pv[1], -pv[2]))))
-      debuxarEsc(parte.buf, parte.n, mm, mvp)
-    }
-    gl.useProgram(prog.p)
-    posicionTarxeta(e.preto || DATOS.puntos[0])
-    return movendo
-  }
-
-  function ciclo(t) {
-    raf = null
-    if (!visible) return
-    const movendo = pintar(t)
-    precisa = false
-    if (movendo || voo.voando) pedir()
-  }
-  function pedir() { if (!raf && visible && !SEN_GL) raf = requestAnimationFrame(ciclo) }
-  addEventListener('resize', () => { precisa = true; pedir() })
-
-  // autoplay never: the flight only starts on a press of play
-  pedir()
-
-  // ---------- 2D fallback: shaded hillshade map with the route ----------
-  function senGl() {
-    SEN_GL = true
-    document.body.classList.add('sen-gl')
-    const c2 = $('mapa2d'); c2.style.display = 'block'
-    const x = c2.getContext('2d')
-    const hill = document.createElement('canvas'); hill.width = hill.height = N
-    const hd = hill.getContext('2d').createImageData(N, N)
-    const sol = [ -0.5, -0.6, 0.62 ], celda = LADO / (N - 1)
-    for (let y = 0; y < N; y++) for (let xx = 0; xx < N; xx++) {
-      const k = y * N + xx
-      const hl = HS[y * N + Math.max(0, xx - 1)], hr = HS[y * N + Math.min(N - 1, xx + 1)]
-      const hdd = HS[Math.max(0, y - 1) * N + xx], hu = HS[Math.min(N - 1, y + 1) * N + xx]
-      const dx = ((hr - hl) / (2 * celda)) * EXAG, dy = ((hu - hdd) / (2 * celda)) * EXAG
-      const l = Math.hypot(dx, dy, 1)
-      const ndl = Math.max(0, (-dx * sol[0] - dy * sol[1] + sol[2]) / l)
-      const hM = HS[k]
-      let r, g, b
-      if (hM < MAR) { r = 40; g = 50; b = 62 }
-      else {
-        const t2 = limita(hM / 500, 0, 1)
-        r = 62 + t2 * 62 + ndl * 78; g = 58 + t2 * 58 + ndl * 75; b = 54 + t2 * 54 + ndl * 70
-      }
-      hd.data[k * 4] = r; hd.data[k * 4 + 1] = g; hd.data[k * 4 + 2] = b; hd.data[k * 4 + 3] = 255
-    }
-    hill.getContext('2d').putImageData(hd, 0, 0)
-    function pintar2d() {
-      const [w, h] = axustar(c2, 1.5)
-      const e = estado(voo.d)
-      const escala = Math.max(w, h) / (LADO * 0.62) // screen px per metre
-      const s = escala * LADO / N                  // screen px per hillshade px
-      const mpx = N / LADO                          // hillshade px per metre
-      x.setTransform(1, 0, 0, 1, 0, 0)
-      x.fillStyle = '#20262e'; x.fillRect(0, 0, w, h)
-      x.setTransform(s, 0, 0, s, w / 2 - e.x * LADO * escala, h / 2 - e.y * LADO * escala)
-      x.imageSmoothingEnabled = true
-      x.drawImage(hill, 0, 0)
-      // route
-      x.lineCap = 'round'; x.lineJoin = 'round'
-      x.strokeStyle = 'rgba(20,18,14,.8)'; x.lineWidth = 90 * mpx
-      x.beginPath(); LIÑA.forEach(([px, py], i) => i ? x.lineTo(px * LADO * mpx, py * LADO * mpx) : x.moveTo(px * LADO * mpx, py * LADO * mpx)); x.stroke()
-      x.strokeStyle = '#E3B62B'; x.lineWidth = 46 * mpx
-      x.beginPath()
-      const n = Math.round(voo.d / DATOS.ruta.paso)
-      LIÑA.slice(0, n + 1).forEach(([px, py], i) => i ? x.lineTo(px * LADO * mpx, py * LADO * mpx) : x.moveTo(px * LADO * mpx, py * LADO * mpx))
-      x.stroke()
-      for (const p of DATOS.puntos.filter((q) => q.tipo === 'historia')) {
-        x.strokeStyle = Math.abs(p.d - voo.d) < 150 ? '#FFD9A0' : 'rgba(243,238,230,.75)'
-        x.lineWidth = 26 * mpx
-        x.beginPath(); x.arc(p.x * LADO * mpx, p.y * LADO * mpx, 120 * mpx, 0, 7); x.stroke()
-      }
-      x.setTransform(1, 0, 0, 1, 0, 0)
-    }
-    const vello = voo.pintar
-    voo.pintar = (v) => { vello(v); pintar2d() }
-    addEventListener('resize', pintar2d)
-    pintar2d()
-  }
-})()
 </script>
 </body>
 </html>

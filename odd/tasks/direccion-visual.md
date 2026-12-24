@@ -8,11 +8,13 @@ Three visual directions for the home and the flight, desktop and mobile, so the 
 - S4: Issue #7: "Decididos también nombre visible, logotipo y tono de los textos".
 - S5: Original request: "una app moderna, viva, conectada con la naturaleza y lleve a la gente a practicar mas deporte outdoor".
 - S6: Boards use real route data; anything not real yet is labelled. Keyboard, AA contrast and reduced motion work in every board.
+- S7: L16: "el mapa no es necesario que sea un dibujo, buscaba algo realiasta en ese caso. por el resto las ideas estan bien, yo haria otra ronda"
 
 ## Tasks
 - [x] T1 · S1, S2, S5, S6 · Direction "Maqueta": home and flight · parent
 - [x] T2 · S1, S2, S5, S6 · Direction "Pedra": home and flight · parent
 - [x] T3 · S1, S2, S5, S6 · Direction "Cartel": home and flight · parent
+- [x] T5 · S7, S6 · Round 2: realistic map in the three flights and the Maqueta home · parent
 - [ ] T4 · S3, S4 · User chooses direction, name, logo and tone · user
 
 ## Log
@@ -29,3 +31,6 @@ Three visual directions for the home and the flight, desktop and mobile, so the 
 - L13: B approved after round 3 plus parent fixes: the whole flight was a mirror image (sea on the wrong side when leaving Baiona), camera swinging over history points, card over the landmark on phones, clouds, profile at 720 px. Published next to C.
 - L14: The worker for A stopped on a provider quota limit; the parent finished it: route drawn half a model away, camera behind the walker at history points, landmarks and engravings, photo mode ribbon, phone layout, real flat map without WebGL, mouse wheel trapped by the model. The three boards passed play, pause, end and a sweep every 20 m; frame rate on a real phone is not measured.
 - L15: Three directions published on the tailnet. T4 waits for the user.
+- L16 (user, verbatim): "Bueno, el mapa no es necesario que sea un dibujo, buscaba algo realiasta en ese caso. por el resto las ideas estan bien, yo haria otra ronda"
+- L17: Round 2 done. `kit/real.js` draws the real hill: Mapterhorn relief, PNOA 2023, 15,356 cadastre buildings, 240,616 trees placed from the photo. Checked in software rendering only: play, end, jumps, no WebGL, reduced motion, 360 to 1440 px. Not measured: frame rate on a real phone. Approximate: trees, walls, windows; bridges are not in the terrain model (km 1.7). Better trees need the IGN MDS50cm, which a person has to download (human check on the site).
+- L18: Round 1 as a card model is in commit 42579ad.

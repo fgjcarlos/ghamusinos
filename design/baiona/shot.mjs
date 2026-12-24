@@ -1,4 +1,4 @@
-// Usage: node design/baiona/shot.mjs <board> <out dir> [--size 390x844] [--reduced] [--nogl] [--wait 2500] [--eval 'js'] [--full] [--scroll px]
+// Usage: node design/baiona/shot.mjs <board file or http URL> <out dir> [--size 390x844] [--reduced] [--nogl] [--wait 2500] [--eval 'js'] [--full] [--scroll px]
 // Prints page errors, horizontal overflow and frame time. Needs playwright-core and Chromium (PLAYWRIGHT_CORE, CHROME).
 import { createRequire } from 'node:module'
 import { basename, resolve } from 'node:path'
@@ -12,8 +12,8 @@ const b = await chromium.launch({ executablePath: process.env.CHROME, args: op('
 const p = await b.newPage({ viewport: { width, height }, isMobile: width < 700, hasTouch: width < 700, deviceScaleFactor: 1, reducedMotion: op('reduced') ? 'reduce' : 'no-preference' })
 p.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log(m.type(), m.text().slice(0, 300)))
 p.on('pageerror', (e) => console.log('PAGEERROR', e.message))
-p.on('request', (r) => /^https?:/.test(r.url()) && console.log('EXTERNAL', r.url()))
-await p.goto(pathToFileURL(resolve(board)).href)
+p.on('request', (r) => /^https?:/.test(r.url()) && !r.url().startsWith('http://127.0.0.1') && console.log('EXTERNAL', r.url()))
+await p.goto(/^http/.test(board) ? board : pathToFileURL(resolve(board)).href)
 if (op('scroll')) await p.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), Number(op('scroll')))
 if (op('eval')) console.log('eval:', JSON.stringify(await p.evaluate(op('eval'))))
 await p.waitForTimeout(Number(op('wait') || 2500))
