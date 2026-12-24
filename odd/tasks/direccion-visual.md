@@ -9,12 +9,14 @@ Three visual directions for the home and the flight, desktop and mobile, so the 
 - S5: Original request: "una app moderna, viva, conectada con la naturaleza y lleve a la gente a practicar mas deporte outdoor".
 - S6: Boards use real route data; anything not real yet is labelled. Keyboard, AA contrast and reduced motion work in every board.
 - S7: L16: "el mapa no es necesario que sea un dibujo, buscaba algo realiasta en ese caso. por el resto las ideas estan bien, yo haria otra ronda"
+- S8: L19, L20: direction Cartel chosen; colours "un poco infantil"; flight without 3D houses and trees.
 
 ## Tasks
 - [x] T1 · S1, S2, S5, S6 · Direction "Maqueta": home and flight · parent
 - [x] T2 · S1, S2, S5, S6 · Direction "Pedra": home and flight · parent
 - [x] T3 · S1, S2, S5, S6 · Direction "Cartel": home and flight · parent
 - [x] T5 · S7, S6 · Round 2: realistic map in the three flights and the Maqueta home · parent
+- [x] T6 · S8 · Round 3: Cartel in three adult palettes, relief and photo only in the flight · parent
 - [ ] T4 · S3, S4 · User chooses direction, name, logo and tone · user
 
 ## Log
@@ -34,3 +36,7 @@ Three visual directions for the home and the flight, desktop and mobile, so the 
 - L16 (user, verbatim): "Bueno, el mapa no es necesario que sea un dibujo, buscaba algo realiasta en ese caso. por el resto las ideas estan bien, yo haria otra ronda"
 - L17: Round 2 done. `kit/real.js` draws the real hill: Mapterhorn relief, PNOA 2023, 15,356 cadastre buildings, 240,616 trees placed from the photo. Checked in software rendering only: play, end, jumps, no WebGL, reduced motion, 360 to 1440 px. Not measured: frame rate on a real phone. Approximate: trees, walls, windows; bridges are not in the terrain model (km 1.7). Better trees need the IGN MDS50cm, which a person has to download (human check on the site).
 - L18: Round 1 as a card model is in commit 42579ad.
+- L19 (user, verbatim): "Me gusta la del cartel, quizas habria que mejorar colores y demas pero esa me gsuta. Una pregunta ¿es encesario renderizar todo el recorrido, es decir has puesto las casas en 3d y demas, o sea has modificado todo el mapa?"
+- L20 (user, verbatim): "1. si probamos a quitarlas, si un poco infantil me parece, leugo en el movil no me dehja entrar me dice conexion insegura, probe con varios navegadores"
+- L21: Round 3 done. Palettes in `design/baiona/paletas.json`, one built copy each; Barlow Condensed instead of Londrina, plain sun, straight panels, ghamusino head as the profile handle. Play, end, wheel and links checked on the served copies. Open in T4: palette, name, logo, tone.
+- L22: The phone asks for HTTPS (TLS handshakes in the server log) and the boards are HTTP only. `tailscale serve` needs root: waits for the user. Frame rate on a real phone still not measured.

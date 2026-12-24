@@ -15,7 +15,7 @@ export function orbita(alvo, rumbo, picado, dist) {
 }
 
 /**
- * o.canvas, o.datos (DATOS), o.movil, o.cor (route colour), o.virxe (statue triangles)
+ * o.canvas, o.datos (DATOS), o.movil, o.cor (route colour), o.virxe (statue triangles), o.simple (relief and photo only)
  * o.camara(real, t, dt) -> { cam, alvo, lente: [x, y] }
  * o.etiquetas: container; o.marca: element that follows the walker; o.d() -> route distance
  * o.libre(x, y) -> false where a panel covers the map; o.hora() -> time of day
@@ -24,7 +24,7 @@ export function orbita(alvo, rumbo, picado, dist) {
 export async function montarReal(o) {
   let real
   try {
-    real = new Real(o.canvas, { movil: o.movil })
+    real = new Real(o.canvas, { movil: o.movil, simple: o.simple })
     await real.cargar(o.avance)
   } catch (e) { console.warn('realistic map unavailable:', e.message); o.fallo?.(e); return null }
   const D = o.datos

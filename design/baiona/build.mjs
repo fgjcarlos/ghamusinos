@@ -5,7 +5,10 @@ const nomes = process.argv.length > 2 ? process.argv.slice(2) : readdirSync(new 
 for (const nome of nomes) {
   const html = readFileSync(new URL(`src/${nome}.html`, dir), 'utf8').replace(/<!-- kit: ([\w -]+) -->/g, (_, pezas) =>
     pezas.trim().split(' ').map((p) => `<script>\n${readFileSync(new URL(`kit/${p}.js`, dir), 'utf8')}</script>`).join('\n'))
-  writeFileSync(new URL(`${nome}.html`, dir), html)
+  if (nome.includes('cartel')) { // one copy per palette, until the user picks one
+    for (const [cor, tintas] of Object.entries(JSON.parse(readFileSync(new URL('paletas.json', dir), 'utf8'))))
+      writeFileSync(new URL(`${nome}-${cor}.html`, dir), html.replace(/#([0-9a-f]{6})\b/gi, (t, h) => (tintas[h.toUpperCase()] ? `#${tintas[h.toUpperCase()]}` : t)).replace(/(05-cartel-portada|06-cartel-voo)\.html/g, `$1-${cor}.html`))
+  } else writeFileSync(new URL(`${nome}.html`, dir), html)
   console.log(`${nome}.html ${Math.round(html.length / 1024)} KB`)
 }
 // The realistic map is loaded as modules over http; its data comes from real/preparar.mjs.

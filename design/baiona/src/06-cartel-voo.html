@@ -167,7 +167,7 @@ header nav { margin-left: auto; display: flex; align-items: center; gap: 8px }
 <header>
   <a class="marca" href="05-cartel-portada.html" aria-label="ghamusinos, volver ao inicio">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="X"/></svg>
-    <span data-letras="londrina">ghamusinos</span>
+    <span data-letras="barlow">ghamusinos</span>
   </a>
   <span class="ruta-nome" data-i18n="nomeRuta">Monte e petróglifos · Baiona</span>
   <nav aria-label="principal">
@@ -187,7 +187,7 @@ header nav { margin-left: auto; display: flex; align-items: center; gap: 8px }
   <div id="mapa" aria-hidden="true"><svg id="mapa-svg" viewBox="0 0 100 100"></svg></div>
   <section id="tarxeta" aria-live="polite">
     <button class="pechar" id="pechar-t" aria-label="Pechar"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <h2 data-letras="londrina" id="t-nome"></h2>
+    <h2 data-letras="barlow" id="t-nome"></h2>
     <p id="t-texto"></p>
     <p class="meta"><span class="estado" id="t-estado">documentado</span><span class="fonte"><span data-i18n="fonte">Fonte</span>: <a id="t-fonte" href="#" rel="noopener"></a></span></p>
   </section>
@@ -196,8 +196,8 @@ header nav { margin-left: auto; display: flex; align-items: center; gap: 8px }
 <div id="marco">
   <div class="fila1">
     <div class="km-grande">
-      <span id="km" data-letras="londrina" data-fixa>0,0</span>
-      <span class="de"><span data-i18n="de">de</span> <span data-letras="londrina" data-fixa>15,6</span> km</span>
+      <span id="km" data-letras="barlow" data-fixa>0,0</span>
+      <span class="de"><span data-i18n="de">de</span> <span data-letras="barlow" data-fixa>15,6</span> km</span>
     </div>
     <span class="terreo-agora"><i id="terreo-cor"></i><span id="terreo-txt">Sendeiro</span></span>
     <div class="controis">
@@ -223,24 +223,19 @@ header nav { margin-left: auto; display: flex; align-items: center; gap: 8px }
       <input id="scrub" type="range" min="0" max="15660" step="10" value="0" aria-label="Avanzar pola ruta">
       <svg id="perfil" role="img" aria-label="Perfil da ruta con tipos de terreo; o ghamusino que camiña pola liña é o tirador"></svg>
       <div id="handle-wrap" aria-hidden="true">
-        <svg viewBox="0 0 34 26" width="34" height="26">
-          <path class="corpo" d="M4 12 q5 -5 12 -4 q7 1 9 5 l6 -1 q3 0 2 4 l-4 2 q-2 4 -9 4 l-2 4 h-2 l-1 -4 h-7 l-1 4 h-2 l-1 -4 q-5 -1 -5 -6 z" fill="#FF6B4A"/>
-          <path d="M15 8 l2 -6 l3 6 z M20 8 l4 -5 l1 6 z" fill="#FF6B4A"/>
-          <path d="M4 11 q-4 -2 -3 -7" stroke="#FF6B4A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-          <circle cx="27" cy="13" r="1.5" fill="#1c3215"/>
-        </svg>
+        <svg viewBox="0 0 24 24" width="34" height="34"><path class="corpo" fill-rule="evenodd" d="" fill="#FF6B4A"/></svg>
       </div>
     </div>
   </div>
   <div class="fila3">
     <div class="datos">
-      <div><span class="rot" data-i18n="altitude">Altitude</span><b id="d-alt" data-letras="londrina" data-fixa>7</b>m</div>
-      <div><span class="rot" data-i18n="pendente">Pendente</span><b id="d-pend" data-letras="londrina" data-fixa>0</b>%</div>
-      <div><span class="rot" data-i18n="subido">Subido</span><b id="d-sobe" data-letras="londrina" data-fixa>0</b>m</div>
-      <div><span class="rot" data-i18n="porSubir">Por subir</span><b id="d-ps" data-letras="londrina" data-fixa>731</b>m</div>
-      <div><span class="rot" data-i18n="baixado">Baixado</span><b id="d-baix" data-letras="londrina" data-fixa>0</b>m</div>
-      <div><span class="rot" id="rot-auga" data-i18n="auga">Próxima fonte</span><b id="d-auga" data-letras="londrina" data-fixa>–</b><span class="rot" id="uni-auga">km</span></div>
-      <div><span class="rot" data-i18n="tempo">Tempo</span><b id="d-tempo" data-letras="londrina" data-fixa>5 h 26</b><span class="rot" id="d-pace"></span></div>
+      <div><span class="rot" data-i18n="altitude">Altitude</span><b id="d-alt" data-letras="barlow" data-fixa>7</b>m</div>
+      <div><span class="rot" data-i18n="pendente">Pendente</span><b id="d-pend" data-letras="barlow" data-fixa>0</b>%</div>
+      <div><span class="rot" data-i18n="subido">Subido</span><b id="d-sobe" data-letras="barlow" data-fixa>0</b>m</div>
+      <div><span class="rot" data-i18n="porSubir">Por subir</span><b id="d-ps" data-letras="barlow" data-fixa>731</b>m</div>
+      <div><span class="rot" data-i18n="baixado">Baixado</span><b id="d-baix" data-letras="barlow" data-fixa>0</b>m</div>
+      <div><span class="rot" id="rot-auga" data-i18n="auga">Próxima fonte</span><b id="d-auga" data-letras="barlow" data-fixa>–</b><span class="rot" id="uni-auga">km</span></div>
+      <div><span class="rot" data-i18n="tempo">Tempo</span><b id="d-tempo" data-letras="barlow" data-fixa>5 h 26</b><span class="rot" id="d-pace"></span></div>
       <div><span class="rot" data-i18n="dificultade">Dificultade técnica</span><b id="d-dif" style="font-family:var(--corpo);font-size:15px;font-weight:700">Sen avaliar</b></div>
     </div>
     <div class="lateral">
@@ -253,7 +248,7 @@ header nav { margin-left: auto; display: flex; align-items: center; gap: 8px }
   </div>
 </div>
 
-<!-- kit: datos ruta letras-londrina letras gl modelos gravado cartel -->
+<!-- kit: datos ruta letras-barlow letras gl modelos gravado cartel -->
 <script type="module">
 import { montarReal, perseguir, plano } from './mapa/escena-real.js'
 /* ============ Cartel flight: the real hill inside a printed frame ============ */
@@ -266,7 +261,7 @@ const T = {
     altitude: 'Altitude', pendente: 'Pendente', subido: 'Subido', porSubir: 'Por subir', baixado: 'Baixado',
     auga: 'Próxima fonte', tempo: 'Tempo', dificultade: 'Dificultade técnica', andar: 'Andando', correr: 'Correndo',
     provisional: 'Trazado provisional', avisoOSM: 'Calculado sobre camiños de OpenStreetMap, sen comprobar no monte. Non o uses para orientarte.',
-    terreoAtrib: 'Terreo: Mapterhorn · Camiños: © OpenStreetMap · Ortofoto: PNOA 2023 CC-BY 4.0 scne.es · Alturas: Xunta de Galicia · Edificios: Catastro',
+    terreoAtrib: 'Terreo: Mapterhorn · Camiños: © OpenStreetMap · Ortofoto: PNOA 2023 CC-BY 4.0 scne.es',
     senAuga: 'sen fonte adiante', kmHist: 'km', reproducir: 'Reproducir', pausar: 'Pausar',
     terreo: { sendeiro: 'Sendeiro', pista: 'Pista', urbano: 'Urbano', escaleiras: 'Escaleiras' },
   },
@@ -275,7 +270,7 @@ const T = {
     altitude: 'Altitud', pendente: 'Pendiente', subido: 'Subido', porSubir: 'Por subir', baixado: 'Bajado',
     auga: 'Próxima fuente', tempo: 'Tiempo', dificultade: 'Dificultad técnica', andar: 'Andando', correr: 'Corriendo',
     provisional: 'Trazado provisional', avisoOSM: 'Calculado sobre caminos de OpenStreetMap, sin comprobar en el monte. No lo uses para orientarte.',
-    terreoAtrib: 'Terreno: Mapterhorn · Caminos: © OpenStreetMap · Ortofoto: PNOA 2023 CC-BY 4.0 scne.es · Alturas: Xunta de Galicia · Edificios: Catastro',
+    terreoAtrib: 'Terreno: Mapterhorn · Caminos: © OpenStreetMap · Ortofoto: PNOA 2023 CC-BY 4.0 scne.es',
     senAuga: 'sin fuente adelante', kmHist: 'km', reproducir: 'Reproducir', pausar: 'Pausar',
     terreo: { sendeiro: 'Sendero', pista: 'Pista', urbano: 'Urbano', escaleiras: 'Escaleras' },
   },
@@ -284,7 +279,7 @@ let LAN = 'gl'
 const tr = (k) => T[LAN][k]
 
 /* ---------- terrain inks ---------- */
-const CORES = { sendeiro: TINTA.pino, pista: MESTURA.laranxa, urbano: TINTA.cobalto, escaleiras: TINTA.coral }
+const CORES = { sendeiro: TINTA.pino, pista: '#8E2A2A', urbano: TINTA.cobalto, escaleiras: TINTA.coral }
 /* ---------- UI ---------- */
 let MODOM = 'andar'
 const $ = (s) => document.querySelector(s)
@@ -330,7 +325,7 @@ function pintar(v) {
   const hy = perfilYAt(v.d)
   const wrap = document.getElementById('perfil-wrap')
   handleWrap.style.left = `${(v.d / FIN) * 100}%`
-  handleWrap.style.top = `${(hy / 64) * wrap.clientHeight - 24}px`
+  handleWrap.style.top = `${(hy / 64) * wrap.clientHeight - 31}px`
   dotMapa.setAttribute('cx', MX(st.x)); dotMapa.setAttribute('cy', MY(st.y))
   // history card
   const p = st.preto || (sticky && DATOS.puntos.find((q) => q.id === sticky && Math.abs(q.d - v.d) < 900))
@@ -458,14 +453,14 @@ let playhead, handleWrap, dotMapa, MX, MY, perfilYAt
   dotMapa = ms.querySelector('#dot-mapa')
 })()
 
-document.querySelector('.marca svg path').setAttribute('d', SIMBOLO)
+for (const p of document.querySelectorAll('.marca > svg path, #handle-wrap path')) p.setAttribute('d', SIMBOLO)
 setLan('gl')
 
 /* realistic map inside the printed frame */
 const MOBIL = innerWidth <= 900, tarx = el.tarx
 $('#andante').innerHTML = `<i><svg viewBox="0 0 24 24" width="32" height="32"><path fill-rule="evenodd" fill="${TINTA.papel}" d="${SIMBOLO}"/></svg></i>`
 window.real = await montarReal({
-  canvas: cv, datos: DATOS, movil: MOBIL, cor: TINTA.gorse, etiquetas: $('#etiquetas'), marca: $('#andante'), virxe: malla(MODELOS.virxe),
+  canvas: cv, datos: DATOS, movil: MOBIL, simple: true, cor: TINTA.gorse, etiquetas: $('#etiquetas'), marca: $('#andante'),
   d: () => voo.d, hora: () => 9.5 + estado(voo.d).minutos / 60,
   camara: perseguir({ canvas: cv, datos: DATOS, d: () => voo.d, voando: () => voo.voando, lente: (preto) => preto ? (MOBIL ? [0, -0.2] : [0.12, 0]) : [0, 0] }),
   libre: (x, y, w) => { const r = cv.getBoundingClientRect(); return !(tarx.classList.contains('aberta') && (MOBIL ? y < tarx.offsetHeight + 40 : x - w / 2 < tarx.offsetLeft + tarx.offsetWidth + 10 && y < tarx.offsetTop + tarx.offsetHeight + 30)) && !(x + w / 2 > r.width - 130 && y < 190) },

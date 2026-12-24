@@ -45,7 +45,7 @@ header nav { margin-left: auto; display: flex; align-items: center; gap: 10px }
 }
 .lang [aria-current] { background: var(--gorse); color: var(--fondo) }
 .lang a[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed }
-.btn {
+.btn { white-space: nowrap;
   display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 22px;
   background: var(--gorse); color: var(--fondo); text-decoration: none; border: 0; cursor: pointer;
   font: 700 17px/1 var(--corpo); letter-spacing: 0.02em;
@@ -59,21 +59,17 @@ header nav { margin-left: auto; display: flex; align-items: center; gap: 10px }
 /* poster: headline set directly on the sky */
 #cartel { min-height: calc(100svh - 56px); display: flex; align-items: flex-start; padding: clamp(28px, 6vh, 72px) clamp(16px, 5vw, 84px) 0 }
 #cartel .titulo { max-width: min(52vw, 860px) }
-#cartel h1 { font-size: clamp(42px, 6.6vw, 116px); color: var(--cobalto) }
-#cartel h1 .li2 { display: block; color: var(--laranxa) }
+#cartel h1 { font-size: clamp(46px, 7.4vw, 130px); color: var(--cobalto); word-spacing: -0.14em; line-height: 0.9 }
+#cartel h1 .li2 { display: block; margin-top: -0.12em; color: var(--laranxa) }
 #cartel .frase { font-size: clamp(17px, 1.5vw, 23px); max-width: 24em; margin: 16px 0 22px; color: var(--fondo); font-weight: 600 }
 
 /* zones */
 .zona { position: relative; padding: clamp(40px, 8vh, 96px) clamp(16px, 5vw, 84px) }
 /* flat ink fields, part of the picture: no tilt, no shadow */
 .campo { padding: clamp(18px, 2.6vw, 36px); max-width: 980px }
-.campo.gorse.serra { clip-path: polygon(0 0, 100% 0, 100% 94%, 92% 97.5%, 81% 94.5%, 68% 98.5%, 54% 95%, 40% 99%, 26% 95.5%, 13% 98.5%, 0 95%); padding-bottom: 64px }
-.campo.cobalto.torn { clip-path: polygon(0 0, 96% 1%, 100% 9%, 97% 22%, 100% 37%, 96% 52%, 100% 68%, 97% 84%, 100% 96%, 94% 100%, 0 100%) }
-.campo.gorse.duna { clip-path: polygon(0 6%, 10% 2%, 22% 6%, 36% 1%, 50% 5%, 64% 1%, 78% 5%, 90% 2%, 100% 6%, 100% 100%, 0 100%) }
-.campo.cobalto.onda { clip-path: polygon(0 4%, 8% 8%, 18% 3%, 30% 8%, 42% 3%, 55% 8%, 68% 3%, 80% 8%, 91% 4%, 100% 8%, 100% 100%, 0 100%) }
 .campo.gorse { background: var(--gorse); color: var(--fondo) }
 .campo.cobalto { background: var(--cobalto); color: var(--papel) }
-.campo.cobalto a { color: var(--papel) }
+.campo.cobalto a:not(.btn) { color: var(--papel) }
 .campo h2 { font-size: clamp(30px, 4vw, 60px); margin-bottom: 12px }
 .campo p { margin: 0 0 10px }
 .dereita { margin-left: auto }
@@ -96,7 +92,7 @@ svg.forma { display: block; width: 220px; height: 220px; flex: none }
 .historia { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: clamp(16px, 3vw, 44px); align-items: center }
 .historia figure { margin: 0 }
 .historia canvas { display: block; width: 100%; height: auto }
-.historia .texto { background: var(--cobalto); color: var(--papel); padding: clamp(16px, 2.2vw, 30px); clip-path: polygon(0 0, 96% 1%, 100% 8%, 97% 20%, 100% 34%, 96% 48%, 100% 62%, 97% 76%, 100% 90%, 95% 100%, 0 100%) }
+.historia .texto { background: var(--cobalto); color: var(--papel); padding: clamp(16px, 2.2vw, 30px) }
 .historia h3 { font-size: clamp(26px, 3vw, 44px); margin: 0 0 10px }
 .historia p { margin: 0 0 12px }
 .historia .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 14px; font-weight: 700; margin: 0 }
@@ -107,7 +103,7 @@ svg.forma { display: block; width: 220px; height: 220px; flex: none }
 .lista-prepa li { display: flex; align-items: center; gap: 14px; font-size: clamp(20px, 2.4vw, 34px); font-weight: 700 }
 .lista-prepa .selo-prepa {
   flex: none; padding: 3px 8px; border: 2.5px solid var(--fondo); color: var(--fondo);
-  font-size: 12px; font-weight: 800; letter-spacing: 0.08em; transform: rotate(-3deg);
+  font-size: 12px; font-weight: 800; letter-spacing: 0.08em;
 }
 
 /* close */
@@ -140,7 +136,7 @@ footer .aviso { font-weight: 700 }
   #cartel { padding-top: 24px }
 }
 @media (max-width: 560px) {
-  .marca [data-letras] { display: none }
+  header .btn { display: none } /* the same button is right below */
   .btn { padding: 10px 14px; font-size: 15px }
   .lang a { padding: 9px 6px }
 }
@@ -155,7 +151,7 @@ footer .aviso { font-weight: 700 }
 <header>
   <a class="marca" href="#cartel" aria-label="ghamusinos, inicio">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="SIMBOLO_PATH"/></svg>
-    <span data-letras="londrina">ghamusinos</span>
+    <span data-letras="barlow">ghamusinos</span>
   </a>
   <nav aria-label="principal">
     <div class="lang" role="group" aria-label="Idioma">
@@ -169,7 +165,7 @@ footer .aviso { font-weight: 700 }
 </header>
 
 <div id="alto" aria-hidden="true">
-  <span class="num" data-letras="londrina" data-fixa>524</span>
+  <span class="num" data-letras="barlow" data-fixa>524</span>
   <span class="raia"></span>
   <span class="punto"></span>
 </div>
@@ -177,7 +173,7 @@ footer .aviso { font-weight: 700 }
 <main>
   <section id="cartel" aria-label="Cartel">
     <div class="titulo">
-      <h1><span data-letras="londrina">Saímos á caza</span><span class="li2" data-letras="londrina">de ghamusinos.</span></h1>
+      <h1><span data-letras="barlow">Saímos á caza</span><span class="li2" data-letras="barlow">de ghamusinos.</span></h1>
       <p class="frase">Rutas de senderismo e trail en Baiona que podes voar antes de camiñar.</p>
       <a class="btn cobalto" href="06-cartel-voo.html">Voar a ruta
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c4-1 6-9 10-9 3 0 4 3 8 3"/><path d="M17 8l4 3-4 3"/></svg>
@@ -187,14 +183,14 @@ footer .aviso { font-weight: 700 }
 
   <section class="zona" id="ruta" aria-labelledby="t-ruta">
     <div class="campo gorse serra">
-      <h2 id="t-ruta" data-letras="londrina">Monte e petróglifos</h2>
+      <h2 id="t-ruta" data-letras="barlow">Monte e petróglifos</h2>
       <p>Unha volta circular desde Baiona: sobe da beiramar ata os 524 m e volve pasando polos petróglifos de Outeiro dos Lameiros.</p>
       <div class="cifras">
-        <div><b data-letras="londrina" data-fixa>15,6</b><span>km de ruta circular</span></div>
-        <div><b data-letras="londrina" data-fixa>+731</b><span>metros de subida</span></div>
-        <div><b data-letras="londrina" data-fixa>4–524</b><span>metros de altitude</span></div>
-        <div><b data-letras="londrina" data-fixa>5 h 26</b><span>andando</span></div>
-        <div><b data-letras="londrina" data-fixa>1 h 57</b><span>correndo a 6:00 min/km</span></div>
+        <div><b data-letras="barlow" data-fixa>15,6</b><span>km de ruta circular</span></div>
+        <div><b data-letras="barlow" data-fixa>+731</b><span>metros de subida</span></div>
+        <div><b data-letras="barlow" data-fixa>4–524</b><span>metros de altitude</span></div>
+        <div><b data-letras="barlow" data-fixa>5 h 26</b><span>andando</span></div>
+        <div><b data-letras="barlow" data-fixa>1 h 57</b><span>correndo a 6:00 min/km</span></div>
       </div>
       <svg class="perfil" id="svg-perfil" role="img" aria-label="Perfil real da ruta con tipos de terreo e puntos de historia"></svg>
       <div class="fila-mapa">
@@ -209,7 +205,7 @@ footer .aviso { font-weight: 700 }
 
   <section class="zona" id="petroglifos" aria-labelledby="t-petro">
     <div class="campo cobalto torn">
-      <h2 id="t-petro" data-letras="londrina">Tres historias no camiño</h2>
+      <h2 id="t-petro" data-letras="barlow">Tres historias no camiño</h2>
       <p>Tres lugares con historia documentada polo Concello de Baiona.</p>
     </div>
     <div class="historias" id="historias" style="margin-top:clamp(28px,6vh,70px)"></div>
@@ -217,7 +213,7 @@ footer .aviso { font-weight: 700 }
 
   <section class="zona" id="preparacion" aria-labelledby="t-prepa">
     <div class="campo gorse duna" style="margin-inline:auto">
-      <h2 id="t-prepa" data-letras="londrina">En preparación</h2>
+      <h2 id="t-prepa" data-letras="barlow">En preparación</h2>
       <ul class="lista-prepa">
         <li><span class="selo-prepa">EN PREPARACIÓN</span>Paseo do Monte Boi</li>
         <li><span class="selo-prepa">EN PREPARACIÓN</span>Virxe da Rocha</li>
@@ -229,9 +225,9 @@ footer .aviso { font-weight: 700 }
 
   <section class="zona" id="peche" aria-labelledby="t-peche">
     <div class="campo cobalto onda">
-      <h2 id="t-peche" data-letras="londrina">O ghamusino</h2>
+      <h2 id="t-peche" data-letras="barlow">O ghamusino</h2>
       <p>Ninguén viu nunca un. Por iso hai que volver.</p>
-      <p class="vistos">Ghamusinos vistos: <b data-letras="londrina" data-fixa>0</b></p>
+      <p class="vistos">Ghamusinos vistos: <b data-letras="barlow" data-fixa>0</b></p>
       <a class="btn" href="06-cartel-voo.html">Voar a ruta
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c4-1 6-9 10-9 3 0 4 3 8 3"/><path d="M17 8l4 3-4 3"/></svg>
       </a>
@@ -244,7 +240,7 @@ footer .aviso { font-weight: 700 }
   <span class="aviso">Trazado provisional. Calculado sobre camiños de OpenStreetMap, sen comprobar no monte. Non o uses para orientarte. Dificultade técnica: sen avaliar.</span>
 </footer>
 
-<!-- kit: datos ruta letras-londrina letras gl modelos gravado cartel -->
+<!-- kit: datos ruta letras-barlow letras gl modelos gravado cartel -->
 <script>
 'use strict'
 /* ============ Cartel home: one printed poster that descends the hill ============ */
@@ -896,7 +892,7 @@ for (const p of HIST) {
   art.innerHTML = `
     <figure><canvas width="900" height="620" role="img" aria-label="Ilustración: ${p.nome.gl}"></canvas></figure>
     <div class="texto">
-      <h3 data-letras="londrina"></h3>
+      <h3 data-letras="barlow"></h3>
       <p></p>
       <p class="meta"><span class="estado"></span><span class="fonte">Fonte: <a href="${p.fonte.url}" rel="noopener"></a></span></p>
     </div>`
@@ -945,7 +941,7 @@ function pintaIlustracion(cv, p) {
 function tNube(t, x, y, sw, sh) { t.save(); t.translate(x, y); t.scale(sw, sh); ASSETS.nube(t, TINTA.papel); t.restore() }
 
 /* ---- real profile & shape ---- */
-const CORES_TRAMO = { sendeiro: TINTA.pino, pista: MESTURA.laranxa, urbano: TINTA.cobalto, escaleiras: TINTA.coral }
+const CORES_TRAMO = { sendeiro: TINTA.pino, pista: '#8E2A2A', urbano: TINTA.cobalto, escaleiras: TINTA.coral }
 ;(function perfil() {
   const svg = document.getElementById('svg-perfil')
   const L = DATOS.ruta.liña, n = L.length

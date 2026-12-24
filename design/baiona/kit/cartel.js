@@ -662,22 +662,8 @@ ASSETS.nube = (ctx, cor) => {
   ctx.restore(); ctx.globalCompositeOperation = 'source-over'
 }
 
-ASSETS.sol = (ctx, rot = 0) => {
-  // Linocut sun: disc plus alternating triangular rays, centred at (0,-0.5), r = 0.28.
-  const cx = 0, cy = -0.5, r = 0.28
-  ctx.fillStyle = TINTA.gorse
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill()
-  ctx.beginPath()
-  for (let i = 0; i < 12; i++) {
-    const a = rot + (i * Math.PI) / 6
-    const l = i % 2 ? r * 1.5 : r * 1.28
-    const w = 0.085
-    ctx.moveTo(cx + Math.cos(a - w) * (r + 0.03), cy + Math.sin(a - w) * (r + 0.03))
-    ctx.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l)
-    ctx.lineTo(cx + Math.cos(a + w) * (r + 0.03), cy + Math.sin(a + w) * (r + 0.03))
-  }
-  ctx.fill()
-}
+// A plain printed disc, centred at (0,-0.5).
+ASSETS.sol = (ctx) => { ctx.fillStyle = TINTA.gorse; ctx.beginPath(); ctx.arc(0, -0.5, 0.34, 0, 7); ctx.fill() }
 
 ASSETS.fito = (ctx) => {
   // Summit cairn with a yellow-tipped post.

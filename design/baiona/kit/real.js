@@ -44,8 +44,8 @@ const alturas = (q, w) => {
 }
 
 export class Real {
-  constructor(canvas, { base = new URL('./', import.meta.url).href, movil = false, conservar = false } = {}) {
-    this.canvas = canvas; this.base = base; this.movil = movil
+  constructor(canvas, { base = new URL('./', import.meta.url).href, movil = false, conservar = false, simple = false } = {}) {
+    this.canvas = canvas; this.base = base; this.movil = movil; this.simple = simple // simple: relief and photo only, no buildings or trees
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: conservar, powerPreference: 'high-performance' })
     const R = this.renderer
     R.toneMapping = THREE.ACESFilmicToneMapping
@@ -70,17 +70,17 @@ export class Real {
   async cargar(avance = () => {}) {
     const b = this.base, m = (this.m = await (await fetch(b + 'mapa.json')).json())
     let n = 0
-    const paso = (p) => p.then((v) => (avance(++n / 9), v))
+    const paso = (p) => p.then((v) => (avance(++n / (this.simple ? 7 : 9)), v))
     const tex = (f) => new THREE.TextureLoader().loadAsync(b + f).then((t) => this._tex(t))
     const [q, ql, mar, marL, casas, arb, foto, plano] = await Promise.all([
       paso(abrir(b + 'relevo.bin.gz', Int16Array)), paso(abrir(b + 'relevo-lonxe.bin.gz', Int16Array)),
       paso(abrir(b + 'mar.bin.gz', Uint8Array)), paso(abrir(b + 'mar-lonxe.bin.gz', Uint8Array)),
-      paso(abrir(b + 'casas.bin.gz', Int16Array)), paso(abrir(b + 'arbores.bin.gz', Uint16Array)), paso(tex('foto-lonxe.webp')), paso(tex('plano.webp')),
+      this.simple ? null : paso(abrir(b + 'casas.bin.gz', Int16Array)), this.simple ? null : paso(abrir(b + 'arbores.bin.gz', Uint16Array)), paso(tex('foto-lonxe.webp')), paso(tex('plano.webp')),
     ])
     this.w = m.NX * m.N + 1; this.h = m.NY * m.N + 1; this.cela = m.T / m.N
     this.H = alturas(q, this.w); this.mar = mar
     this.wl = m.NL * m.NF + 1; this.HL = alturas(ql, this.wl); this.marL = marL
-    this._ceo(); this._lonxe(foto); this._preto(plano); this._casas(casas); this._arbores(arb); this._ruta()
+    this._ceo(); this._lonxe(foto); this._preto(plano); this.bosque = []; if (casas) this._casas(casas); if (arb) this._arbores(arb); this._ruta()
     this.listo = true
     avance(1)
     return this
@@ -328,7 +328,6 @@ void main(){ vec3 d = normalize(v); vec3 c = ceo(d);
  diffuseColor.rgb = vCor * (0.62 + 0.75 * smoothstep(0.05, 1.0, vLoc.y)) * (0.55 + 0.9 * n);`)
     })
     mat.userData.lonxe = { value: 0 }
-    this.bosque = []
     // Lobes as [x, height, z, radius, half height] of a crown one unit tall.
     const G = [
       copa(this.movil ? 0 : 1, [[0, 0.86, 0, 0.42, 0.15], [0.38, 0.68, 0.16, 0.5, 0.15], [-0.34, 0.7, -0.22, 0.48, 0.14], [0.06, 0.55, -0.46, 0.5, 0.14], [-0.22, 0.47, 0.42, 0.55, 0.15], [0.44, 0.4, -0.2, 0.48, 0.13], [0, 0.3, 0, 0.62, 0.2], [0, 0.1, 0, 0.1, 0.16]]),
