@@ -1,3 +1,5 @@
+import type { Fondo } from './foto.ts'
+
 export type Lingua = 'gl' | 'es'
 export type Texto = Record<Lingua, string>
 export type TipoTramo = 'sendeiro' | 'pista' | 'urbano' | 'escaleiras'
@@ -27,6 +29,7 @@ export type Ruta = {
   cimas: { nome: string; alt: number; lat: number; lon: number }[]
   tramos: { ata: number; tipo: TipoTramo }[]
   mostras: Mostra[]
+  fondo: Fondo
 }
 
 export const PASO = 10
