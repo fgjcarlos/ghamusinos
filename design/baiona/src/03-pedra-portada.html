@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ghamusinos · Pedra — rutas de Baiona</title>
+<!-- kit: datos ruta gl letras-grenze letras pedra -->
+<style>
+:root{
+  --cal:#F3EEE6; --cal2:#C7CCD3; --lousa:#2B3138; --lousaFondo:rgba(33,39,47,.9);
+  --facho:#FFD9A0; --lique:#E3B62B; --liqueVerde:#A9B89A; --crep:#4B6078; --granito:#8E8A88;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,P052,"URW Palladio","Book Antiqua",Georgia,Charter,"Bitstream Charter","Sitka Text",Cambria,"DejaVu Serif",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;font-family:var(--serif);color:var(--cal);background:#3a3d40;line-height:1.55;overflow-x:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#lousaCanvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+main,header,footer{position:relative;z-index:1}
+a{color:var(--facho)}
+:focus-visible{outline:3px solid var(--facho);outline-offset:2px;border-radius:2px}
+.ic{vertical-align:-4px}
+
+/* ---------- polished granite: panels (one crisp edge) and soft zones ---------- */
+.panel{color:var(--cal);padding:38px 56px;max-width:680px}
+.zona{color:var(--cal);padding:22px 30px;max-width:40em}
+.panel h2,.zona h2{font-size:clamp(1.7rem,2.6vw,2.3rem);margin:0 0 .5em;color:var(--cal);font-weight:600}
+.panel p,.zona p{margin:0 0 .7em;color:var(--cal)}
+.panel p strong,.zona p strong{color:var(--cal)}
+.panel a,.zona a{color:var(--facho)}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(16px,5vw,72px);position:relative}
+.nav{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:14px;padding:16px clamp(16px,5vw,72px);
+  background:linear-gradient(rgba(22,27,34,.82),rgba(22,27,34,0))}
+.nav .marca-lig{display:flex;align-items:center;gap:8px;color:var(--cal);text-decoration:none;font-size:1.02rem;letter-spacing:.02em}
+.nav .lingua{margin-left:auto;display:flex;gap:6px}
+.lingua button{min-width:44px;min-height:44px;background:rgba(30,36,44,.72);border:1.5px solid rgba(243,238,230,.55);color:var(--cal);font:inherit;font-size:.92rem;cursor:pointer;padding:6px 12px;border-radius:3px}
+.lingua button[aria-pressed="true"]{color:#232930;background:var(--lique);border-color:var(--lique);font-weight:600}
+#marca{margin:64px 0 0;width:min(1200px,92vw);aspect-ratio:4.66}
+#marca .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hero-faladoiro{margin-top:clamp(28px,5vh,56px);display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+.hero-frase{font-size:clamp(1.15rem,2vw,1.55rem);max-width:34em;color:var(--cal)}
+.boton{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 26px;background:var(--lique);color:#232930;
+  font:600 1.08rem var(--serif);text-decoration:none;border:0;cursor:pointer;
+  clip-path:polygon(2% 8%,97% 0,100% 88%,98% 100%,4% 96%,0 12%)}
+.boton:hover{background:#f0c544}
+.boton .ic{stroke-width:2.2}
+.pista-luz{display:inline-flex;align-items:center;gap:8px;color:var(--cal);font-size:.95rem;background:rgba(30,36,44,.78);padding:8px 14px;border-radius:4px}
+
+/* ---------- sections ---------- */
+#capaRuta{position:absolute;inset:0;pointer-events:none;z-index:1}
+.seccion{padding:14vh clamp(16px,5vw,72px);display:flex;flex-direction:column;gap:26px}
+.seccion.dereita{align-items:flex-end}
+.seccion.esquerda{align-items:flex-start}
+.seccion .panel{max-width:min(640px,92vw)}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 26px;margin:14px 0}
+.cifra b{white-space:nowrap}
+.cifra{display:flex;flex-direction:column;gap:2px}
+.cifra b{font-size:clamp(2rem,3.1vw,2.75rem);color:var(--cal);font-weight:600;line-height:1.1}
+.cifra > span{font-size:.86rem;color:var(--cal2)}
+.terreos{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 14px;padding:0;font-size:.9rem;color:var(--cal2)}
+.terreos li{display:flex;align-items:center;gap:7px}
+.terreos .ic{color:var(--liqueVerde)}
+.aviso{display:inline-flex;gap:8px;align-items:center;font-size:.85rem;color:var(--facho);border:1px dashed rgba(255,217,160,.55);padding:6px 10px;border-radius:3px}
+.lista-rutas{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.lista-rutas li{display:flex;gap:10px;align-items:baseline;color:var(--cal2)}
+.lista-rutas .pre{font-size:.8rem;color:var(--lique);border:1px solid rgba(227,182,43,.5);padding:1px 8px;border-radius:999px;white-space:nowrap}
+.peche{text-align:center;align-items:center;padding-bottom:8vh}
+.peche .panel{max-width:560px;margin:0 auto}
+.visto{font-size:1rem;color:var(--cal)}
+#caminante{position:absolute;top:0;left:0;z-index:1;color:var(--lique);opacity:0;pointer-events:none;
+  filter:drop-shadow(0 1px 2px rgba(10,12,16,.8));transition:opacity .4s}
+#caminante svg{display:block}
+footer{padding:34px clamp(16px,5vw,72px) 44px;font-size:.85rem;color:var(--cal);position:relative;z-index:1;
+  background:linear-gradient(rgba(22,27,34,0),rgba(22,27,34,.85) 30%)}
+footer .atrib{display:flex;flex-wrap:wrap;gap:8px 20px}
+footer a{color:var(--cal)}
+@media (max-width:700px){
+  .panel{padding:26px 26px}
+  .zona{padding:16px 18px}
+  .seccion{padding:9vh 14px}
+  .cifra b{font-size:2rem}
+}
+/* no-GL fallback */
+body.sen-gl #lousaCanvas{display:block}
+body.sen-gl .pista-luz{display:none}
+body.sen-gl{background:#6a6560}
+</style>
+</head>
+<body>
+<canvas id="lousaCanvas" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="marca-lig" href="#inicio" id="ligaMarca"><span id="navSimbolo"></span><span>ghamusinos</span></a>
+  <div class="lingua" role="group" aria-label="Lingua" id="conmutador">
+    <button type="button" data-cod="gl" aria-pressed="true">Galego</button>
+    <button type="button" data-cod="es" aria-pressed="false">Castellano</button>
+  </div>
+</header>
+
+<main id="inicio">
+  <div id="capaRuta" aria-hidden="true"></div>
+  <section class="hero" aria-labelledby="marcaTit">
+    <h1 id="marca"><span class="sr" id="marcaTit">ghamusinos</span></h1>
+    <div class="hero-faladoiro">
+      <p class="hero-frase zona" id="frase" data-es="Rutas de senderismo y trail en Baiona, que se pueden volar antes de caminarlas.">Rutas de senderismo e trail en Baiona, que se poden voar antes de camiñalas.</p>
+      <a class="boton" href="04-pedra-voo.html" id="cta"><span class="sr">Voar a ruta</span><span aria-hidden="true" data-es="Volar la ruta">Voar a ruta</span></a>
+      <p class="pista-luz" id="pistaLuz" data-es="Mueve la luz: los grabados aparecen al ras."><span id="icFacho"></span><span data-es="Mueve la luz: los grabados aparecen al ras.">Move a luz: os gravados aparecen ao ras.</span></p>
+    </div>
+  </section>
+
+  <section class="seccion dereita" id="ruta" aria-labelledby="rutaTit">
+    <div class="panel">
+      <h2 id="rutaTit" data-letras="grenze" data-es="Monte y petroglifos">Monte e petróglifos</h2>
+      <p data-es="Circular desde Baiona. Trazado provisional.">Circular desde Baiona.</p>
+      <div class="cifras" id="cifrasRuta"></div>
+      <ul class="terreos" id="terreos"></ul>
+      <p><span class="aviso" id="avisoProv"></span></p>
+      <p id="descProv" style="font-size:.9rem" data-es="Calculado sobre caminos de OpenStreetMap, sin comprobar en el monte. No lo uses para orientarte.">Calculado sobre camiños de OpenStreetMap, sen comprobar no monte. Non o uses para orientarte.</p>
+    </div>
+  </section>
+
+  <section class="seccion esquerda" id="h-virxe" aria-labelledby="t-virxe">
+    <div class="zona">
+      <h2 id="t-virxe" data-letras="grenze">Virxe da Rocha</h2>
+      <p data-punto="virxe-da-rocha"></p>
+      <p class="visto" data-fonte="virxe-da-rocha"></p>
+    </div>
+  </section>
+  <section class="seccion dereita" id="h-lameiros" aria-labelledby="t-lameiros">
+    <div class="zona">
+      <h2 id="t-lameiros" data-letras="grenze">Outeiro dos Lameiros</h2>
+      <p data-punto="outeiro-dos-lameiros"></p>
+      <p class="visto" data-fonte="outeiro-dos-lameiros"></p>
+    </div>
+  </section>
+  <section class="seccion esquerda" id="t-cruceiro" aria-labelledby="t-cruc">
+    <div class="zona">
+      <h2 id="t-cruc" data-letras="grenze">Cruceiro da Santísima Trindade</h2>
+      <p data-punto="santisima-trindade"></p>
+      <p class="visto" data-fonte="santisima-trindade"></p>
+    </div>
+  </section>
+
+  <section class="seccion dereita" id="preparacion" aria-labelledby="t-prep">
+    <div class="zona">
+      <h2 id="t-prep" data-letras="grenze" data-es="Aún sin grabar">Aínda sen gravar</h2>
+      <p data-es="Rutas en preparación. Todavía sin cifras.">Rotas en preparación. Aínda sen cifras.</p>
+      <ul class="lista-rutas">
+        <li><span class="pre" data-es="En preparación">En preparación</span><span>Paseo do Monte Boi</span></li>
+        <li><span class="pre">En preparación</span><span>Virxe da Rocha</span></li>
+        <li><span class="pre">En preparación</span><span>Baredo e Silleiro</span></li>
+        <li><span class="pre">En preparación</span><span>Groba e Mougás</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="seccion peche" id="peche" aria-labelledby="t-peche">
+    <div class="panel">
+      <h2 id="t-peche" data-letras="grenze" data-es="Salimos a la caza de ghamusinos.">Saímos á caza de ghamusinos.</h2>
+      <p data-es="Aún no vio nadie uno. Por eso hay que volver.">Aínda non viu ninguén un. Por iso hai que volver.</p>
+      <p class="visto" data-es="Ghamusinos vistos: 0">Ghamusinos vistos: 0</p>
+      <p><a class="boton" href="04-pedra-voo.html" id="cta2"><span aria-hidden="true" data-es="Volar la ruta">Voar a ruta</span><span class="sr" data-es="Volar la ruta">Voar a ruta</span></a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="atrib">
+    <span id="atriTerreo">Terreo: Mapterhorn</span>
+    <span>Camiños: © OpenStreetMap</span>
+    <span id="atriLig"><a href="#inicio">ghamusinos</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict'
+  const P = PEDRA, { limita, mestura, azar } = P
+  const RED = REDUCIDO.matches
+  const canvas = document.getElementById('lousaCanvas')
+  const gl = contexto(canvas)
+
+  // ---------- static page bits ----------
+  document.getElementById('navSimbolo').innerHTML = P.simbolo(26)
+  document.getElementById('icFacho').innerHTML = P.icon('facho', 20)
+  document.getElementById('avisoProv').innerHTML = P.icon('ollo', 16) + `<span>${''}</span>`
+  document.getElementById('avisoProv').querySelector('span').textContent = 'Trazado provisional'
+
+  // route figures (real data only)
+  const R = DATOS.ruta
+  const cifras = [
+    [`${num(R.km, 1)} km`, 'Distancia', 'Distancia'],
+    [`+${num(R.sobe)} m`, 'Desnivel +', 'Desnivel +'],
+    [`${num(R.min)}–${num(R.max)} m`, 'Altitude', 'Altitud'],
+    [horas(R.andar), 'Andando', 'Andando'],
+    [horas(R.correr), 'Correndo · 6:00 min/km', 'Corriendo · 6:00 min/km'],
+  ]
+  document.getElementById('cifrasRuta').innerHTML = cifras.map(([b, s, sEs]) =>
+    `<span class="cifra"><b data-letras="grenze" data-fixa>${b}</b><span data-es="${sEs}">${s}</span></span>`).join('')
+  document.querySelectorAll('[data-letras]').forEach((el) => escribir(el, el.textContent.trim()))
+
+  // terrain types with their real share of the route
+  const NOMES_TERREO = { sendeiro: ['Sendeiro', 'Sender'], pista: ['Pista', 'Pista'], urbano: ['Urbano', 'Urbano'], escaleiras: ['Escaleiras', 'Escaleras'] }
+  const kmPorTerreo = {}
+  DATOS.tramos.forEach((s, i) => { const d = (i ? DATOS.tramos[i - 1].ata : 0); kmPorTerreo[s.tipo] = (kmPorTerreo[s.tipo] || 0) + (s.ata - d) / 1000 })
+  document.getElementById('terreos').innerHTML = Object.keys(kmPorTerreo).map((t) =>
+    `<li>${P.icon(t, 20)}<span data-es="${NOMES_TERREO[t][1]}">${NOMES_TERREO[t][0]}</span> · ${num(kmPorTerreo[t], 1)} km</li>`).join('')
+
+  // history point texts + sources from DATOS
+  for (const el of document.querySelectorAll('[data-punto]')) {
+    const p = DATOS.puntos.find((q) => q.id === el.dataset.punto)
+    el.textContent = p.texto.gl
+    el.dataset.es = p.texto.es
+  }
+  for (const el of document.querySelectorAll('[data-fonte]')) {
+    const p = DATOS.puntos.find((q) => q.id === el.dataset.fonte)
+    el.innerHTML = `<span data-estado>${p.estado}</span> · <a href="${p.fonte.url}" target="_blank" rel="noopener">${p.fonte.nome}</a>`
+  }
+
+  // language switch
+  const conmutador = document.getElementById('conmutador')
+  function lingua(cod) {
+    document.documentElement.lang = cod
+    for (const b of conmutador.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.cod === cod))
+    for (const el of document.querySelectorAll('[data-es]')) {
+      if (cod === 'es') { el.dataset.gl ??= el.textContent; el.textContent = el.dataset.es }
+      else if (el.dataset.gl != null) el.textContent = el.dataset.gl
+    }
+    for (const el of document.querySelectorAll('[data-letras]')) escribir(el, el.textContent.trim())
+    for (const el of document.querySelectorAll('[data-punto]')) {
+      const p = DATOS.puntos.find((q) => q.id === el.dataset.punto)
+      el.textContent = cod === 'es' ? p.texto.es : p.texto.gl
+    }
+  }
+  conmutador.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) lingua(b.dataset.cod) })
+
+  // granite bake (shared by the GL slab and the 2D fallback)
+  const gran = P.bakeGranito({ tam: 512, semente: 11 })
+
+  // the carved wordmark and the panel clips exist with or without WebGL
+  for (const el of document.querySelectorAll('.panel')) poligonoPanel(el)
+
+  // ---------- engraving canvas (page-sized: R depth, G route tint, B polish) + floor canvas (R fresh-peck floor) ----------
+  const EG = { cv: document.createElement('canvas'), cv2: document.createElement('canvas'), cv3: document.createElement('canvas'), g: 0.6, pagW: 0, pagH:0 }
+  const egx = EG.cv.getContext('2d', { willReadFrequently: true })
+  const RUTA = { pts: [], perf: [], q: RED ? 1 : 0, qAlvo: RED ? 1 : 0, t0: 0, box: null, pbox: null, marcado: false, camiñante: null, wq: RED ? 1 : -1 }
+  const LUZ_SECCIONS = ['h-virxe', 'h-lameiros', 't-cruceiro', 'peche']
+  const luzAlvo = [0, 0, 0, 0]
+  const luzPos = [[0, 0, 130], [0, 0, 150], [0, 0, 130], [0, 0, 150]]
+
+  if (!gl) { senGl(); return }
+
+  // ---------- granite textures ----------
+  const texAlbedo = P.texCanvas(gl, gran.albedo, { repeat: true })
+
+  // tileable stone height (LUMINANCE, REPEAT: 512 is POT)
+  function texAlturaRepet(datos, tam) {
+    const t = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, tam, tam, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, datos)
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
+    return t
+  }
+  const texAltura = texAlturaRepet(gran.altura, gran.tam)
+
+  // ---------- composite FBO: R height, G route tint, B polish, A unused ----------
+  const VS_QUAD = `attribute vec2 aPos; varying vec2 vUv;
+    void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`
+  const FS_COMP = `precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D uAltura; uniform sampler2D uGrav; uniform sampler2D uChan2; uniform sampler2D uChan3; uniform vec2 uRepet;
+    ${P.GLSL.comun}
+    void main(){
+      float hp = texture2D(uAltura, vUv * uRepet).r;
+      vec4 gr = texture2D(uGrav, vUv);
+      float floorM = texture2D(uChan2, vUv).r;
+      vec4 polT = texture2D(uChan3, vUv);
+      float pol = polT.r * polT.a;
+      float h = 0.46 + (hp - 0.5) * 0.17;      // stone undulation + grain
+      h -= gr.r * 0.50;                          // grooves cut deep
+      h += floorM * 0.16;                        // fresh pecked floor sits a little proud
+      h = mix(h, 0.46 + (hp - 0.5) * 0.05, pol); // polished areas flatten
+      h += (hash21(vUv * 1731.31) - 0.5) * (1.4 / 255.0); // dither vs banding
+      gl_FragColor = vec4(clamp(h, 0.0, 1.0), gr.g, pol, floorM);
+    }`
+  const progComp = programa(gl, VS_QUAD, FS_COMP)
+  const quadBuf = P.quad(gl)
+  let fbo = gl.createFramebuffer(), texComp = gl.createTexture()
+
+  function texCompRedimensionar(w, h) {
+    gl.bindTexture(gl.TEXTURE_2D, texComp)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texComp, 0)
+  }
+  function recompoñer() {
+    const w = Math.max(2, Math.round(EG.pagW * EG.g)), h = Math.max(2, Math.round(EG.pagH * EG.g))
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+    gl.viewport(0, 0, w, h)
+    gl.useProgram(progComp.p)
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texAltura); gl.uniform1i(progComp.u.uAltura, 0)
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texGrav); gl.uniform1i(progComp.u.uGrav, 1)
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texGrav2); gl.uniform1i(progComp.u.uChan2, 2)
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texGrav3); gl.uniform1i(progComp.u.uChan3, 3)
+    gl.uniform2f(progComp.u.uRepet, EG.pagW / 460, EG.pagH / 460)
+    P.pintarQuad(gl, progComp, quadBuf)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+  }
+  let texGrav = null, texGrav2 = null, texGrav3 = null
+  function subirCanal(texRef, cv) {
+    const t = texRef || gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, t)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv)
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
+    return t
+  }
+  function subirGravado() {
+    texGrav = subirCanal(texGrav, EG.cv)
+    texGrav2 = subirCanal(texGrav2, EG.cv2)
+    texGrav3 = subirCanal(texGrav3, EG.cv3)
+  }
+
+  // ---------- main slab shader ----------
+  const FS_LUSA = `precision highp float;
+    ${P.GLSL.comun}
+    uniform vec2 uPag; uniform vec2 uVista; uniform vec2 uDesp; uniform float uK;
+    uniform vec4 uFacho; uniform vec4 uLuzes[4];
+    uniform sampler2D uComp; uniform sampler2D uAlbedo; uniform vec2 uRepetAlb;
+    uniform float uAmp;
+    vec2 Pp;
+    float alturaEn(vec2 p){ return texture2D(uComp, p / uPag).r; }
+    ${P.GLSL.marcha}
+    void main(){
+      vec2 f = gl_FragCoord.xy / uK;
+      Pp = vec2(f.x, uVista.y - f.y) + uDesp;
+      vec2 uvC = Pp / uPag;
+      vec4 comp = texture2D(uComp, uvC);
+      float h0 = comp.r;
+      float e = 1.6;
+      float hx = alturaEn(Pp + vec2(e, 0.0)) - alturaEn(Pp - vec2(e, 0.0));
+      float hy = alturaEn(Pp + vec2(0.0, e)) - alturaEn(Pp - vec2(0.0, e));
+      vec3 N = normalize(vec3(-hx * uAmp / (2.0 * e), -hy * uAmp / (2.0 * e), 1.0));
+      vec3 V = vec3(0.0, 0.0, 1.0);
+      vec4 albTex = texture2D(uAlbedo, Pp / uRepetAlb);
+      // second sampling scale, rotated, breaks the visible tile repeat
+      vec2 qr = vec2(Pp.x * 0.866 - Pp.y * 0.5, Pp.x * 0.5 + Pp.y * 0.866) / (uRepetAlb * 2.63) + vec2(0.37, 0.11);
+      vec3 alb2 = texture2D(uAlbedo, qr).rgb;
+      float sel = smoothstep(0.42, 0.58, texture2D(uAlbedo, Pp / 1900.0).g);
+      vec3 alb = mix(albTex.rgb, alb2, sel * 0.55);
+      float lusca = (albTex.a - 0.5) * 2.0;
+      float pol = comp.b;
+      alb *= 1.0 - 0.42 * pol;                    // polished granite: the same stone, 42% darker
+      alb = mix(alb, COR_LIQUE * 0.95, comp.g * 0.35);
+      vec3 cor = vec3(0.0);
+      float pul = 1.0 - 0.75 * pol;               // polished stone scatters far less light
+      float luz = 0.0;
+      vec3 amb = mix(COR_CREP, vec3(0.47, 0.46, 0.47), 0.68) + vec3(0.06, 0.045, 0.03);
+      cor += alb * amb * 1.02 * (0.62 + 0.38 * N.z) * (1.0 - 0.20 * pol);
+      luz += 0.55;
+      cor += alb * COR_CREP * 0.50 * max(dot(N, normalize(vec3(-0.45, -0.62, 0.64))), 0.0) * pul;
+      luz += 0.25;
+      // the torch: warm point light, wide falloff, tone-mapped below
+      vec3 Ld = uFacho.xyz - vec3(Pp, 0.0);
+      float dist = length(Ld.xy);
+      vec3 L = normalize(Ld);
+      float aten = uFacho.w * (1.8 / (1.0 + pow(dist / 260.0, 2.1)) + 0.26 / (1.0 + pow(dist / 820.0, 2.6)));
+      float ndl = max(dot(N, L), 0.0);
+      float sombra = 1.0;
+      if (uFacho.w > 0.02 && ndl > 0.001 && dist < 900.0)
+        sombra = marchaSombra(Pp, normalize(uFacho.xy - Pp + vec2(0.001)), min(dist, 460.0), h0, uFacho.z, uAmp, 10, 1.5);
+      cor += alb * COR_FACHO * ndl * aten * sombra * 1.5 * pul;
+      luz += ndl * aten * sombra * 1.5 * pul;
+      vec3 H = normalize(L + V);
+      cor += COR_FACHO * pow(max(dot(N, H), 0.0), 18.0) * max(lusca, 0.0) * aten * sombra * 0.8;
+      // reveal lights on the engravings (no shadow, warm)
+      for (int i = 0; i < 4; i++) {
+        vec4 lz = uLuzes[i];
+        if (lz.w <= 0.002) continue;
+        vec3 Lr = normalize(vec3(lz.xy - Pp, lz.z));
+        float dr = length(lz.xy - Pp);
+        float atr = lz.w * (1.0 - suaveG(clamp(dr / 460.0, 0.0, 1.0)));
+        cor += alb * COR_FACHO * max(dot(N, Lr), 0.0) * atr * 1.05;
+        luz += atr * 0.8;
+      }
+      // sheen on polished areas
+      cor += vec3(0.75, 0.80, 0.95) * pow(max(dot(N, normalize(vec3(-0.3, -0.5, 1.0))), 0.0), 22.0) * pol * 0.09;
+      // fresh pecked floor: pale granite, so the carving reads at any light position
+      // (applied after the tone map so the floor keeps ≥3:1 against the rock at rest)
+      float F = comp.a;
+      // tone map: ceiling at 85% luminance, warmer as it approaches the ceiling
+      float lum = dot(cor, vec3(0.299, 0.587, 0.114));
+      float nlum = lum * pow(1.0 + pow(lum / 0.85, 3.0), -1.0 / 3.0);
+      cor *= nlum / max(lum, 1e-4);
+      cor = mix(cor, cor * vec3(1.0, 0.94, 0.84), smoothstep(0.45, 0.85, nlum));
+      vec3 paleShow = vec3(0.90, 0.87, 0.80) * clamp(0.80 + 0.22 * luz, 0.86, 1.0);
+      cor = mix(cor, paleShow, F * 0.95);
+      // the route groove floor keeps its lichen yellow at rest, like the letter floors
+      cor = mix(cor, COR_LIQUE * clamp(0.62 + 0.38 * luz, 0.7, 1.0), comp.g * 0.85);
+      // film grain + soft vignette (screen space)
+      cor *= 1.0 + (hash21(Pp * 0.83) - 0.5) * 0.04;
+      vec2 sc = f / uVista - 0.5;
+      cor *= 1.0 - dot(sc, sc) * 0.25;
+      gl_FragColor = vec4(clamp(cor, 0.0, 1.0), 1.0);
+    }`
+  const progLousa = programa(gl, `attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`, FS_LUSA)
+
+  // ---------- state ----------
+  const luzes = new Float32Array(16) // 4 x vec4
+  let fachoAlvo = { x: innerWidth * 0.5, y: innerHeight * 0.42 }
+  let facho = { x: fachoAlvo.x, y: fachoAlvo.y, inten: 0 }
+  let ultimoPuntero = -1e9, vistaW = 0, vistaH = 0, kpx = 1
+  let raf = null, visible = true, precisa = true
+
+  function dim() {
+    const [w, h] = axustar(canvas, innerWidth < 700 ? 1.5 : 2)
+    vistaW = w; vistaH = h; kpx = canvas.width / w
+    EG.pagW = Math.max(1, document.documentElement.scrollWidth)
+    EG.pagH = Math.max(1, document.documentElement.scrollHeight)
+    EG.g = limita(4096 / EG.pagH, 0.28, 0.75)
+    EG.cv.width = Math.max(2, Math.round(EG.pagW * EG.g))
+    EG.cv.height = Math.max(2, Math.round(EG.pagH * EG.g))
+    EG.cv2.width = EG.cv.width
+    EG.cv2.height = EG.cv.height
+    EG.cv3.width = EG.cv.width
+    EG.cv3.height = EG.cv.height
+    debuxarGravados()
+    subirGravado()
+    texCompRedimensionar(EG.cv.width, EG.cv.height)
+    recompoñer()
+    precisa = true
+  }
+
+  // ---------- engravings ----------
+  function rutaXeometria() {
+    const sec = document.getElementById('ruta').getBoundingClientRect()
+    const W = EG.pagW
+    const bw = Math.min(W * 0.45, 780), bh = Math.min(430, sec.height - 260)
+    const bx = Math.max(40, W * 0.05), by = sec.top + scrollY + 70
+    // fit the real route shape
+    let mnx = 9, mxx = -9, mny = 9, mxy = -9
+    for (const [x, y] of LIÑA) { mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y) }
+    const k = Math.min(bw / (mxx - mnx), bh / (mxy - mny))
+    const ox = bx + (bw - (mxx - mnx) * k) / 2, oy = by + (bh - (mxy - mny) * k) / 2
+    RUTA.box = { x: bx, y: by, w: bw, h: bh }
+    RUTA.pts = LIÑA.map(([x, y], i) => [ox + (x - mnx) * k, oy + (y - mny) * k, i])
+    // profile groove below the map, tall enough to read
+    const pw = bw, ph = 170, py = by + bh + 80
+    RUTA.pbox = { x: bx, y: py, w: pw, h: ph }
+    RUTA.perf = LIÑA.map(([x, y, alt], i) => [bx + (i / (LIÑA.length - 1)) * pw, py + ph - ((alt - DATOS.ruta.min) / (DATOS.ruta.max - DATOS.ruta.min)) * (ph - 14) - 7])
+  }
+
+  /** Draws the route groove up to progress q (R depth + G lichen tint) and its markers. */
+  function debuxarRuta(q, subir = true) {
+    const ctx = egx, b = RUTA.box, g = EG.g
+    ctx.save()
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(Math.max(0, (b.x - 10) * g), Math.max(0, (b.y - 10) * g), (b.w + 20) * g, (b.h + 20) * g)
+    ctx.setTransform(g, 0, 0, g, 0, 0)
+    const n = Math.max(2, Math.floor(q * (RUTA.pts.length - 1)))
+    P.camiño(ctx, RUTA.pts.slice(0, n + 1))
+    P.puntear(ctx, 7, { halo: true })
+    // lichen yellow fills the walked groove (G channel)
+    ctx.strokeStyle = '#0f0'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+    ctx.globalAlpha = 0.85; ctx.lineWidth = 3.4; ctx.setLineDash([]); ctx.stroke()
+    ctx.globalAlpha = 1
+    // markers: rings at history points, cup marks at fountains
+    for (const p of DATOS.puntos) {
+      const pt = RUTA.pts[Math.round(p.d / DATOS.ruta.paso)]
+      if (!pt) continue
+      if (p.tipo === 'historia') P.motivos.circulos(ctx, pt[0], pt[1], 26, 3, { semente: p.d | 0, ancho: 3 })
+      else P.motivos.cuncas(ctx, pt[0], pt[1], 10, 1, { semente: p.d | 0, ancho: 3 })
+    }
+    ctx.restore()
+    if (subir) subirGravadoRect(b)
+  }
+  function subirGravadoRect(b) {
+    const g = EG.g
+    const x = Math.max(0, Math.floor((b.x - 10) * g)), y = Math.max(0, Math.floor((b.y - 10) * g))
+    const w = Math.min(EG.cv.width - x, Math.ceil((b.w + 20) * g)), h = Math.min(EG.cv.height - y, Math.ceil((b.h + 20) * g))
+    const d = egx.getImageData(x, y, w, h)
+    gl.bindTexture(gl.TEXTURE_2D, texGrav)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d.data)
+    recompoñer()
+  }
+
+  function debuxarGravados() {
+    const g = EG.g, ctx = egx
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, EG.cv.width, EG.cv.height)
+    ctx.scale(g, g)
+    const f2 = EG.cv2.getContext('2d', { willReadFrequently: true })
+    f2.setTransform(1, 0, 0, 1, 0, 0)
+    f2.clearRect(0, 0, EG.cv2.width, EG.cv2.height)
+    f2.scale(g, g)
+    const p3 = EG.cv3.getContext('2d')
+    p3.setTransform(1, 0, 0, 1, 0, 0)
+    p3.clearRect(0, 0, EG.cv3.width, EG.cv3.height)
+    p3.scale(g, g)
+    // polished granite: panels with one crisp edge, zones softly darkened
+    p3.fillStyle = '#fff'
+    for (const el of document.querySelectorAll('.panel')) {
+      const pts = poligonoPanel(el)
+      p3.beginPath()
+      pts.forEach(([px, py], i) => i ? p3.lineTo(px, py) : p3.moveTo(px, py))
+      p3.closePath(); p3.fill()
+    }
+    p3.filter = 'blur(70px)'
+    p3.fillStyle = '#fff'
+    for (const el of document.querySelectorAll('.zona')) {
+      const b = el.getBoundingClientRect()
+      p3.fillRect(b.left + scrollX - 24, b.top + scrollY - 20, b.width + 48, b.height + 40)
+    }
+    p3.filter = 'none'
+    const W = EG.pagW
+    const rnd = azar(2024)
+
+    // wordmark: wide deep groove with a pale fresh-pecked floor, no overlay
+    const marca = document.getElementById('marca')
+    if (marca) {
+      const p = P.palabra('ghamusinos')
+      const MARG = 40
+      const r = marca.getBoundingClientRect()
+      const esc = r.width / (p.ancho + MARG * 2)
+      const ox = r.left + scrollX + MARG * esc, oy = r.top + scrollY + MARG * esc
+      const path = new Path2D(p.d)
+      ctx.save(); ctx.translate(ox, oy); ctx.scale(esc, esc)
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#f00'
+      ctx.globalAlpha = 0.16; ctx.lineWidth = 150; ctx.setLineDash([]); ctx.stroke(path)
+      ctx.globalAlpha = 0.6; ctx.lineWidth = 128; ctx.setLineDash([3, 30]); ctx.lineDashOffset = 40; ctx.stroke(path)
+      ctx.globalAlpha = 1; ctx.lineWidth = 110; ctx.setLineDash([]); ctx.stroke(path)
+      ctx.restore()
+      // pale fresh-pecked floor on its own channel
+      const f2 = EG.cv2.getContext('2d')
+      f2.save(); f2.translate(ox, oy); f2.scale(esc, esc)
+      f2.lineCap = 'round'; f2.lineJoin = 'round'; f2.strokeStyle = '#f00'
+      f2.globalAlpha = 0.55; f2.lineWidth = 62; f2.setLineDash([]); f2.stroke(path)
+      f2.globalAlpha = 0.95; f2.lineWidth = 74; f2.setLineDash([5, 10]); f2.stroke(path)
+      f2.restore()
+    }
+
+    // hero engravings among the wordmark
+    const heroAlto = document.querySelector('.hero').getBoundingClientRect().height
+    P.motivos.circulos(ctx, W * 0.82, heroAlto * 0.34, Math.min(150, W * 0.11), 5, { semente: 3 })
+    P.motivos.circulos(ctx, W * 0.10, heroAlto * 0.80, Math.min(100, W * 0.075), 4, { semente: 17 })
+    P.motivos.cervo(ctx, W * 0.70, heroAlto * 0.76, Math.min(210, W * 0.15), { semente: 5, flip: true })
+    P.motivos.cervo(ctx, W * 0.89, heroAlto * 0.62, Math.min(140, W * 0.10), { semente: 31 })
+    P.motivos.cabalo(ctx, W * 0.26, heroAlto * 0.90, Math.min(150, W * 0.11), { semente: 9, flip: true })
+    P.motivos.ghamusino(ctx, W * 0.47, heroAlto * 0.90, Math.min(84, W * 0.06), { semente: 4 })
+    P.motivos.cuncas(ctx, W * 0.60, heroAlto * 0.52, 60, 5, { semente: 13 })
+    P.motivos.espiral(ctx, W * 0.185, heroAlto * 0.28, 55, 2.6, { semente: 21 })
+
+    // the route: carved groove with the real shape + its profile, pecked on load
+    const sec = (id) => { const b = document.getElementById(id).getBoundingClientRect(); return { x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height } }
+    rutaXeometria()
+    ctx.save()
+    P.camiño(ctx, RUTA.perf)
+    P.puntear(ctx, 8, { halo: true })
+    for (const p of DATOS.puntos) {
+      const pt = RUTA.perf[Math.round(p.d / DATOS.ruta.paso)]
+      if (pt) P.motivos.cuncas(ctx, pt[0], pt[1] - 8, 6, 1, { semente: (p.d | 0) + 3, ancho: 2.4 })
+    }
+    ctx.restore()
+    debuxarRuta(RUTA.q, false)
+    capaRutaOverlay()
+
+    // history engravings, one per point, lit when they come into view
+    const sVir = sec('h-virxe')
+    P.motivos.virxe(ctx, sVir.x + sVir.w * 0.72, sVir.y + sVir.h * 0.5, 220, { semente: 7 })
+    luzPos[0] = [sVir.x + sVir.w * 0.72, sVir.y + sVir.h * 0.5, 130]
+    const sLam = sec('h-lameiros')
+    P.motivos.panelLameiros(ctx, sLam.x + sLam.w * 0.06, sLam.y + sLam.h * 0.20, sLam.w * 0.36, sLam.h * 0.60, { semente: 12 })
+    luzPos[1] = [sLam.x + sLam.w * 0.24, sLam.y + sLam.h * 0.5, 150]
+    const sCru = sec('t-cruceiro')
+    P.motivos.cruceiro(ctx, sCru.x + sCru.w * 0.74, sCru.y + sCru.h * 0.5, 240, { semente: 6 })
+    luzPos[2] = [sCru.x + sCru.w * 0.74, sCru.y + sCru.h * 0.5, 130]
+
+    // coming routes: faint marks, still unpecked
+    const sPre = sec('preparacion')
+    P.motivos.circulos(ctx, sPre.x + sPre.w * 0.16, sPre.y + sPre.h * 0.5, 90, 3, { semente: 55, alfa: 0.30 })
+    P.motivos.espiral(ctx, sPre.x + sPre.w * 0.30, sPre.y + sPre.h * 0.66, 48, 2.2, { semente: 56, alfa: 0.30 })
+    P.motivos.cervo(ctx, sPre.x + sPre.w * 0.13, sPre.y + sPre.h * 0.78, 120, { semente: 57, alfa: 0.30 })
+    P.motivos.cabalo(ctx, sPre.x + sPre.w * 0.27, sPre.y + sPre.h * 0.40, 110, { semente: 58, alfa: 0.28, flip: true })
+
+    // close: the ghamusino, large
+    const sPec = sec('peche')
+    P.motivos.ghamusino(ctx, sPec.x + sPec.w * 0.5, sPec.y + 110, 220, { semente: 4 })
+    P.motivos.circulos(ctx, sPec.x + sPec.w * 0.30, sPec.y + 170, 80, 4, { semente: 61, alfa: 0.8 })
+    P.motivos.cuncas(ctx, sPec.x + sPec.w * 0.68, sPec.y + 150, 70, 6, { semente: 60, alfa: 0.7 })
+    luzPos[3] = [sPec.x + sPec.w * 0.5, sPec.y + 120, 150]
+
+    // granite cracks: wandering, branching, variable width, kept off the texts,
+    // the wordmark and the route figures (they run in the empty bands between sections)
+    const rndC = azar(777)
+    const banda = (y0) => {
+      const pts = []
+      let x = -20, y = y0
+      while (x < W + 20) {
+        pts.push([x, y])
+        x += 26 + rndC() * 40
+        y = y0 + Math.sin(x * 0.011 + y0) * 16 + (rndC() - 0.5) * 22
+      }
+      for (let i = 1; i < pts.length; i++) {
+        const wdt = 1.4 + 1.8 * Math.abs(Math.sin(i * 0.7 + y0))
+        P.camiño(ctx, pts.slice(i - 1, i + 1)); P.puntear(ctx, wdt, { alfa: 0.55, halo: false })
+      }
+      for (const b of [0.3, 0.72]) {
+        const bi = Math.floor(pts.length * b), bp = pts[bi]
+        const bpts = [[bp[0], bp[1]]]
+        let bx = bp[0], by = bp[1], ang = Math.PI / 2 + (rndC() - 0.5) * 1.2
+        for (let i = 0; i < 5; i++) {
+          ang += (rndC() - 0.5) * 0.8
+          bx += Math.cos(ang) * 34; by += Math.sin(ang) * 34
+          bpts.push([bx, by])
+        }
+        P.camiño(ctx, bpts); P.puntear(ctx, 1.5, { alfa: 0.45, halo: false })
+      }
+    }
+    const secY = (id) => { const b = document.getElementById(id).getBoundingClientRect(); return [b.top + scrollY, b.bottom + scrollY] }
+    const heroFin = document.querySelector('.hero').getBoundingClientRect().bottom + scrollY
+    const [rutaTop, rutaFin] = secY('ruta')
+    const [ , lamFin] = secY('h-lameiros')
+    banda(heroFin - 46)
+    banda(rutaFin + 40)
+    banda(lamFin + 46)
+    // one long vertical crack in the right margin, clear of panels and wordmark
+    const vpts = []
+    let vy = -20, vx = W * 0.965
+    while (vy < EG.pagH + 20) {
+      vpts.push([vx, vy])
+      vy += 30 + rndC() * 46
+      vx = W * 0.965 + Math.sin(vy * 0.010) * 14 + (rndC() - 0.5) * 18
+    }
+    for (let i = 1; i < vpts.length; i++) {
+      P.camiño(ctx, vpts.slice(i - 1, i + 1)); P.puntear(ctx, 1.3 + 1.6 * Math.abs(Math.sin(i * 0.6)), { alfa: 0.5, halo: false })
+    }
+  }
+
+  /** DOM overlay on the profile groove: terrain types and the three history points. */
+  function capaRutaOverlay() {
+    const pb = RUTA.pbox
+    if (!pb) return
+    const yDe = (d, alt) => pb.h - ((alt - DATOS.ruta.min) / (DATOS.ruta.max - DATOS.ruta.min)) * (pb.h - 14) - 7
+    const COR = { sendeiro: '#A9B89A', pista: '#C9BFB8', urbano: '#93A0AC', escaleiras: '#B99C92' }
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:${pb.x}px;top:${pb.y}px;width:${pb.w}px;height:${pb.h}px" viewBox="0 0 ${pb.w} ${pb.h}" preserveAspectRatio="none">`
+    DATOS.tramos.forEach((tr, i) => {
+      const a = (i ? DATOS.tramos[i - 1].ata : 0) / FIN * pb.w, b = tr.ata / FIN * pb.w
+      s += `<rect x="${a.toFixed(1)}" y="${pb.h - 16}" width="${(b - a).toFixed(1)}" height="12" fill="${COR[tr.tipo]}" opacity=".5"/>`
+    })
+    s += `</svg>`
+    let s2 = `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:${pb.x}px;top:${pb.y}px;width:${pb.w}px;height:${pb.h}px" viewBox="0 0 ${pb.w} ${pb.h}">`
+    for (const p of DATOS.puntos.filter((q) => q.tipo === 'historia')) {
+      const li = Math.round(p.d / DATOS.ruta.paso)
+      const px = (li / (LIÑA.length - 1)) * pb.w
+      s2 += `<circle cx="${px.toFixed(1)}" cy="${yDe(p.d, LIÑA[li][2]).toFixed(1)}" r="8" fill="none" stroke="#F3EEE6" stroke-width="2.4" opacity=".95"/>`
+      s2 += `<circle cx="${px.toFixed(1)}" cy="${yDe(p.d, LIÑA[li][2]).toFixed(1)}" r="2.6" fill="#F3EEE6"/>`
+    }
+    s2 += `</svg>`
+    document.getElementById('capaRuta').innerHTML = s + s2
+  }
+
+  /** Irregular polygon for a panel: CSS clip-path and the polished stone share it. */
+  function poligonoPanel(el) {
+    if (el._poli) return el._poli
+    const b = el.getBoundingClientRect()
+    const rnd = azar(1000 + (el.id ? [...el.id].reduce((s, c) => s + c.charCodeAt(0), 0) : b.top | 0))
+    const x = b.left + scrollX, y = b.top + scrollY
+    const jx = b.width * 0.030, jy = b.height * 0.055
+    const j = (m) => (rnd() - 0.5) * 2 * m
+    const pts = []
+    const N = 4 // points per edge
+    pts.push([x + jx * 0.6 + j(jx * 0.4), y + jy * 0.5 + j(jy * 0.3)])
+    for (let i = 0; i < N; i++) pts.push([x + b.width * (i + 1) / (N + 1), y + j(jy)])
+    pts.push([x + b.width - jx * 0.6 + j(jx * 0.4), y + jy * 0.5 + j(jy * 0.3)])
+    for (let i = 0; i < N; i++) pts.push([x + b.width + j(jx), y + b.height * (i + 1) / (N + 1)])
+    pts.push([x + b.width - jx * 0.6 + j(jx * 0.4), y + b.height - jy * 0.5 + j(jy * 0.3)])
+    for (let i = N; i > 0; i--) pts.push([x + b.width * i / (N + 1), y + b.height + j(jy)])
+    pts.push([x + jx * 0.6 + j(jx * 0.4), y + b.height - jy * 0.5 + j(jy * 0.3)])
+    for (let i = N; i > 0; i--) pts.push([x + j(jx), y + b.height * i / (N + 1)])
+    el._poli = pts
+    el.style.clipPath = `polygon(${pts.map(([px, py]) => `${((px - x) / b.width * 100).toFixed(2)}% ${((py - y) / b.height * 100).toFixed(2)}%`).join(',')})`
+    return pts
+  }
+
+  /** Designed fallback without WebGL: the same slab, drawn once in 2D with bevelled grooves. */
+  function senGl() {
+    document.body.classList.add('sen-gl')
+    const c2 = canvas.getContext('2d')
+    if (!c2) return
+    const pag = document.createElement('canvas')
+    function compoñer() {
+      EG.pagW = Math.max(1, document.documentElement.scrollWidth)
+      EG.pagH = Math.max(1, document.documentElement.scrollHeight)
+      EG.g = limita(4096 / EG.pagH, 0.28, 0.75)
+      EG.cv.width = Math.max(2, Math.round(EG.pagW * EG.g))
+      EG.cv.height = Math.max(2, Math.round(EG.pagH * EG.g))
+      EG.cv2.width = EG.cv.width; EG.cv2.height = EG.cv.height
+      EG.cv3.width = EG.cv.width; EG.cv3.height = EG.cv.height
+      RUTA.q = 1; RUTA.feito = true
+      debuxarGravados()
+      pag.width = EG.pagW; pag.height = EG.pagH
+      const x = pag.getContext('2d')
+      // tiled granite albedo
+      x.save(); x.scale(620 / gran.tam, 620 / gran.tam)
+      x.fillStyle = x.createPattern(gran.albedo, 'repeat')
+      x.fillRect(0, 0, pag.width * gran.tam / 620, pag.height * gran.tam / 620)
+      x.restore()
+      // dusk cool tint + one static torch from the top left
+      x.fillStyle = 'rgba(43,49,56,.34)'; x.fillRect(0, 0, pag.width, pag.height)
+      const g2 = x.createRadialGradient(pag.width * 0.34, 260, 80, pag.width * 0.34, 260, 1100)
+      g2.addColorStop(0, 'rgba(255,217,160,.30)'); g2.addColorStop(1, 'rgba(255,217,160,0)')
+      x.fillStyle = g2; x.fillRect(0, 0, pag.width, pag.height)
+      // polished areas under the panels
+      x.save(); x.filter = 'blur(6px)'; x.fillStyle = 'rgba(30,36,44,.62)'
+      for (const el of document.querySelectorAll('.panel')) {
+        const pts = el._poli || poligonoPanel(el)
+        x.beginPath(); pts.forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py)); x.closePath(); x.fill()
+      }
+      x.filter = 'blur(40px)'; x.fillStyle = 'rgba(30,36,44,.85)'
+      for (const el of document.querySelectorAll('.zona')) {
+        const b = el.getBoundingClientRect()
+        x.fillRect(b.left + scrollX - 24, b.top + scrollY - 20, b.width + 48, b.height + 40)
+      }
+      x.restore()
+      // engravings as bevelled grooves: shadow wall, lit edge, floor
+      const esc = document.createElement('canvas'); esc.width = pag.width; esc.height = pag.height
+      esc.getContext('2d').drawImage(EG.cv, 0, 0, pag.width, pag.height)
+      const capa = (src, cor, alfa, dx, dy) => {
+        const t = document.createElement('canvas'); t.width = pag.width; t.height = pag.height
+        const t2 = t.getContext('2d'); t2.drawImage(src, 0, 0, pag.width, pag.height)
+        t2.globalCompositeOperation = 'source-in'; t2.fillStyle = cor; t2.fillRect(0, 0, t.width, t.height)
+        x.globalAlpha = alfa; x.drawImage(t, dx, dy); x.globalAlpha = 1
+      }
+      capa(esc, '#2b2724', 0.72, -1.8, -1.8)
+      capa(esc, '#efe6da', 0.45, 1.6, 1.6)
+      capa(esc, '#6d6660', 0.30, 0, 0)
+      // pale fresh-pecked floors (wordmark and grooves) read without any light
+      capa(EG.cv2, '#ded7c9', 0.9, 0, 0)
+    }
+    function pintar() {
+      const [w, h] = axustar(canvas, innerWidth < 700 ? 1.5 : 2)
+      const k = canvas.width / w
+      c2.setTransform(k, 0, 0, k, 0, 0)
+      c2.clearRect(0, 0, w, h)
+      c2.drawImage(pag, 0, -scrollY)
+    }
+    let rid = null
+    addEventListener('scroll', pintar, { passive: true })
+    addEventListener('resize', () => { clearTimeout(rid); rid = setTimeout(() => { compoñer(); pintar() }, 200) })
+    compoñer(); pintar()
+  }
+
+  // ---------- frame ----------
+  let antes = performance.now(), inicioT = antes
+  // the ghamusino walks the carved route once it is pecked
+  const cam = document.createElement('div')
+  cam.id = 'caminante'
+  cam.innerHTML = P.ghamusinoSVG(34)
+  cam.setAttribute('aria-hidden', 'true')
+  document.body.appendChild(cam)
+  function posicionCamiñante(q) {
+    if (q < 0 || !RUTA.pts.length) { cam.style.opacity = '0'; return }
+    const t = q * (RUTA.pts.length - 1), i = Math.min(t | 0, RUTA.pts.length - 2), f = t - i
+    const [x0, y0] = RUTA.pts[i], [x1, y1] = RUTA.pts[i + 1]
+    const x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f
+    const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI
+    cam.style.opacity = '1'
+    cam.style.transform = `translate(${x - 17}px, ${y - 30}px) rotate(${Math.abs(ang) > 90 ? ang + 180 : ang}deg) scaleX(${Math.abs(ang) > 90 ? -1 : 1})`
+  }
+
+  function animar(t) {
+    const dt = Math.min((t - antes) / 1000, 0.1); antes = t
+    let movendo = false
+    // torch fade-in
+    if (facho.inten < 1) { facho.inten = Math.min(1, facho.inten + dt * (RED ? 8 : 1.6)); movendo = true }
+    // idle drift: the light wanders so engravings appear and vanish
+    if (!RED && t - ultimoPuntero > 2600) {
+      const s = (t - inicioT) / 1000
+      fachoAlvo.x = vistaW * (0.5 + 0.34 * Math.sin(s * 0.11) * Math.cos(s * 0.047))
+      fachoAlvo.y = scrollY + vistaH * (0.44 + 0.3 * Math.sin(s * 0.083 + 1.7))
+      movendo = true
+    }
+    const lerp = RED ? 1 : 1 - Math.pow(0.001, dt) // ~fast catch-up, laggy feel
+    const nx = facho.x + (fachoAlvo.x - facho.x) * lerp * 0.55
+    const ny = facho.y + (fachoAlvo.y - facho.y) * lerp * 0.55
+    if (Math.abs(nx - facho.x) > 0.15 || Math.abs(ny - facho.y) > 0.15) movendo = true
+    facho.x = nx; facho.y = ny
+    // route pecked point by point, then the ghamusino walks it
+    if (!RED && !RUTA.feito) {
+      if (!RUTA.t0) RUTA.t0 = t + 900
+      if (t > RUTA.t0) {
+        const q = limita((t - RUTA.t0) / 2600, 0, 1)
+        RUTA.q = 1 - Math.pow(1 - q, 2.2)
+        debuxarRuta(RUTA.q, true)
+        precisa = true
+        if (q >= 1) { RUTA.feito = true; RUTA.wq = 0 }
+      }
+      movendo = true
+    }
+    if (RUTA.feito && RUTA.wq >= 0 && RUTA.wq < 1) {
+      RUTA.wq = Math.min(1, RUTA.wq + dt / 7)
+      posicionCamiñante(RUTA.wq)
+      movendo = true
+    }
+    // reveal lights on the history engravings
+    for (let i = 0; i < 4; i++) {
+      const cur = luzes[i * 4 + 3], alvo = luzAlvo[i]
+      const nxt = cur + (alvo - cur) * (RED ? 1 : Math.min(1, dt * 2.4))
+      if (Math.abs(nxt - cur) > 0.004) movendo = true
+      luzes[i * 4] = luzPos[i][0]; luzes[i * 4 + 1] = luzPos[i][1]; luzes[i * 4 + 2] = luzPos[i][2]
+      luzes[i * 4 + 3] = nxt
+    }
+    return movendo
+  }
+
+  function pintar() {
+    const w = canvas.width, h = canvas.height
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    gl.viewport(0, 0, w, h)
+    gl.useProgram(progLousa.p)
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texComp); gl.uniform1i(progLousa.u.uComp, 0)
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texAlbedo); gl.uniform1i(progLousa.u.uAlbedo, 1)
+    gl.uniform2f(progLousa.u.uPag, EG.pagW, EG.pagH)
+    gl.uniform2f(progLousa.u.uVista, vistaW, vistaH)
+    gl.uniform2f(progLousa.u.uDesp, 0, scrollY)
+    gl.uniform1f(progLousa.u.uK, kpx)
+    gl.uniform4f(progLousa.u.uFacho, facho.x, facho.y, 80, facho.inten)
+    gl.uniform4fv(progLousa.u.uLuzes, luzes)
+    gl.uniform2f(progLousa.u.uRepetAlb, 620, 620)
+    gl.uniform1f(progLousa.u.uAmp, 22)
+    P.pintarQuad(gl, progLousa, quadBuf)
+  }
+
+  function ciclo(t) {
+    raf = null
+    if (!visible) return
+    const movendo = animar(t)
+    if (movendo || precisa) { pintar(); precisa = false }
+    if (movendo) pedir()
+  }
+  function pedir() { if (!raf && visible) raf = requestAnimationFrame(ciclo) }
+
+  // ---------- events ----------
+  addEventListener('pointermove', (e) => {
+    ultimoPuntero = performance.now()
+    fachoAlvo.x = e.clientX; fachoAlvo.y = e.clientY + scrollY
+    pedir()
+  }, { passive: true })
+  addEventListener('pointerdown', (e) => {
+    ultimoPuntero = performance.now()
+    fachoAlvo.x = e.clientX; fachoAlvo.y = e.clientY + scrollY
+    pedir()
+  }, { passive: true })
+  addEventListener('scroll', () => { precisa = true; pedir() }, { passive: true })
+  // reveal lights: each history engraving gets a warm light when it enters view
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) {
+      const i = LUZ_SECCIONS.indexOf(e.target.id)
+      if (i >= 0) luzAlvo[i] = e.isIntersecting && e.intersectionRatio > 0.18 ? 1 : 0
+    }
+    pedir()
+  }, { threshold: [0, 0.18, 0.5] })
+  for (const id of LUZ_SECCIONS) io.observe(document.getElementById(id))
+  let rid = null
+  addEventListener('resize', () => { clearTimeout(rid); rid = setTimeout(() => { dim(); pedir() }, 180) })
+  document.addEventListener('visibilitychange', () => {
+    visible = !document.hidden
+    if (visible) { antes = performance.now(); pedir() }
+  })
+
+  dim()
+  if (RED) {
+    facho.inten = 1; facho.x = fachoAlvo.x = vistaW * 0.38; facho.y = fachoAlvo.y = vistaH * 0.3
+    posicionCamiñante(1)
+  }
+  pedir()
+  window.pedraPortada = { dim, debuxarGravados, subirGravado, recompoñer, pedir, EG, luzes, estado: () => ({ facho, pag: [EG.pagW, EG.pagH] }) }
+})()
+</script>
+</body>
+</html>

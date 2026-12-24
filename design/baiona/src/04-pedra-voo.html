@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ghamusinos · Voo sobre a ruta — Pedra</title>
+<!-- kit: datos ruta gl letras-grenze letras modelos pedra -->
+<style>
+:root{
+  --cal:#F3EEE6; --cal2:#C7CCD3; --lousa:#2B3138; --lousaFondo:rgba(30,36,44,.94);
+  --facho:#FFD9A0; --lique:#E3B62B; --liqueVerde:#A9B89A; --crep:#4B6078;
+  --serif:Charter,"Bitstream Charter","Sitka Text",Cambria,serif;
+  --tSend:#A9B89A; --tPis:#C9BFB8; --tUrb:#93A0AC; --tEsc:#B99C92;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--serif);color:var(--cal);background:#20262e;overflow:hidden}
+#ceoWrap{position:fixed;inset:0;z-index:0;background:linear-gradient(#39485c 0%,#6d7d8c 55%,#b98d67 100%)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--facho);outline-offset:2px;border-radius:2px}
+.ic{vertical-align:-4px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:var(--facho)}
+
+#ceo{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.2s ease-out}
+#ceo.pronto{opacity:1}
+#etiquetas{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.eti{position:absolute;left:0;top:0;color:var(--cal);font-size:14px;letter-spacing:.02em;white-space:nowrap;padding:3px 9px 4px;background:rgba(30,36,44,.82);clip-path:polygon(2% 0,98% 6%,100% 88%,60% 100%,3% 94%,0 10%)}
+.eti small{color:var(--cal2)}
+.eti.historia{background:var(--lique);color:#232930;font-weight:600}
+#andante{position:absolute;left:0;top:0;width:0;height:0}
+#andante i{position:absolute;left:-22px;top:-54px;width:44px;height:44px;border-radius:50% 46% 52% 48%;background:var(--lique);color:#232930;display:grid;place-items:center;box-shadow:0 6px 14px rgba(5,8,12,.6)}
+#andante::after{content:"";position:absolute;left:-1.5px;top:-11px;width:3px;height:11px;background:var(--lique)}
+#carga{position:absolute;left:calc(50% + 200px);top:44%;translate:-50% -50%;display:grid;gap:12px;justify-items:center;font-size:1.25rem}
+#carga progress{width:210px;height:10px;appearance:none;border:1.5px solid var(--cal2);border-radius:3px;overflow:hidden;background:var(--lousa)}
+#carga progress::-webkit-progress-bar{background:var(--lousa)}#carga progress::-webkit-progress-value{background:var(--lique);transition:width .3s}#carga progress::-moz-progress-bar{background:var(--lique)}
+#plano{position:absolute;display:none;left:calc(50% + 200px);top:50%;translate:-50% -50%;height:min(92vh,70vw)}
+
+/* ---------- the slate strip ---------- */
+#lousa{position:fixed;z-index:3;top:0;bottom:0;left:0;width:min(400px,100vw);
+  background:var(--lousaFondo);color:var(--cal);display:flex;flex-direction:column;
+  clip-path:polygon(0 0,96% 0,99% 3%,97.5% 12%,99.5% 26%,97% 41%,99% 55%,97.5% 70%,99.5% 84%,97% 94%,99% 99%,96% 100%,0 100%);
+  padding:14px 34px 12px 18px;overflow-y:auto;scrollbar-width:thin}
+#lousa header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#lousa header a{display:flex;align-items:center;gap:8px;color:var(--cal);text-decoration:none;font-size:1rem}
+.lingua{margin-left:auto;display:flex;gap:6px}
+.lingua button{min-width:44px;min-height:44px;border:1.5px solid rgba(243,238,230,.35);color:var(--cal2);font-size:.85rem;padding:4px 10px;border-radius:3px}
+.lingua button[aria-pressed="true"]{background:var(--lique);border-color:var(--lique);color:#232930;font-weight:600}
+
+.kmBloque{display:flex;align-items:baseline;gap:10px;margin:2px 0 0}
+#kmVivo{font-size:clamp(3rem,5.2vw,4.6rem);line-height:1;color:var(--cal)}
+#kmBloqueEtq{color:var(--cal2);font-size:.95rem}
+#terreoVivo{display:flex;align-items:center;gap:9px;font-size:1.25rem;color:var(--liqueVerde);margin:2px 0 8px}
+.transporte{display:flex;align-items:center;gap:8px;margin:4px 0 10px;flex-wrap:wrap}
+.transporte button{min-width:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;
+  border:1.5px solid rgba(243,238,230,.35);border-radius:4px;color:var(--cal)}
+.transporte button[aria-pressed="true"],.transporte button.activo{background:var(--lique);border-color:var(--lique);color:#232930}
+#btnPlay{width:60px;height:60px;background:var(--lique);border-color:var(--lique);color:#232930;border-radius:6px}
+.velocidades{display:flex;gap:4px;margin-left:auto}
+.velocidades button{min-width:44px;font-size:.9rem}
+.reloxo{display:flex;align-items:baseline;gap:10px;margin:6px 0 2px;color:var(--cal)}
+#horaViva{font-size:1.7rem;color:var(--facho)}
+.reloxo small{color:var(--cal2);font-size:.82rem}
+.quedan{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 0 8px}
+.quedan b{font-size:1.3rem;color:var(--cal);font-weight:600}
+.quedan #dTempoEtq{color:var(--cal2);font-size:.85rem}
+.modos{margin-left:auto;display:flex;gap:4px}
+.modos button{min-height:36px;padding:2px 10px;font-size:.82rem;border:1.5px solid rgba(243,238,230,.35);border-radius:4px;color:var(--cal2)}
+.modos button[aria-pressed="true"]{background:var(--lique);border-color:var(--lique);color:#232930;font-weight:600}
+.medios{display:flex;gap:30px;margin:0 0 10px}
+.medios .medio{display:flex;flex-direction:column;gap:1px;font-size:.8rem;color:var(--cal2)}
+.medios b{font-size:1.5rem;color:var(--cal);font-weight:600}
+.datos.lista{display:flex;flex-direction:column;gap:5px;margin:0 0 10px;padding:0;list-style:none}
+.datos.lista li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.85rem;color:var(--cal2);border-bottom:1px solid rgba(243,238,230,.12);padding-bottom:4px}
+.datos.lista b{font-size:.98rem;font-weight:600;color:var(--cal);text-align:right}
+#fixTop{position:sticky;top:-14px;z-index:3;background:var(--lousaFondo);padding-top:14px;margin-top:-14px}
+.provLiña{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.74rem;color:var(--cal2);margin:0 0 8px}
+.provLiña .aviso{font-size:.74rem;padding:3px 8px;margin:0}
+#descProv{margin:0}
+.fontesMapa{font-size:.7rem;line-height:1.35;color:var(--cal2);margin:2px 0 6px}
+.ritmo{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--cal2)}
+.ritmo[hidden]{display:none}
+.ritmo input{width:90px;accent-color:var(--lique)}
+#perfilWrap{margin-top:auto;padding:10px 0 12px;position:sticky;bottom:-12px;background:var(--lousa);border-top:1px solid rgba(243,238,230,.16);z-index:2}
+.kmBloque{margin:0}
+#terreoVivo{margin:0 0 6px}
+.transporte{margin:2px 0 6px}
+.reloxo{margin:4px 0 0}
+.quedan{margin:2px 0 6px;flex-wrap:wrap}
+.medios{margin:0 0 6px}
+.datos.lista{gap:3px;margin:0 0 8px}
+.puntosLista{gap:4px;margin:0 0 8px}
+#pedraScrub{position:absolute;width:26px;height:26px;border-radius:50%;pointer-events:none;left:0;top:0;
+  background:radial-gradient(circle at 35% 30%, #b9b0a8, #7d766f 60%, #57514b);border:1.5px solid #3a3531;
+  box-shadow:0 2px 4px rgba(0,0,0,.6)}
+#scrub::-webkit-slider-thumb{opacity:0}
+#scrub::-moz-range-thumb{opacity:0}
+#scrub:focus-visible + #pedraScrub{outline:3px solid var(--facho);outline-offset:2px}
+.puntosLista{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+.puntosLista button{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;text-align:left;
+  border:1px solid rgba(243,238,230,.22);border-radius:4px;padding:6px 10px;color:var(--cal);font-size:.95rem}
+.puntosLista button:hover{border-color:var(--facho)}
+.puntosLista .km{margin-left:auto;color:var(--cal2);font-size:.85rem}
+.puntosLista button.perto{border-color:var(--lique);color:var(--lique)}
+.aviso{display:inline-flex;gap:8px;align-items:center;font-size:.8rem;color:var(--facho);border:1px dashed rgba(255,217,160,.55);padding:5px 9px;border-radius:3px;margin-bottom:6px}
+#descProv{font-size:.78rem;color:var(--cal2);margin:0 0 10px}
+
+/* ---------- profile: a groove cut in the slab edge ---------- */
+
+#perfil{position:relative;height:92px}
+#perfil svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#scrub{position:absolute;inset:0;width:100%;height:100%;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #b9b0a8, #7d766f 60%, #57514b);border:1.5px solid #3a3531;
+  box-shadow:0 2px 4px rgba(0,0,0,.6)}
+#scrub::-moz-range-thumb{width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #b9b0a8, #7d766f 60%, #57514b);border:1.5px solid #3a3531;
+  box-shadow:0 2px 4px rgba(0,0,0,.6)}
+#scrub::-webkit-slider-runnable-track{background:transparent;height:100%}
+#scrub::-moz-range-track{background:transparent;height:100%}
+#perfilEtq{display:flex;justify-content:space-between;font-size:.75rem;color:var(--cal2);margin-top:2px}
+
+/* ---------- history card ---------- */
+#tarxeta{position:fixed;z-index:4;left:412px;top:16px;max-width:340px;background:var(--lousaFondo);color:var(--cal);
+  padding:18px 22px;border-radius:6px;box-shadow:0 8px 30px rgba(5,8,12,.55);display:none}
+#tarxeta.aberta{display:block}
+#tarxeta h2{margin:0 0 6px;font-size:1.2rem}
+#tarxeta p{margin:0 0 8px;font-size:.92rem;color:var(--cal2)}
+#tarxeta .fonte{font-size:.82rem;color:var(--cal2)}
+#tarxeta button.pechar{position:absolute;top:6px;right:6px;min-width:40px;min-height:40px;color:var(--cal2)}
+
+@media (min-width:861px){.puntosLista button{min-height:38px;padding:4px 10px}.datos.lista{margin-bottom:5px}.provLiña{margin-bottom:0}}
+/* ---------- phone ---------- */
+@media (max-width:860px){
+  body{overflow:hidden}
+  #ceoWrap{height:54vh;bottom:auto}
+  #carga{left:50%}
+  #plano{left:50%;height:50vh}
+  #lousa{top:54vh;bottom:0;left:0;right:0;width:auto;padding:12px 16px 12px;clip-path:none;
+    border-top:2px solid rgba(243,238,230,.20)}
+  #lousa header{position:fixed;top:0;left:0;right:0;z-index:6;margin:0;padding:10px 14px;
+    background:linear-gradient(rgba(18,22,28,.90),rgba(18,22,28,0))}
+  #lousa{padding-top:8px}
+  #lousa>*{order:2}
+  #fixTop{order:0;position:static;top:auto;background:none;padding-top:0;margin-top:0}
+  #perfilWrap{order:1;position:static;margin:6px 0;border-bottom:1px solid rgba(243,238,230,.16)}
+  #kmVivo{font-size:2.6rem}
+  #horaViva{font-size:1.4rem}
+  #perfilWrap{margin-top:6px}
+  #tarxeta{left:10px;right:10px;max-width:none;top:66px;padding:12px 16px}
+  #tarxeta p{font-size:.85rem;line-height:1.35;margin-bottom:5px}
+}
+</style>
+</head>
+<body>
+<div id="ceoWrap"><canvas id="ceo" aria-label="Voo en 3D sobre o monte real de Baiona, coa luz da hora do camiño. Arrastra para mirar arredor." role="img"></canvas>
+  <div id="etiquetas" aria-hidden="true"><div id="andante" style="display:none"></div></div><div id="plano" aria-hidden="true"></div>
+  <div id="carga" role="status"><b>Acendendo o monte…</b><progress id="cargaBarra" max="1" value="0"></progress></div></div>
+
+<aside id="lousa" aria-label="Datos do voo">
+  <div id="fixTop">
+  <header>
+    <a href="03-pedra-portada.html" id="ligaCasa"><span id="simbolo"></span><span data-es="Volver a la portada">Voltar á portada</span></a>
+    <div class="lingua" role="group" aria-label="Lingua" id="conmutador">
+      <button type="button" data-cod="gl" aria-pressed="true">GL</button>
+      <button type="button" data-cod="es" aria-pressed="false">ES</button>
+    </div>
+  </header>
+
+  <div class="kmBloque">
+    <span id="kmVivo" data-letras="grenze" data-fixa>0,0</span>
+    <span id="kmBloqueEtq">/ 15,6 km</span>
+  </div>
+  <p id="terreoVivo"><span id="terreoIcona"></span><span id="terreoNome">Sendeiro</span></p>
+
+  <div class="transporte" role="group" aria-label="Controis">
+    <button id="btnPlay" aria-label="Reproducir"></button>
+    <button id="btnReplay" aria-label="Repetir"></button>
+    <div class="velocidades" role="group" aria-label="Velocidade">
+      <button data-v="1" aria-pressed="true">1×</button>
+      <button data-v="2" aria-pressed="false">2×</button>
+      <button data-v="4" aria-pressed="false">4×</button>
+    </div>
+  </div>
+  </div>
+
+  <p class="provLiña"><span class="aviso" id="avisoProv"></span><span id="descProv" data-es="Calculado sobre caminos de OpenStreetMap, sin comprobar en el monte. No lo uses para orientarte.">Calculado sobre camiños de OpenStreetMap, sen comprobar no monte. Non o uses para orientarte.</span></p>
+
+  <p class="reloxo"><span id="horaViva" data-letras="grenze" data-fixa>14:00</span><small id="horaEtq" data-es="si sales a las 14:00">se saes ás 14:00</small></p>
+  <p class="quedan"><b id="dTempo">–</b><span id="dTempoEtq"></span>
+    <span class="modos" role="group" aria-label="Modo de tempo">
+      <button data-m="andar" aria-pressed="true" data-es="Andando">Andando</button>
+      <button data-m="correr" aria-pressed="false" data-es="Corriendo">Correndo</button>
+    </span>
+    <label class="ritmo" id="ritmoWrap" hidden><span id="ritmoVal">6:00</span>
+      <input id="ritmo" type="range" min="3.5" max="9" step="0.5" value="6" aria-label="Ritmo de carreira, minutos por quilómetro">
+    </label>
+  </p>
+  <div class="medios">
+    <span class="medio"><b id="dAlt">–</b><span data-es="Altitud">Altitude</span></span>
+    <span class="medio"><b id="dPend">–</b><span data-es="Pendiente">Pendente</span></span>
+  </div>
+  <ul class="datos lista">
+    <li><span data-es="Subido">Subido</span><b id="dSobe">–</b></li>
+    <li><span data-es="Falta por subir">Falta por subir</span><b id="dFalta">–</b></li>
+    <li><span data-es="Descendido">Baixado</span><b id="dBaixa">–</b></li>
+    <li><span data-es="Dificultad técnica">Dificultade técnica</span><b id="dDif">–</b></li>
+    <li><span data-es="Siguiente fuente">Fonte seguinte</span><b id="dAuga">–</b></li>
+  </ul>
+
+  <ul class="puntosLista" id="listaPuntos" aria-label="Puntos de historia"></ul>
+
+  <p class="fontesMapa" data-es="Terreno: Mapterhorn · Caminos: © OpenStreetMap · Ortofoto: PNOA 2023 CC-BY 4.0 scne.es · Alturas: Xunta de Galicia · Edificios: Catastro">Terreo: Mapterhorn · Camiños: © OpenStreetMap · Ortofoto: PNOA 2023 CC-BY 4.0 scne.es · Alturas: Xunta de Galicia · Edificios: Catastro</p>
+
+  <div id="perfilWrap">
+    <div id="perfil">
+      <svg id="perfilSvg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <input id="scrub" type="range" min="0" max="15660" step="10" value="0" aria-label="Posición na ruta">
+      <div id="pedraScrub" aria-hidden="true"></div>
+    </div>
+    <div id="perfilEtq"><span>0 km</span><span id="etqMedio" data-es="Monte y petroglifos">Monte e petróglifos</span><span>15,6 km</span></div>
+  </div>
+</aside>
+
+<div id="tarxeta" role="dialog" aria-labelledby="tarxetaTit" aria-modal="false">
+  <button class="pechar" id="tarxetaPechar" aria-label="Pechar"></button>
+  <h2 id="tarxetaTit" data-letras="grenze"></h2>
+  <p id="tarxetaTexto"></p>
+  <p class="fonte" id="tarxetaFonte"></p>
+</div>
+
+<div class="sr" aria-live="polite" id="anuncio"></div>
+
+<script type="module">
+  import { montarReal, perseguir, plano } from './mapa/escena-real.js'
+  const P = PEDRA, SAIDA = 14 // leaving time, hours
+  const FINM = (DATOS.ruta.liña.length - 1) * DATOS.ruta.paso
+  let LING = 'gl'
+  const T = (gl, es) => LING === 'gl' ? gl : es
+
+  // ---------- UI wiring ----------
+  const $ = (id) => document.getElementById(id)
+  $('simbolo').innerHTML = P.simbolo(26)
+  $('btnPlay').innerHTML = P.icon('reproducir', 26)
+  $('btnReplay').innerHTML = P.icon('repetir', 22)
+  $('tarxetaPechar').innerHTML = P.icon('peche', 20)
+  $('avisoProv').innerHTML = P.icon('ollo', 15) + '<span>Trazado provisional</span>'
+
+  const NOMES_TERREO = { sendeiro: ['Sendeiro', 'Sender'], pista: ['Pista', 'Pista'], urbano: ['Urbano', 'Urbano'], escaleiras: ['Escaleiras', 'Escaleras'] }
+  const COR_TERREO = { sendeiro: 'var(--tSend)', pista: 'var(--tPis)', urbano: 'var(--tUrb)', escaleiras: 'var(--tEsc)' }
+
+  // history list
+  $('listaPuntos').innerHTML = DATOS.puntos.filter((p) => p.tipo === 'historia').map((p, i) =>
+    `<li><button data-d="${p.d}" id="lp${i}">${P.icon('gravado', 18)}<span>${p.nome.gl}</span><span class="km">${num(p.d / 1000, 1)} km</span></button></li>`).join('')
+
+  // profile svg: groove with terrain colours
+  ;(() => {
+    const W = 1000, Hh = 100
+    const pts = LIÑA.map(([x, y, alt], i) => [i / (LIÑA.length - 1) * W, Hh - 8 - ((alt - DATOS.ruta.min) / (DATOS.ruta.max - DATOS.ruta.min)) * (Hh - 26)])
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}` + pts.slice(1).map(([x, y]) => `L${x.toFixed(1)} ${y.toFixed(1)}`).join('')
+    const area = d + `L${W} ${Hh}L0 ${Hh}Z`
+    const tramos = DATOS.tramos.map((s, i) => {
+      const a = (i ? DATOS.tramos[i - 1].ata : 0) / FINM * W, b = s.ata / FINM * W
+      return `<rect x="${a.toFixed(1)}" y="${Hh - 5}" width="${(b - a).toFixed(1)}" height="5" fill="${COR_TERREO[s.tipo]}" opacity=".8"/>`
+    }).join('')
+    $('perfilSvg').innerHTML =
+      `<path d="${area}" fill="rgba(12,15,20,.72)"/>` +
+      `<path d="${d}" fill="none" stroke="#0b0e13" stroke-width="7" stroke-linejoin="round" opacity=".85"/>` +
+      `<path d="${d}" fill="none" stroke="#d8cfc4" stroke-width="1.6" stroke-linejoin="round" opacity=".9"/>` + tramos
+  })()
+
+  // language
+  function lingua(cod) {
+    LING = cod
+    document.documentElement.lang = cod
+    for (const b of document.querySelectorAll('#conmutador button')) b.setAttribute('aria-pressed', String(b.dataset.cod === cod))
+    for (const el of document.querySelectorAll('[data-es]')) {
+      if (cod === 'es') { el.dataset.gl ??= el.textContent; el.textContent = el.dataset.es }
+      else if (el.dataset.gl != null) el.textContent = el.dataset.gl
+    }
+    for (const el of document.querySelectorAll('[data-letras]')) {
+      if (el.id === 'tarxetaTit') continue
+      escribir(el, el.textContent.trim(), { fonte: 'grenze', fixa: 'fixa' in el.dataset })
+    }
+    for (const p of DATOS.puntos.filter((q) => q.tipo === 'historia')) {
+      const li = document.querySelector(`#listaPuntos button[data-d="${p.d}"] span`)
+      if (li) li.textContent = p.nome[cod]
+    }
+    $('btnPlay').setAttribute('aria-label', voo.voando ? T('Pausar', 'Pausar') : T('Reproducir', 'Reproducir'))
+    $('dTempoEtq').textContent = T('andando · 6:00 min/km correndo', 'andando · 6:00 min/km corriendo')
+    pintarUI(voo)
+  }
+  $('conmutador').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) lingua(b.dataset.cod) })
+
+  // ---------- flight state ----------
+  const voo = new Voo((v) => { pintarUI(v) })
+  window.voo = voo
+  let modoTempo = 'andar', ritmo = 6
+  const fmtRitmo = (r) => `${Math.floor(r)}:${String(Math.round((r % 1) * 60)).padStart(2, '0')}`
+  $('scrub').max = String(FINM)
+  pintarUI(voo)
+
+  // ---------- UI paint ----------
+  let ultimoAnuncio = 0
+  function pintarUI(v) {
+    const e = estado(v.d)
+    escribir($('kmVivo'), num(v.d >= FINM - 5 ? DATOS.ruta.km : v.d / 1000, 1), { fonte: 'grenze', fixa: true })
+    const h = SAIDA * 60 + e.minutos
+    escribir($('horaViva'), `${Math.floor(h / 60)}:${String(Math.floor(h) % 60).padStart(2, '0')}`, { fonte: 'grenze', fixa: true })
+    $('terreoNome').textContent = T(...NOMES_TERREO[e.tramo])
+    $('terreoIcona').innerHTML = P.icon(e.tramo, 22)
+    $('dAlt').textContent = `${num(e.alt)} m`
+    $('dPend').textContent = `${num(e.pendente, 1).replace('-', '−')} %`
+    $('dSobe').textContent = `+${num(e.sobe)} m`
+    $('dFalta').textContent = `+${num(e.porSubir)} m`
+    $('dBaixa').textContent = `−${num(e.baixa)} m`
+    $('dDif').textContent = T('Sen avaliar', 'Sin evaluar')
+    $('dAuga').textContent = e.auga ? `${T('Fonte', 'Fuente')} · ${T('en', 'a')} ${num((e.auga.d - v.d) / 1000, 1)} km` : T('Ningunha ata o final', 'Ninguna hasta el final')
+    // estimated time left in the mode the user chose; running uses minutosCorrendo
+    const restA = Math.max(0, estado(FINM).minutos - e.minutos)
+    const restC = Math.max(0, minutosCorrendo(FINM, ritmo) - minutosCorrendo(v.d, ritmo))
+    const rest = modoTempo === 'andar' ? restA : restC
+    $('dTempo').textContent = `${T('Quedan', 'Quedan')} ${horas(rest)} ${modoTempo === 'andar' ? T('andando', 'andando') : T('correndo', 'corriendo')}`
+    $('dTempoEtq').textContent = modoTempo === 'correr' ? `${fmtRitmo(ritmo)} min/km` : T('ritmo MIDE', 'ritmo MIDE')
+    $('ritmoWrap').hidden = modoTempo !== 'correr'
+    $('scrub').value = String(Math.round(v.d))
+    // the scrub stone sits on the profile line
+    const ySvg = 100 - 8 - ((e.alt - DATOS.ruta.min) / (DATOS.ruta.max - DATOS.ruta.min)) * (100 - 26)
+    const stone = $('pedraScrub')
+    stone.style.left = `calc(${(v.d / FINM * 100).toFixed(2)}% - 13px)`
+    stone.style.top = `calc(${ySvg.toFixed(1)}% - 13px)`
+    $('btnPlay').innerHTML = P.icon(v.voando ? 'pausa' : 'reproducir', 26)
+    $('btnPlay').setAttribute('aria-label', v.voando ? T('Pausar', 'Pausar') : T('Reproducir', 'Reproducir'))
+    for (const p of DATOS.puntos.filter((q) => q.tipo === 'historia')) {
+      const b = document.querySelector(`#listaPuntos button[data-d="${p.d}"]`)
+      if (b) b.classList.toggle('perto', !!e.preto && e.preto.id === p.id)
+    }
+    // history card near the point
+    if (e.preto && !tarxetaPechada) abrirTarxeta(e.preto)
+    else if (!e.preto) pecharTarxeta()
+    // throttled live announcement
+    const agora = performance.now()
+    if (v.voando && agora - ultimoAnuncio > 4000) {
+      ultimoAnuncio = agora
+      $('anuncio').textContent = T(
+        `Quilómetro ${num(v.d / 1000, 1)} de 15,6. ${NOMES_TERREO[e.tramo][0]}. Altitude ${num(e.alt)} metros.`,
+        `Kilómetro ${num(v.d / 1000, 1)} de 15,6. ${NOMES_TERREO[e.tramo][1]}. Altitud ${num(e.alt)} metros.`)
+    }
+  }
+
+  let tarxetaPechada = false
+  function abrirTarxeta(p) {
+    tarxetaPechada = false
+    const t = $('tarxeta')
+    escribir($('tarxetaTit'), p.nome[LING], { fonte: 'grenze' })
+    $('tarxetaTexto').textContent = p.texto[LING]
+    $('tarxetaFonte').innerHTML = `${p.estado} · <a href="${p.fonte.url}" target="_blank" rel="noopener">${p.fonte.nome}</a>`
+    t.classList.add('aberta')
+    t.dataset.id = p.id
+  }
+  function pecharTarxeta() { $('tarxeta').classList.remove('aberta') }
+  $('tarxetaPechar').addEventListener('click', () => { tarxetaPechada = true; pecharTarxeta() })
+  // controls
+  $('btnPlay').addEventListener('click', () => voo.alternar())
+  $('btnReplay').addEventListener('click', () => { voo.ir(0); tarxetaPechada = false; if (!voo.voando) voo.alternar() })
+  document.querySelectorAll('.velocidades button').forEach((b) => b.addEventListener('click', () => {
+    voo.rapidez = Number(b.dataset.v)
+    document.querySelectorAll('.velocidades button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)))
+  }))
+  $('scrub').addEventListener('input', (e) => { tarxetaPechada = false; voo.ir(Number(e.target.value)) })
+  document.querySelectorAll('.modos button').forEach((b) => b.addEventListener('click', () => {
+    modoTempo = b.dataset.m
+    document.querySelectorAll('.modos button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)))
+    pintarUI(voo)
+  }))
+  $('ritmo').addEventListener('input', (e) => { ritmo = Number(e.target.value); $('ritmoVal').textContent = fmtRitmo(ritmo); pintarUI(voo) })
+  $('listaPuntos').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return
+    tarxetaPechada = false; voo.ir(Number(b.dataset.d))
+  })
+  addEventListener('keydown', (e) => {
+    if (e.target.matches('input,button,a,textarea,select')) return
+    if (e.code === 'Space') { e.preventDefault(); voo.alternar() }
+  })
+
+  // ---------- realistic map: the light is that of the clock, so leaving at two the walk ends at sunset ----------
+  const canvas = $('ceo'), PHONE = innerWidth <= 860
+  $('andante').innerHTML = `<i>${P.simbolo(30)}</i>`
+  window.real = await montarReal({
+    canvas, datos: DATOS, movil: PHONE, cor: '#E9BC2E', etiquetas: $('etiquetas'), marca: $('andante'), virxe: malla(MODELOS.virxe),
+    d: () => voo.d, hora: () => SAIDA + estado(voo.d).minutos / 60,
+    camara: perseguir({ canvas, datos: DATOS, d: () => voo.d, voando: () => voo.voando, lente: (preto) => PHONE ? [0, preto ? -0.2 : 0] : [preto ? 0.24 : 200 / innerWidth, 0] }),
+    libre: (x, y, w) => PHONE ? y > 70 && !($('tarxeta').classList.contains('aberta') && y < 300) : x - w / 2 > 410 && !($('tarxeta').classList.contains('aberta') && x - w / 2 < 770 && y < 330),
+    avance: (v) => { $('cargaBarra').value = v },
+    pronto: () => { $('carga').remove(); canvas.classList.add('pronto') },
+    fallo: async () => {
+      canvas.remove(); $('plano').style.display = 'block'
+      try { const ir = await plano($('plano')), vello = voo.pintar; voo.pintar = (v) => { vello(v); const e = estado(v.d); ir(e.x, e.y) }; voo.ir(voo.d); $('carga').remove() } catch { $('carga').textContent = T('Non se puido cargar o mapa.', 'No se pudo cargar el mapa.') }
+    },
+  })
+</script>
+</body>
+</html>

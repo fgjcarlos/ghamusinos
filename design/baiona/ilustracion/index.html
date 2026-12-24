@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghamusinos · ilustración da baía</title>
+<meta name="claude:search" content="An illustration of the bay of Baiona at sunset: islands, boats, a fortress, the village, a hill with a yellow path and an imaginary creature on a rock. One switch shows or hides the headline over the picture. Poster-like, grain-shaded landscape artwork.">
+<style>
+@font-face { font-family: Mona; src: url(mona.woff2) format('woff2'); font-weight: 400 750; font-stretch: 85% 115% }
+* { box-sizing: border-box; margin: 0 }
+body { background: #0C2630; color: #123F4D; font: 500 18px/1.45 Mona, system-ui, sans-serif }
+main { position: relative; max-width: 1225px; margin: 0 auto; container-type: inline-size }
+img { display: block; width: 100%; height: auto }
+#texto { position: absolute; left: 4.6cqw; top: 12.6cqw }
+h1 { font-size: 6.7cqw; line-height: 1; letter-spacing: -.04em; font-weight: 720; font-stretch: 85% }
+h1 span { display: block } h1 span + span { color: #A5432A }
+p { margin-top: 2.4cqw; font-size: max(13px, 1.6cqw); max-width: 21em }
+label { width: fit-content; margin: 16px auto; display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 99px; background: #174550; color: #FBF0D9; font-size: 15px; cursor: pointer }
+input { width: 18px; height: 18px; accent-color: #EDB233 }
+label:focus-within { outline: 3px solid #EDB233; outline-offset: 3px }
+body:has(input:not(:checked)) #texto { display: none }
+</style>
+</head>
+<body>
+<main>
+<img src="ilustracion.webp" width="2450" height="2544" alt="A baía de Baiona ao solpor: as Cíes, barcos, a fortaleza de Monterreal, a vila e o monte co camiño amarelo; un ghamusino mira desde unha rocha con petróglifo.">
+<div id="texto"><h1><span>Saímos á caza</span><span>de ghamusinos.</span></h1><p>Rutas de senderismo e trail en Baiona que podes voar antes de camiñar.</p></div>
+</main>
+<label><input type="checkbox" checked> Ver co titular</label>
+</body>
+</html>

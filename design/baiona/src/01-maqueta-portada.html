@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ghamusinos · Rutas de senderismo e trail en Baiona — Maqueta</title>
+<meta name="description" content="Rutas de senderismo e trail en Baiona que se poden voar antes de camiñalas. Monte e petróglifos, 15,6 km sobre o terreo real.">
+<style>
+  :root{
+    --surface:#E4EDF2; --papel:#FBFDFE; --tinta:#12303B; --tinta70:rgba(18,48,59,.72); --tinta45:rgba(18,48,59,.45);
+    --toxo:#FFD21E; --tellado:#F0683C; --sombra:0 14px 34px rgba(18,48,59,.20);
+    --redondo:ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", Quicksand, Manjari, system-ui, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0}
+  body{font-family:var(--redondo); color:var(--tinta); background:#1c4668}
+  canvas#escena{position:fixed; inset:0; width:100%; height:100vh; display:block; touch-action:pan-y; z-index:0; opacity:0; transition:opacity 1.2s ease-out; cursor:grab}
+  canvas#escena.pronto{opacity:1}
+  .eti.historia{background:var(--toxo)}
+  #carga{position:fixed; left:50%; top:34vh; translate:-50% -50%; z-index:1; display:grid; gap:12px; justify-items:center; font-size:18px; color:#fff}
+  #carga progress{width:210px; height:12px; appearance:none; border:2px solid #fff; border-radius:99px; overflow:hidden; background:transparent}
+  #carga progress::-webkit-progress-bar{background:transparent} #carga progress::-webkit-progress-value{background:var(--toxo); transition:width .3s} #carga progress::-moz-progress-bar{background:var(--toxo)}
+  #etiquetas{position:fixed; inset:0; pointer-events:none; z-index:2; overflow:hidden}
+  .eti{position:absolute; background:var(--papel); border:1.5px solid var(--tinta); border-radius:5px; padding:2px 7px; font-size:11.5px; font-weight:700; white-space:nowrap; box-shadow:2px 3px 0 rgba(18,48,59,.14)}
+  .eti small{font-weight:600; color:var(--tinta70)}
+  .eti::after{content:""; position:absolute; left:50%; bottom:-5px; width:7px; height:7px; background:var(--tinta); border-radius:50%; transform:translateX(-50%)}
+  .eti.cima{background:transparent; border-color:transparent; box-shadow:none; text-shadow:0 1px 0 var(--papel),0 -1px 0 var(--papel),1px 0 0 var(--papel),-1px 0 0 var(--papel)}
+  .eti.cima::after{width:5px; height:5px}
+  .folla{background:var(--papel); border-radius:5px; box-shadow:var(--sombra); position:relative; padding:26px 28px; width:min(476px, 92vw)}
+  .folla::before{content:""; position:absolute; top:-8px; left:50%; width:15px; height:15px; border-radius:50%; background:var(--tellado); border:2px solid var(--tinta); transform:translateX(-50%) rotate(8deg)}
+  button, .btn{font:inherit; min-height:44px; border:2px solid var(--tinta); background:var(--papel); color:var(--tinta); border-radius:9px; cursor:pointer; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:9px; padding:0 20px}
+  button:active, .btn:active{transform:translate(1px,2px)}
+  :is(button,a,input,[tabindex]):focus-visible{outline:3px solid var(--toxo); outline-offset:2px}
+  a{color:var(--tinta)}
+  .oculto{position:absolute!important; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+
+  /* header sits directly on the table: no boxes */
+  #barra{position:fixed; top:0; left:0; right:0; padding:14px 18px; display:flex; gap:14px; align-items:center; z-index:6; pointer-events:none}
+  #barra>*{pointer-events:auto}
+  #marca{display:flex; align-items:center; gap:9px; text-decoration:none; background:var(--papel); border-radius:8px; padding:9px 14px; box-shadow:var(--sombra)}
+  #marca b{font-size:22px; line-height:1}
+  #idiomas{margin-left:auto; display:flex; gap:14px; align-items:center; background:var(--papel); border-radius:8px; padding:0 14px; box-shadow:var(--sombra)}
+  #idiomas a{text-decoration:none; font-weight:800; font-size:15px; padding:10px 2px; border-bottom:3px solid transparent}
+  #idiomas a[aria-current]{border-bottom-color:var(--toxo)}
+  #idiomas a[aria-disabled]{color:var(--tinta45); cursor:default}
+
+  main{position:relative; z-index:3; pointer-events:none}
+  main a, main button{pointer-events:auto}
+  .tela{min-height:100vh; display:flex; align-items:center; padding:110px 5vw 60px; position:relative}
+  .dir-esq{justify-content:flex-start}
+  .dir-dir{justify-content:flex-end}
+  .dir-centro{justify-content:center}
+  #s2 .folla{transform:rotate(-.5deg)} #s3 .folla{transform:rotate(.45deg)} #s4 .folla{transform:rotate(-.4deg)} #s5 .folla{transform:rotate(.5deg)}
+
+  /* hero: white type on the open sea, which the camera keeps along the bottom */
+  #s0{align-items:flex-end; padding-bottom:clamp(36px, 7vh, 80px)}
+  #hero{width:100%; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:20px 5vw; align-items:end; color:#fff; pointer-events:none}
+  #hero>*{pointer-events:auto}
+  #hero h1{grid-row:1 / 3}
+  #hero h1{font-size:clamp(34px, 4.7vw, 92px); line-height:1.0; letter-spacing:-.015em; margin:0}
+  #hero h1, #hero p, #pista{filter:drop-shadow(0 1px 10px rgba(4,30,48,.55))}
+  #hero h1 span{display:block}
+  #hero h1 svg{overflow:visible; display:inline-block; vertical-align:baseline}
+  #hero p.chapeu{font-size:clamp(16px, 1.35vw, 20px); line-height:1.5; font-weight:600; max-width:30em; margin-bottom:0}
+  #hero .accoes{display:flex; gap:16px; flex-wrap:wrap; align-items:center}
+  #voar{background:var(--toxo); font-size:19px; padding:0 26px; min-height:56px}
+  #pista{font-size:13.5px; color:#fff; font-weight:700}
+
+  h2.tit{font-size:clamp(27px, 2.5vw, 40px); line-height:1.04; margin-bottom:4px; letter-spacing:-.01em}
+  h2.tit svg{overflow:visible}
+  .sub{color:var(--tinta70); font-size:14.5px; font-weight:700; margin-bottom:6px}
+  /* figures: one typographic line, numbers ≥ 44 px, no boxes */
+  .stats{display:flex; flex-wrap:wrap; gap:14px 26px; margin:16px 0 6px; align-items:baseline}
+  .stat b{display:block; font-size:46px; line-height:1; font-variant-numeric:tabular-nums}
+  .stat b svg{overflow:visible}
+  .stat > span{font-size:12px; font-weight:800; color:var(--tinta70)}
+  #perfilCasa{width:100%; height:auto; display:block; margin-top:10px}
+  .chip{display:inline-block; font-size:11.5px; font-weight:800; border:2px solid var(--tinta); border-radius:999px; padding:2px 10px; background:var(--toxo)}
+  .chip.gris{background:var(--papel)}
+  .aviso{font-size:12px; color:var(--tinta70); line-height:1.5; margin-top:12px}
+  .fonteLi{font-size:13px; margin-top:10px; color:var(--tinta70)}
+  .fonteLi a{font-weight:800}
+  .estadoChip{font-weight:800; font-size:12px; color:var(--tinta70)}
+
+  #listaPrep{list-style:none; margin:14px 0 4px; display:grid; gap:9px}
+  #listaPrep li{display:flex; align-items:center; gap:10px; border-bottom:2px dashed var(--tinta45); padding:6px 2px 9px; font-weight:800; font-size:16px}
+  #listaPrep li .chip{margin-left:auto}
+
+    #ghaGran{height:min(26vh, 230px); width:auto; display:block; margin:0 0 14px}
+  #s6 h2{font-size:clamp(28px, 2.9vw, 42px); line-height:1.02; margin-bottom:10px}
+  #s6 h2 svg{overflow:visible}
+  #s6 p{font-size:17px; font-weight:600; color:var(--tinta70); margin-bottom:18px}
+  #contados{font-size:14px; font-weight:800; padding:6px 0; display:inline-block; margin-bottom:14px}
+
+  footer{position:relative; z-index:3; pointer-events:auto; background:var(--tinta); color:#DCE9EF; padding:26px 5vw 34px; font-size:13px; line-height:1.6}
+  footer b{color:#fff}
+  footer .pe{display:flex; gap:18px; flex-wrap:wrap; align-items:center; justify-content:space-between}
+
+  #sen-gl{position:fixed; inset:0; z-index:1; display:none; pointer-events:none}
+  #sen-gl div{position:absolute; left:50%; top:50%; min-width:100vw; width:max(100vw, 90vh); translate:-50% -34%; filter:brightness(.55)}
+
+  @media (max-width:700px){
+    canvas#escena{touch-action:pan-y} /* up and down scrolls the page, sideways turns the model */
+    .tela{min-height:auto; padding:22px 5vw}
+    #s0{min-height:100svh; padding-bottom:26px}
+    #hero{grid-template-columns:minmax(0,1fr); gap:14px}
+    #hero h1{font-size:clamp(30px, 10vw, 62px); grid-row:auto}
+    #hero p.chapeu{font-size:15.5px}
+    .dir-esq, .dir-dir{justify-content:center}
+    /* every sheet leaves the hill in view above it */
+    #s1, #s2, #s3, #s4, #s5, #s6{padding-top:52vh}
+    #s6 .folla{width:92vw}
+    #barra{padding:10px 10px}
+    #marca b{font-size:16px}
+    #marca{gap:6px; padding:9px 10px}
+    #idiomas{gap:9px; padding:0 9px}
+    #idiomas a{font-size:12.5px; padding:12px 1px}
+    .stat b{font-size:44px}
+  }
+  @media (max-width:380px){ #marca b{font-size:14px} #idiomas a{font-size:11.5px} }
+</style>
+</head>
+<body>
+<canvas id="escena" tabindex="0" role="application"
+  aria-label="Vista aérea en 3D de Baiona. Usa as frechas para xirar arredor, máis e menos para achegarte."
+  aria-describedby="axudaOrbita"></canvas>
+<p id="axudaOrbita" class="oculto">Frechas esquerda e dereita xiran a vista; arriba e abaixo inclínana; máis e menos achegan; Inicio devolve a vista.</p>
+<div id="etiquetas" aria-hidden="true"></div>
+<div id="sen-gl" aria-hidden="true"><div></div></div>
+<div id="carga" role="status"><b>Erguendo o monte…</b><progress id="cargaBarra" max="1" value="0"></progress></div>
+
+<header id="barra">
+  <a id="marca" href="#s0"><svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><!-- head profile path: SIMBOLO from kit/cartel.js (Direction C), copied with credit --><path fill="#F0683C" fill-rule="evenodd" d="M9.2 2.6C7.6 5 7.4 8.6 8.6 11.4C7.2 12.6 6.4 14.4 6.5 16.2C6.7 19.6 9.6 21.8 13.2 21.8C16 21.8 18.2 20.6 19.2 18.6C21 18.8 22.6 18 23.2 16.6C22.4 15.2 20.8 14.6 19.4 15C19 13 17.6 11.6 15.8 11C16.8 8 16.6 4.6 15.2 2.4C13 3.4 11.8 6.6 11.9 10.2C11.2 10.1 10.5 10.2 9.9 10.4C10.3 7.4 10.2 4.6 9.2 2.6Z M15.6 14.6A1.1 1.1 0 1 0 15.6 16.8A1.1 1.1 0 1 0 15.6 14.6Z"/></svg><b data-letras="anybody">ghamusinos</b></a>
+  <nav id="idiomas" aria-label="Idioma">
+    <a href="#" aria-current="page">Galego</a>
+    <a href="#" aria-disabled="true" title="Castellano en preparación">Castellano</a>
+  </nav>
+</header>
+
+<main>
+  <section class="tela" id="s0" aria-label="Presentación">
+    <div id="hero">
+      <h1><span data-letras="anybody">Saímos á</span><span data-letras="anybody">caza de</span><span data-letras="anybody">ghamusinos.</span></h1>
+      <p class="chapeu">Rutas de senderismo e trail en Baiona que se poden voar antes de camiñalas. O que ves é Baiona de verdade: o relevo, a foto aérea e cada casa no seu sitio.</p>
+      <div class="accoes">
+        <a id="voar" class="btn" href="02-maqueta-voo.html">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14c4-1 6-4 8-8 1 4 3 7 10 8-4 1-6 3-7 6-1-3-4-5-11-6Z"/></svg>
+          Voar a ruta
+        </a>
+        <span id="pista">Arrastra para mirar arredor</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="tela dir-dir" id="s1" aria-label="A ruta Monte e petróglifos">
+    <div class="folla">
+      <span class="chip">Trazado provisional</span>
+      <h2 class="tit" data-letras="anybody">Monte e petróglifos</h2>
+      <p class="sub">Circular desde Baiona · sendeiro, pista, urbano e escaleiras</p>
+      <div class="stats">
+        <div class="stat"><b data-letras="anybody" data-fixa>15,6</b><span>km de ruta</span></div>
+        <div class="stat"><b data-letras="anybody" data-fixa>731</b><span>metros de suba</span></div>
+        <div class="stat"><b data-letras="anybody" data-fixa>4-524</b><span>altitude, m</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b data-letras="anybody" data-fixa>5 h 26</b><span>andando</span></div>
+        <div class="stat"><b data-letras="anybody" data-fixa>1 h 57</b><span>correndo a 6:00 min/km</span></div>
+        <div class="stat"><b style="font-size:26px; line-height:1.35">Sen avaliar</b><span>dificultade técnica</span></div>
+      </div>
+      <svg id="perfilCasa" viewBox="0 0 380 120" role="img" aria-label="Perfil real da ruta, con bandas de altitude e tipos de terreo"></svg>
+      <p class="aviso">Calculado sobre camiños de OpenStreetMap, sen comprobar no monte. Non o uses para orientarte.</p>
+    </div>
+  </section>
+
+  <section class="tela dir-esq" id="s2" aria-label="Virxe da Rocha">
+    <div class="folla">
+      <h2 class="tit" data-letras="anybody">Virxe da Rocha</h2>
+      <p id="txt-virxe"></p>
+      <p class="fonteLi">Fonte: <a id="f-virxe" href="#" rel="noopener"></a> · <span class="estadoChip" id="e-virxe"></span></p>
+    </div>
+  </section>
+  <section class="tela dir-dir" id="s3" aria-label="Outeiro dos Lameiros">
+    <div class="folla">
+      <h2 class="tit" data-letras="anybody">Outeiro dos Lameiros</h2>
+      <p id="txt-outeiro"></p>
+      <p class="fonteLi">Fonte: <a id="f-outeiro" href="#" rel="noopener"></a> · <span class="estadoChip" id="e-outeiro"></span></p>
+    </div>
+  </section>
+  <section class="tela dir-esq" id="s4" aria-label="Cruceiro da Santísima Trindade">
+    <div class="folla">
+      <h2 class="tit" data-letras="anybody">Cruceiro da Trindade</h2>
+      <p id="txt-cruceiro"></p>
+      <p class="fonteLi">Fonte: <a id="f-cruceiro" href="#" rel="noopener"></a> · <span class="estadoChip" id="e-cruceiro"></span></p>
+    </div>
+  </section>
+
+  <section class="tela dir-dir" id="s5" aria-label="Rutas en preparación">
+    <div class="folla">
+      <h2 class="tit" data-letras="anybody">Aínda por voar</h2>
+      <p class="sub">Catro rutas máis agardan turno: sen datos aínda, só o nome e as ganas.</p>
+      <ul id="listaPrep">
+        <li>Paseo do Monte Boi <span class="chip gris">En preparación</span></li>
+        <li>Virxe da Rocha <span class="chip gris">En preparación</span></li>
+        <li>Baredo e Silleiro <span class="chip gris">En preparación</span></li>
+        <li>Groba e Mougás <span class="chip gris">En preparación</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="tela dir-esq" id="s6" aria-label="Peche">
+    <div class="folla">
+      <canvas id="ghaGran" role="img" aria-label="Un ghamusino gravado, con orellas grandes e rabo longo, mirando de reollo"></canvas>
+      <h2 data-letras="anybody">Aínda non viu ninguén un.</h2>
+      <p>Por iso hai que volver. O mapa queda aquí; o monte está alá fóra.</p>
+      <span id="contados">Ghamusinos vistos: 0</span><br>
+      <a class="btn" href="02-maqueta-voo.html" style="background:var(--toxo); font-size:18px; padding:0 24px; min-height:54px">Voar a ruta</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="pe">
+    <span><b>ghamusinos</b> · Baiona · feito con datos abertos e moitas costas</span>
+    <span>Terreo: Mapterhorn · Camiños: © OpenStreetMap · Ortofoto: PNOA 2023 CC-BY 4.0 scne.es · Alturas: Xunta de Galicia · Edificios: Catastro</span>
+  </div>
+</footer>
+
+<!-- kit: datos ruta gl modelos gravado letras-anybody letras -->
+<script type="module">
+import { montarReal, orbita, plano } from './mapa/escena-real.js'
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches
+const PHONE = matchMedia('(max-width:700px)').matches
+const $ = (id) => document.getElementById(id)
+
+/* head path: SIMBOLO of kit/cartel.js */
+const GHA_HEAD = (s) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path fill="#F0683C" fill-rule="evenodd" d="M9.2 2.6C7.6 5 7.4 8.6 8.6 11.4C7.2 12.6 6.4 14.4 6.5 16.2C6.7 19.6 9.6 21.8 13.2 21.8C16 21.8 18.2 20.6 19.2 18.6C21 18.8 22.6 18 23.2 16.6C22.4 15.2 20.8 14.6 19.4 15C19 13 17.6 11.6 15.8 11C16.8 8 16.6 4.6 15.2 2.4C13 3.4 11.8 6.6 11.9 10.2C11.2 10.1 10.5 10.2 9.9 10.4C10.3 7.4 10.2 4.6 9.2 2.6Z M15.6 14.6A1.1 1.1 0 1 0 15.6 16.8A1.1 1.1 0 1 0 15.6 14.6Z"/></svg>`
+document.querySelectorAll('[data-head]').forEach((el) => { el.innerHTML = GHA_HEAD(el.dataset.head); el.style.display = 'inline-flex' })
+
+const canvas = $('escena')
+
+/* content */
+for (const p of DATOS.puntos.filter((q) => q.tipo === 'historia')) {
+  const id = p.id === 'virxe-da-rocha' ? 'virxe' : p.id === 'outeiro-dos-lameiros' ? 'outeiro' : 'cruceiro'
+  $('txt-' + id).textContent = p.texto.gl
+  const f = $('f-' + id); f.href = p.fonte.url; f.textContent = p.fonte.nome
+  $('e-' + id).textContent = p.estado
+}
+
+/* profile */
+;(function () {
+  const LI = DATOS.ruta.liña, S = 20, W = 380
+  const CORES_ALT = [[0, [214, 200, 160]], [40, [138, 158, 92]], [160, [82, 120, 66]], [330, [92, 104, 66]], [440, [150, 124, 92]], [560, [184, 164, 136]]]
+  const corAltura = (a) => {
+    const i = Math.max(1, CORES_ALT.findIndex((c) => c[0] > a)), [p, q] = [CORES_ALT[i - 1], CORES_ALT[i]], t = (a - p[0]) / (q[0] - p[0])
+    return `rgb(${p[1].map((v, k) => Math.round(v + (q[1][k] - v) * t))})`
+  }
+  const pv = $('perfilCasa'), PH = 120, padB = 22, maxY2 = 560, FINm = (LI.length - 1) * DATOS.ruta.paso
+  const px = (dd) => (dd / FINm) * W
+  const py = (a) => PH - padB - (a / maxY2) * (PH - padB - 8)
+  let dp = `M0 ${PH - padB}`
+  for (let i = 0; i < LI.length; i += 2) dp += ` L${px(i * DATOS.ruta.paso).toFixed(1)} ${py(LI[i][2]).toFixed(1)}`
+  dp += ` L${W} ${PH - padB} Z`
+  let bandas = ''
+  for (let a = 0; a < maxY2; a += S) {
+    const y1 = py(Math.min(a + S, maxY2)), y0 = py(a)
+    bandas += `<rect x="0" y="${y1.toFixed(1)}" width="${W}" height="${(y0 - y1).toFixed(1)}" fill="${corAltura(a)}"/>`
+  }
+  const cores = { sendeiro: '#4E9A3F', pista: '#B98A4E', urbano: '#8E9AA5', escaleiras: '#F0683C' }
+  let tipos = '', ata = 0
+  for (const t of DATOS.tramos) { tipos += `<rect x="${px(ata).toFixed(1)}" y="${PH - 14}" width="${(px(t.ata) - px(ata)).toFixed(1)}" height="9" fill="${cores[t.tipo]}"><title>${t.tipo}</title></rect>`; ata = t.ata }
+  pv.innerHTML = `<defs><clipPath id="cpc"><path d="${dp}"/></clipPath></defs><g clip-path="url(#cpc)">${bandas}</g><path d="${dp}" fill="none" stroke="#12303B" stroke-width="2.4"/>${tipos}`
+})()
+
+
+/* closing ghamusino */
+{
+  const c = $('ghaGran'), g = gravado(Object.values(GHAMUSINO).flat(), { alto: 230, xiro: 0.5, picado: 0.12, tintas: { '*': ['#F58A63', '#F0683C', '#B9431F'], tinta: ['#2B5361', '#12303B', '#0B1F27'], claro: ['#FFFFFF', '#F6E3CF', '#D9BFA3'] } })
+  c.width = g.tela.width; c.height = g.tela.height
+  c.getContext('2d').drawImage(g.tela, 0, 0)
+}
+
+/* one camera per section: [target, heading, pitch, distance, hour, side the sheet leaves free] */
+const lugar = (id) => { const p = DATOS.puntos.find((q) => q.id === id); return [p.x, p.y] }
+const VISTAS = [
+  { xy: [0.5, 0.36], alto: 60, rumbo: 166, picado: 13, dist: 4300, hora: 17.2, lado: 0, sobe: 0.13 }, // over the bay, the town and the Groba behind
+  { xy: [0.53, 0.52], alto: 160, rumbo: 176, picado: 47, dist: 7600, hora: 16, lado: -1 },
+  { xy: lugar('virxe-da-rocha'), alto: 8, rumbo: 300, picado: 17, dist: 150, hora: 17.5, lado: 1 },
+  { xy: lugar('outeiro-dos-lameiros'), alto: 6, rumbo: 10, picado: 24, dist: 330, hora: 11, lado: -1 },
+  { xy: lugar('santisima-trindade'), alto: 4, rumbo: 330, picado: 26, dist: 210, hora: 12, lado: 1 },
+  { xy: [0.42, 0.45], alto: 200, rumbo: 235, picado: 17, dist: 5200, hora: 18.2, lado: -1 },
+  { xy: [0.62, 0.5], alto: 160, rumbo: 338, picado: 15, dist: 5600, hora: 19.25, lado: 1 }, // sunset over the bay
+]
+const SECCIONS = [...document.querySelectorAll('main .tela')]
+const suave = (x) => x * x * (3 - 2 * x), mix = (a, b, t) => a + (b - a) * t
+/** Section under the reader as a decimal index: 2.4 is 40 % of the way from the third to the fourth. */
+function onde() {
+  const c = SECCIONS.map((e, i) => { const f = PHONE && i ? e.firstElementChild : e, r = f.getBoundingClientRect(); return r.top + (PHONE && i ? innerHeight * 0.1 : r.height / 2) }), y = innerHeight * (PHONE ? 0.62 : 0.5)
+  if (y <= c[0]) return 0
+  let i = 0
+  while (i < c.length - 2 && y > c[i + 1]) i++
+  return i + Math.min(1, Math.max(0, (y - c[i]) / (c[i + 1] - c[i])))
+}
+const user = { rumbo: 0, picado: 0, zoom: 1, vel: 0 }
+{
+  let id = null, px = 0, py = 0
+  canvas.addEventListener('pointerdown', (e) => { id = e.pointerId; px = e.clientX; py = e.clientY; canvas.setPointerCapture(id) })
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== id) return
+    user.vel = -(e.clientX - px) * 0.2; user.rumbo += user.vel
+    if (!PHONE) user.picado = Math.min(Math.max(user.picado + (e.clientY - py) * 0.12, -10), 40)
+    px = e.clientX; py = e.clientY
+  })
+  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => (id = null))
+  canvas.addEventListener('wheel', (e) => { if (!e.ctrlKey) return /* the wheel scrolls the page */; e.preventDefault(); user.zoom = Math.min(Math.max(user.zoom * Math.exp(e.deltaY * 0.004), 0.5), 2.2) }, { passive: false })
+  canvas.addEventListener('keydown', (e) => {
+    const f = { ArrowLeft: () => (user.rumbo -= 5), ArrowRight: () => (user.rumbo += 5), ArrowUp: () => (user.picado = Math.min(user.picado + 4, 40)), ArrowDown: () => (user.picado = Math.max(user.picado - 4, -10)), '+': () => (user.zoom = Math.max(user.zoom * 0.88, 0.5)), '-': () => (user.zoom = Math.min(user.zoom * 1.14, 2.2)), Home: () => Object.assign(user, { rumbo: 0, picado: 0, zoom: 1 }) }[e.key]
+    if (f) { e.preventDefault(); f() }
+  })
+}
+let s = onde(), hora = VISTAS[0].hora, debuxo = 0, xiro = 0
+window.real = await montarReal({
+  canvas, datos: DATOS, movil: PHONE, etiquetas: $('etiquetas'), virxe: malla(MODELOS.virxe),
+  hora: () => hora, feito: () => debuxo * FIN,
+  camara(real, t, dt) {
+    s = REDUCED ? Math.round(onde()) : mix(s, onde(), 1 - Math.exp(-dt / 0.22))
+    const i = Math.min(Math.floor(s), VISTAS.length - 2), f = suave(s - i), A = VISTAS[i], B = VISTAS[i + 1]
+    const alvo = (v) => { const [x, z] = real.local(...v.xy); return [x, Math.max(real.chan(x, z), 0) + v.alto, z] }
+    const a = alvo(A), b = alvo(B), p = a.map((v, k) => mix(v, b[k], f))
+    hora = mix(A.hora, B.hora, f)
+    user.rumbo += user.vel *= 0.9
+    if (Math.abs(user.vel) < 0.01) user.vel = 0
+    if (!REDUCED) { xiro += dt * 0.35 * (s < 0.5 ? 1 : 0); debuxo = Math.min(1, Math.max(0, (t - 1) / 3.2)) } else debuxo = 1
+    const vir = ((B.rumbo - A.rumbo + 540) % 360) - 180
+    // Between two close-ups the camera climbs, so it never ploughs through the hill.
+    const dist = Math.exp(mix(Math.log(A.dist), Math.log(B.dist), f)) * (1 + 7 * Math.min(1, Math.hypot(a[0] - b[0], a[2] - b[2]) / Math.max(A.dist, B.dist) / 6) * Math.sin(f * Math.PI)) * (PHONE ? 1.35 : 1) * user.zoom
+    const lado = mix(A.lado, B.lado, f)
+    return { cam: orbita(p, A.rumbo + vir * f + user.rumbo + Math.sin(xiro * 0.12) * 9, Math.max(mix(A.picado, B.picado, f) + user.picado, 5), dist), alvo: p, lente: PHONE ? [0, mix(i ? 0.24 : 0.12, 0.24, f)] : [0.2 * lado, mix(A.sobe ?? 0, B.sobe ?? 0, f)] }
+  },
+  libre(x, y, w) {
+    if (y < 80) return false
+    if (PHONE) return y < innerHeight * 0.5
+    const k = Math.round(s)
+    return k === 0 ? y < innerHeight * 0.6 : VISTAS[k].lado > 0 ? x - w / 2 > 560 : x + w / 2 < innerWidth - 560
+  },
+  avance: (v) => { $('cargaBarra').value = v },
+  pronto: () => { $('carga').remove(); canvas.classList.add('pronto') },
+  fallo: async () => {
+    canvas.remove(); $('pista').hidden = true; $('sen-gl').style.display = 'block'
+    try { await plano($('sen-gl').firstElementChild) } catch { /* the page reads the same on the plain sea colour */ }
+    $('carga').remove()
+  },
+})
+</script>
+</body>
+</html>

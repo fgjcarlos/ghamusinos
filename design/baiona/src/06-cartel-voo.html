@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monte e petróglifos · Voo en 3D · ghamusinos</title>
+<meta name="description" content="Voa a ruta Monte e petróglifos de Baiona sobre o relevo e a foto reais: 15,6 km e 731 m de subida.">
+<meta name="theme-color" content="#161C1A">
+<link rel="icon" href="/* icona */">
+<style>
+/* letra */
+@view-transition { navigation: auto }
+:root { --pedra: #F0F1EC; --tinta: #202722; --granito: #232C29; --noite: #161C1A; --toxo: #E3B431; --barro: #A9573A; --claro: rgba(240,241,236,.72); --fina: rgba(240,241,236,.16); --saida: cubic-bezier(.16, 1, .3, 1); --b: clamp(12px, 1.7vw, 26px) }
+* { box-sizing: border-box; margin: 0 }
+html, body { height: 100% }
+body { font: 500 16px/1.4 Archivo, system-ui, sans-serif; color: var(--pedra); background: linear-gradient(#A9BDBE, #D9DDD0 45%, #55686B 46%, #22302F); overflow: hidden }
+button, input { font: inherit; color: inherit }
+button { border: 0; background: none; cursor: pointer }
+a { color: inherit }
+:focus-visible { outline: 3px solid var(--toxo); outline-offset: 3px; border-radius: 10px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+#escena { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; opacity: 0; transition: opacity 1.4s ease-out }
+#escena:active { cursor: grabbing }
+#escena.pronto { opacity: 1 }
+#veo { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(rgba(16,24,22,.5), transparent 17%, transparent 62%, rgba(16,24,22,.55)); opacity: 0; transition: opacity 1.4s }
+#veo.pronto { opacity: 1 }
+#plano { position: fixed; display: none; left: 50%; top: 42%; translate: -50% -50%; height: 70vh; border-radius: 24px; overflow: hidden }
+
+/* what the map says */
+#etiquetas { position: fixed; inset: 0; overflow: hidden; pointer-events: none }
+.eti { position: absolute; left: 0; top: 0; font-weight: 600; font-size: 14px; letter-spacing: -.01em; white-space: nowrap; padding-bottom: 14px; text-shadow: 0 0 3px rgba(12,18,16,.9), 0 1px 14px rgba(12,18,16,.9) }
+.eti::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1.5px; height: 12px; background: var(--pedra) }
+.eti small { font-weight: 500; font-size: 13px }
+.eti.historia { background: var(--toxo); color: var(--tinta); text-shadow: none; padding: 6px 13px 7px; border-radius: 99px; margin-top: -12px }
+.eti.historia::after { bottom: -12px; background: var(--toxo) }
+#andante { position: absolute; left: 0; top: 0; width: 0; height: 0 }
+#andante i { position: absolute; left: -23px; top: -62px; width: 46px; height: 46px; border-radius: 50%; background: var(--toxo); display: grid; place-items: center; box-shadow: 0 8px 22px rgba(10,16,14,.45) }
+#andante i::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 16px; background: var(--toxo); translate: -50% 0 }
+#andante svg { width: 34px; height: 34px }
+#andante::before { content: ""; position: absolute; left: -13px; top: -7px; width: 26px; height: 14px; border-radius: 50%; border: 2px solid var(--toxo); animation: onda 2.4s var(--saida) infinite }
+@keyframes onda { from { transform: scale(.3); opacity: 1 } to { transform: scale(1.9); opacity: 0 } }
+
+/* top */
+#cima { position: fixed; inset: max(var(--b), env(safe-area-inset-top)) var(--b) auto; z-index: 5; display: flex; align-items: center; gap: 14px; pointer-events: none }
+#cima > * { pointer-events: auto }
+.redondo { width: 48px; height: 48px; flex: none; border-radius: 50%; background: rgba(22,28,26,.86); display: grid; place-items: center; transition: background .3s, scale .4s var(--saida) }
+.redondo:hover { background: var(--noite); scale: 1.06 }
+.redondo svg { width: 20px; height: 20px }
+#cima h1 { font-size: clamp(18px, 1.5vw, 23px); font-weight: 650; font-stretch: 78%; letter-spacing: -.012em; line-height: 1.12; text-shadow: 0 1px 16px rgba(12,18,16,.7) }
+#cima h1 small { display: block; font-size: 14px; font-weight: 500; font-stretch: 100%; letter-spacing: 0; color: var(--pedra) }
+#lingua { margin-left: auto; display: flex; background: rgba(22,28,26,.86); border-radius: 99px; padding: 2px }
+#lingua button { width: 46px; height: 44px; font-weight: 600; font-size: 14px; color: var(--claro); border-radius: 99px }
+#lingua button[aria-pressed=true] { color: var(--toxo) }
+#forma { position: fixed; z-index: 4; right: calc(var(--b) + 4px); top: calc(var(--b) + 72px); width: 92px; height: 116px; overflow: visible; filter: drop-shadow(0 1px 6px rgba(12,18,16,.75)); pointer-events: none }
+
+/* the story of a place */
+#tarxeta { position: fixed; z-index: 6; left: var(--b); bottom: calc(var(--alto, 170px) + var(--b) * 2); width: min(392px, calc(100vw - var(--b) * 2)); background: var(--pedra); color: var(--tinta); border-radius: 24px; overflow: hidden; visibility: hidden; opacity: 0; transform: translateY(24px) scale(.97); transform-origin: 0 100%; transition: opacity .35s, transform .7s var(--saida), visibility 0s .35s }
+#tarxeta.aberta { visibility: visible; opacity: 1; transform: none; transition-delay: 0s }
+#tarxeta canvas { display: block; width: 100%; height: 178px }
+#tarxeta div { padding: 20px 24px 22px }
+#tarxeta h2 { font-size: 27px; font-weight: 700; font-stretch: 78%; letter-spacing: -.012em; line-height: 1.04; margin-bottom: 9px }
+#tarxeta p { font-weight: 450; line-height: 1.48 }
+#tarxeta .fonte { margin-top: 11px; font-size: 14px; color: rgba(32,39,34,.74) }
+#tarxeta .fonte a { color: var(--tinta); font-weight: 600; text-underline-offset: 3px }
+#pechar { position: absolute; right: 12px; top: 12px; width: 44px; height: 44px; color: var(--pedra) }
+
+/* one instrument */
+#panel { position: fixed; z-index: 7; inset: auto var(--b) max(var(--b), env(safe-area-inset-bottom)); max-width: 1320px; margin: auto; background: var(--noite); border-radius: 28px; padding: 16px 24px 16px 16px; box-shadow: 0 24px 60px rgba(10,16,14,.38); transition: opacity .8s .3s, transform 1s .3s var(--saida) }
+body.carga #panel { opacity: 0; transform: translateY(40px) }
+#fila { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: clamp(14px, 2vw, 32px) }
+#play { width: 84px; height: 84px; border-radius: 50%; background: var(--toxo); color: var(--tinta); display: grid; place-items: center; transition: scale .5s var(--saida) }
+#play:hover { scale: 1.05 }
+#play:active { scale: .96 }
+#play svg { width: 32px; height: 32px }
+#onde { min-width: 172px }
+#km { font-size: clamp(48px, 4.5vw, 68px); font-weight: 700; letter-spacing: -.02em; line-height: .92; white-space: nowrap; font-stretch: 78% }
+#km small { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--claro); margin-left: 7px }
+#chan { display: flex; align-items: center; gap: 9px; margin-top: 7px; color: var(--claro) }
+#chan i { width: 20px; height: 5px; border-radius: 9px; transition: background .4s }
+#perfil { position: relative; height: 84px }
+#perfil svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+#perfil input { position: absolute; inset: -4px 0; width: 100%; height: calc(100% + 8px); margin: 0; opacity: 0; cursor: ew-resize; touch-action: none }
+#perfil:has(input:focus-visible) { outline: 3px solid var(--toxo); outline-offset: 6px; border-radius: 8px }
+#bola { position: absolute; left: 0; top: 0; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: var(--pedra); border: 5px solid var(--toxo); pointer-events: none; will-change: transform; z-index: 3 }
+.fito { position: absolute; width: 44px; height: 44px; margin: -22px; padding: 0; display: grid; place-items: center; border-radius: 50%; z-index: 2 }
+.fito::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--noite); border: 2.5px solid var(--pedra); transition: scale .4s var(--saida) }
+.fito:hover::before { scale: 1.5 }
+#lado { display: flex; align-items: center; gap: clamp(12px, 1.6vw, 26px) }
+#rapido { display: grid; grid-template-columns: auto auto; gap: 2px 20px; align-items: baseline; text-align: right }
+#rapido b { font-weight: 650; font-size: 25px; letter-spacing: -.01em; white-space: nowrap }
+#rapido span { font-size: 14px; color: var(--claro) }
+#botons { display: grid; gap: 6px }
+.pastilla { min-width: 52px; height: 44px; padding: 0 13px; border-radius: 99px; background: rgba(240,241,236,.1); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background .3s }
+.pastilla:hover { background: rgba(240,241,236,.19) }
+.pastilla svg { width: 17px; height: 17px; transition: rotate .6s var(--saida) }
+[aria-expanded=true] svg { rotate: 180deg }
+#mais { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--saida) }
+#mais.aberto { grid-template-rows: 1fr }
+#mais > div { overflow: hidden; visibility: hidden; transition: visibility .6s }
+#mais.aberto > div { visibility: visible }
+#mais dl { display: grid; grid-template-columns: repeat(8, auto); justify-content: space-between; gap: 18px 24px; padding: 20px 8px 4px; margin-top: 16px; border-top: 1px solid var(--fina) }
+dt { font-size: 14px; color: var(--claro) }
+dd { font-size: 21px; font-weight: 600; letter-spacing: -.01em; margin: 1px 0 0; white-space: nowrap }
+#tempo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; padding: 16px 8px 2px }
+.par { display: flex; background: rgba(240,241,236,.09); border-radius: 99px; padding: 3px }
+.par button { min-height: 44px; padding: 0 18px; border-radius: 99px; font-weight: 600; transition: background .3s, color .3s }
+.par button[aria-pressed=true] { background: var(--pedra); color: var(--tinta) }
+#ritmoCaixa { display: flex; align-items: center; gap: 12px }
+#ritmoCaixa[hidden] { display: none }
+#ritmo { accent-color: var(--toxo); width: 150px; height: 44px }
+#creditos { flex: 1 1 380px; font-size: 13px; line-height: 1.45; color: var(--claro); font-weight: 450 }
+#creditos b { color: var(--toxo); font-weight: 600 }
+
+/* arrival */
+#carga { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 26px; color: var(--tinta); background: linear-gradient(#A9BDBE, #D9DDD0 46%, #F1E3B8 72%); transition: opacity .9s, visibility 0s .9s }
+#carga.fora { opacity: 0; visibility: hidden }
+#carga b { font-size: clamp(30px, 4vw, 60px); font-weight: 700; font-stretch: 78%; letter-spacing: -.012em }
+#carga svg { width: min(74vw, 620px); height: 110px; overflow: visible }
+
+@media (max-width: 1080px) { #rapido { display: none } #mais dl { grid-template-columns: repeat(4, auto) } }
+@media (max-width: 760px) {
+  #panel { inset: auto 0 0; border-radius: 26px 26px 0 0; padding: 16px 18px max(14px, env(safe-area-inset-bottom)); max-height: 74svh; overflow-y: auto; overscroll-behavior: contain }
+  #fila { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px 14px }
+  #play { width: 66px; height: 66px }
+  #play svg { width: 26px; height: 26px }
+  #km { font-size: 44px }
+  #onde { min-width: 0 }
+  #chan { margin-top: 4px }
+  #perfil { grid-column: 1 / -1; grid-row: 2; height: 66px }
+  #botons { grid-auto-flow: column }
+  #mais dl { grid-template-columns: 1fr 1fr 1fr }
+  dd { font-size: 19px }
+  #forma { width: 58px; height: 74px; right: 18px; top: 82px }
+  #tarxeta { left: 10px; right: 10px; width: auto; bottom: calc(var(--alto, 190px) + 10px); border-radius: 20px }
+  #tarxeta canvas { display: none }
+  #tarxeta div { padding: 16px 18px 17px }
+  #tarxeta h2 { font-size: 22px; padding-right: 44px }
+  #tarxeta p { font-size: 15px; line-height: 1.42 }
+  #pechar { background: none; color: var(--tinta); right: 6px; top: 6px }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important } }
+</style>
+</head>
+<body class="carga">
+<canvas id="escena" role="img" aria-label="Voo en 3D sobre o monte real de Baiona. Arrastra para mirar arredor."></canvas>
+<div id="plano" aria-hidden="true"></div>
+<div id="veo"></div>
+<div id="etiquetas" aria-hidden="true"><div id="andante" style="display:none"><i><!-- simbolo --></i></div></div>
+
+<header id="cima">
+  <a class="redondo" href="07-cartel-ilustrado.html" aria-label="Volver á portada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+  <h1><span data-es="Monte y petroglifos">Monte e petróglifos</span><small data-es="Baiona · trazado provisional">Baiona · trazado provisional</small></h1>
+  <div id="lingua" role="group" aria-label="Idioma"><button data-l="gl" lang="gl" aria-pressed="true" aria-label="Galego">GL</button><button data-l="es" lang="es" aria-pressed="false" aria-label="Castellano">ES</button></div>
+</header>
+<svg id="forma" viewBox="0 0 92 116" aria-hidden="true"></svg>
+
+<section id="tarxeta" aria-live="polite">
+  <canvas width="784" height="356" aria-hidden="true"></canvas>
+  <button id="pechar" class="redondo" aria-label="Pechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div><h2 id="tNome"></h2><p id="tTexto"></p><p class="fonte"><span id="tEstado"></span> · <a id="tFonte" href="#" rel="noopener"></a></p></div>
+</section>
+
+<section id="panel" aria-label="Controis e datos do voo">
+  <div id="fila">
+    <button id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d=""/></svg></button>
+    <div id="onde"><div id="km"><span id="kmN">0,0</span><small>/ 15,6 km</small></div><div id="chan"><i></i><span></span></div></div>
+    <div id="perfil"><svg viewBox="0 0 1000 84" preserveAspectRatio="none" aria-hidden="true"></svg><input id="scrub" type="range" min="0" max="15660" step="10" value="0" aria-label="Posición na ruta"><div id="bola"></div></div>
+    <div id="lado">
+      <div id="rapido"><b id="rAlt"></b><b id="rPend"></b><span data-es="altitud">altitude</span><span data-es="pendiente">pendente</span></div>
+      <div id="botons"><button id="vel" class="pastilla" aria-label="Velocidade: 1">1×</button><button id="abrir" class="pastilla" aria-expanded="false" aria-controls="mais"><span class="sr" data-es="Más datos">Máis datos</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></div>
+    </div>
+  </div>
+  <div id="mais"><div>
+    <dl>
+      <div><dt data-es="Altitud">Altitude</dt><dd id="dAlt"></dd></div>
+      <div><dt data-es="Pendiente">Pendente</dt><dd id="dPend"></dd></div>
+      <div><dt data-es="Subido">Subido</dt><dd id="dSobe"></dd></div>
+      <div><dt data-es="Por subir">Por subir</dt><dd id="dPor"></dd></div>
+      <div><dt data-es="Bajado">Baixado</dt><dd id="dBaixa"></dd></div>
+      <div><dt data-es="Próxima fuente">Próxima fonte</dt><dd id="dAuga"></dd></div>
+      <div><dt data-es="Quedan">Quedan</dt><dd id="dQueda"></dd></div>
+      <div><dt data-es="Dificultad técnica">Dificultade técnica</dt><dd data-es="Sin evaluar">Sen avaliar</dd></div>
+    </dl>
+    <div id="tempo">
+      <div class="par" role="group" aria-label="Modo"><button id="andar" aria-pressed="true" data-es="Andando">Andando</button><button id="correr" aria-pressed="false" data-es="Corriendo">Correndo</button></div>
+      <label id="ritmoCaixa" hidden><span><span id="ritmoTxt">6:00</span> min/km</span><input id="ritmo" type="range" min="3.5" max="9" step="0.25" value="6" aria-label="Ritmo, minutos por quilómetro"></label>
+      <p id="creditos" data-es="<b>Trazado provisional.</b> Calculado sobre caminos de OpenStreetMap, sin comprobar en el monte. No lo uses para orientarte. Terreno: Mapterhorn · Caminos: © OpenStreetMap · Ortofoto: PNOA 2023 CC-BY 4.0 scne.es"><b>Trazado provisional.</b> Calculado sobre camiños de OpenStreetMap, sen comprobar no monte. Non o uses para orientarte. Terreo: Mapterhorn · Camiños: © OpenStreetMap · Ortofoto: PNOA 2023 CC-BY 4.0 scne.es</p>
+    </div>
+  </div></div>
+</section>
+<div id="carga" role="status"><b data-es="Levantando el monte">Erguendo o monte</b><svg viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+<div class="sr" aria-live="polite" id="anuncio"></div>
+
+<!-- kit: datos ruta gl modelos gravado cartel -->
+<script type="module">
+import { montarReal, perseguir, plano } from './mapa/escena-real.js'
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)]
+const MOB = innerWidth <= 760
+const HIST = DATOS.puntos.filter((p) => p.tipo === 'historia')
+const TIPOS = { sendeiro: ['Sendeiro', 'Sendero', '#8FB08A'], pista: ['Pista', 'Pista', '#D29A55'], urbano: ['Urbano', 'Urbano', '#B9C1BC'], escaleiras: ['Escaleiras', 'Escaleras', '#D0704D'] }
+let L = 'gl', corre = false, ritmo = 6, pechada = null
+const tr = (gl, es) => (L === 'gl' ? gl : es)
+const pon = (s, t) => { const e = $(s); if (e.textContent !== t) e.textContent = t }
+
+/* ---------- profile, shape of the route, loading line ---------- */
+const H = 84, py = (a) => 70 - (a / DATOS.ruta.max) * 62
+const linha = LIÑA.filter((_, i) => i % 2 === 0 || i === LIÑA.length - 1).map((p, i, r) => `${i ? 'L' : 'M'}${((i / (r.length - 1)) * 1000).toFixed(1)} ${py(p[2]).toFixed(1)}`).join('')
+{
+  let ata = 0
+  const tipos = DATOS.tramos.map((t) => { const r = `<rect x="${(ata / FIN) * 1000}" y="79" width="${((t.ata - ata) / FIN) * 1000 + 0.6}" height="4" fill="${TIPOS[t.tipo][2]}"/>`; ata = t.ata; return r }).join('')
+  $('#perfil svg').innerHTML = `<clipPath id="feito"><rect y="-10" width="0" height="110"/></clipPath><path d="${linha}L1000 74L0 74Z" fill="rgba(240,241,236,.13)"/><path d="${linha}L1000 74L0 74Z" fill="#E3B431" clip-path="url(#feito)"/>${tipos}`
+  $('#carga svg').innerHTML = `<path d="${linha}" transform="translate(0 14)" fill="none" stroke="rgba(32,39,34,.2)" stroke-width="3" vector-effect="non-scaling-stroke"/><clipPath id="xa"><rect id="avance" y="-20" width="0" height="150" style="transition:width .8s ease-out"/></clipPath><path d="${linha}" transform="translate(0 14)" fill="none" stroke="#A9573A" stroke-width="5" stroke-linejoin="round" vector-effect="non-scaling-stroke" clip-path="url(#xa)"/>`
+  for (const p of HIST) {
+    const b = document.createElement('button')
+    b.className = 'fito'; b.dataset.id = p.id
+    b.style.left = `${(p.d / FIN) * 100}%`; b.style.top = `${(py(estado(p.d).alt) / H) * 100}%`
+    b.addEventListener('click', () => { pechada = null; voo.ir(p.d) })
+    $('#perfil').append(b)
+  }
+}
+const xs = LIÑA.map((p) => p[0]), ys = LIÑA.map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys)
+const esc = Math.min(84 / (Math.max(...xs) - x0), 108 / (Math.max(...ys) - y0)), FX = (x) => 4 + (x - x0) * esc, FY = (y) => 4 + (y - y0) * esc
+$('#forma').innerHTML = `<path d="${LIÑA.map((p, i) => `${i ? 'L' : 'M'}${FX(p[0]).toFixed(1)} ${FY(p[1]).toFixed(1)}`).join('')}" fill="none" stroke="#F0F1EC" stroke-width="2.4" stroke-linejoin="round"/><circle r="5.5" fill="#E3B431" stroke="#161C1A" stroke-width="2"/>`
+
+/* ---------- a drawn view of each place, so the drawing goes along into the real map ---------- */
+const MINI = Object.fromEntries([['virxe-da-rocha', 'virxe'], ['outeiro-dos-lameiros', 'lameiros'], ['santisima-trindade', 'trindade']].map(([id, n]) => { const i = new Image(); i.src = `img/ilus/mini-${n}.webp`; return [id, i] }))
+function debuxar(p) {
+  const x = $('#tarxeta canvas').getContext('2d'), i = MINI[p.id]
+  x.fillStyle = '#C4DDD3'; x.fillRect(0, 0, 784, 356)
+  i.decode().then(() => { if ($('#tarxeta').dataset.k?.startsWith(p.id)) x.drawImage(i, 0, 0, 784, 356) }, () => {})
+}
+function tarxeta(p) {
+  const t = $('#tarxeta')
+  if (!p || pechada === p.id) { t.classList.remove('aberta'); if (!p) pechada = null; return }
+  const k = p.id + L
+  if (t.dataset.k !== k) {
+    t.dataset.k = k; debuxar(p)
+    pon('#tNome', p.nome[L]); pon('#tTexto', p.texto[L]); pon('#tEstado', p.estado[0].toUpperCase() + p.estado.slice(1))
+    $('#tFonte').href = p.fonte.url; pon('#tFonte', p.fonte.nome)
+  }
+  t.classList.add('aberta')
+}
+$('#pechar').addEventListener('click', () => { pechada = estado(voo.d).preto?.id ?? null; $('#tarxeta').classList.remove('aberta') })
+
+/* ---------- live data ---------- */
+let anuncio = 0, tocando = null
+function pintar(v) {
+  const e = estado(v.d), m = (n) => `${num(n)} m`
+  if (tocando !== v.voando) {
+    tocando = v.voando
+    $('#play').setAttribute('aria-label', v.voando ? 'Pausar' : 'Reproducir')
+    $('#play path').setAttribute('d', v.voando ? 'M7 4.5h3.2v15H7ZM13.8 4.5H17v15h-3.2Z' : 'M7 4.3c0-1 1-1.5 1.8-1l11 7c.8.5.8 1.6 0 2.1l-11 7c-.8.5-1.8 0-1.8-1Z')
+  }
+  pon('#kmN', num(Math.min(v.d / 1000, DATOS.ruta.km), 1)); pon('#chan span', tr(...TIPOS[e.tramo])); $('#chan i').style.background = TIPOS[e.tramo][2]
+  const pend = `${e.pendente > 0.5 ? '+' : e.pendente < -0.5 ? '−' : ''}${num(Math.abs(e.pendente))} %`
+  for (const s of ['#rAlt', '#dAlt']) pon(s, m(e.alt))
+  for (const s of ['#rPend', '#dPend']) pon(s, pend)
+  pon('#dSobe', m(e.sobe)); pon('#dPor', m(e.porSubir)); pon('#dBaixa', m(e.baixa))
+  const f = e.auga ? e.auga.d - v.d : null
+  pon('#dAuga', f === null ? tr('ningunha', 'ninguna') : f < 1000 ? m(f) : `${num(f / 1000, 1)} km`)
+  const q = corre ? minutosCorrendo(FIN, ritmo) - minutosCorrendo(v.d, ritmo) : estado(FIN).minutos - e.minutos
+  pon('#dQueda', q < 60 ? `${Math.round(q)} min` : horas(q))
+  $('#scrub').value = v.d
+  const p = $('#perfil'), k = v.d / FIN
+  $('#feito rect').setAttribute('width', k * 1000)
+  $('#bola').style.transform = `translate(${k * p.clientWidth}px,${(py(e.alt) / H) * p.clientHeight}px)`
+  const c = $('#forma circle'); c.setAttribute('cx', FX(e.x)); c.setAttribute('cy', FY(e.y))
+  tarxeta(e.preto)
+  if (v.voando && performance.now() - anuncio > 5000) { anuncio = performance.now(); $('#anuncio').textContent = `${tr('Quilómetro', 'Kilómetro')} ${num(v.d / 1000, 1)}. ${tr(...TIPOS[e.tramo])}. ${m(e.alt)}.` }
+}
+const voo = new Voo(pintar)
+window.voo = voo
+
+/* ---------- controls ---------- */
+$('#play').addEventListener('click', () => voo.alternar())
+$('#scrub').addEventListener('input', (e) => { pechada = null; voo.ir(+e.target.value) })
+$('#vel').addEventListener('click', () => { voo.rapidez = { 1: 2, 2: 4, 4: 1 }[voo.rapidez]; pon('#vel', `${voo.rapidez}×`); $('#vel').setAttribute('aria-label', `${tr('Velocidade', 'Velocidad')}: ${voo.rapidez}`) })
+$('#abrir').addEventListener('click', () => { const a = $('#mais').classList.toggle('aberto'); $('#abrir').setAttribute('aria-expanded', a) })
+for (const [id, v] of [['andar', false], ['correr', true]]) $('#' + id).addEventListener('click', () => { corre = v; $('#andar').setAttribute('aria-pressed', !v); $('#correr').setAttribute('aria-pressed', v); $('#ritmoCaixa').hidden = !v; pintar(voo) })
+$('#ritmo').addEventListener('input', (e) => { ritmo = +e.target.value; pon('#ritmoTxt', `${Math.floor(ritmo)}:${String(Math.round((ritmo % 1) * 60)).padStart(2, '0')}`); pintar(voo) })
+addEventListener('keydown', (e) => {
+  if (e.code === 'Escape') return $('#pechar').click()
+  if (e.target.matches('input,button,a')) return
+  if (e.code === 'Space') { e.preventDefault(); voo.alternar() }
+  else if (e.code === 'ArrowRight') voo.ir(voo.d + 200)
+  else if (e.code === 'ArrowLeft') voo.ir(voo.d - 200)
+})
+new ResizeObserver(() => { document.documentElement.style.setProperty('--alto', `${$('#panel').offsetHeight}px`); pintar(voo) }).observe($('#panel'))
+
+$$('[data-es]').forEach((e) => { e.dataset.gl = e.innerHTML })
+function lingua(l) {
+  L = l; document.documentElement.lang = l
+  try { localStorage.setItem('ghamusinos.lingua', l) } catch { /* private mode: the choice lasts this page */ }
+  $$('[data-es]').forEach((e) => { e.innerHTML = e.dataset[l] })
+  $$('#lingua button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === l))
+  $$('.fito').forEach((b) => { const p = HIST.find((q) => q.id === b.dataset.id); b.title = p.nome[l]; b.setAttribute('aria-label', `${p.nome[l]}, km ${num(p.d / 1000, 1)}`) })
+  pintar(voo)
+}
+$$('#lingua button').forEach((b) => b.addEventListener('click', () => lingua(b.dataset.l)))
+let gardada = null
+try { gardada = localStorage.getItem('ghamusinos.lingua') } catch { /* same */ }
+lingua(gardada === 'es' ? 'es' : 'gl')
+
+/* ---------- the map ---------- */
+const chegar = () => { $('#carga').classList.add('fora'); document.body.classList.remove('carga'); $('#veo').classList.add('pronto'); setTimeout(() => $('#carga')?.remove(), 1000) }
+window.real = await montarReal({
+  canvas: $('#escena'), datos: DATOS, movil: MOB, simple: true, cor: '#E3B431', etiquetas: $('#etiquetas'), marca: $('#andante'),
+  d: () => voo.d, hora: () => 10 + (estado(voo.d).minutos / 60) * 1.3,
+  camara: perseguir({ canvas: $('#escena'), datos: DATOS, d: () => voo.d, voando: () => voo.voando, lente: (preto) => (MOB ? [0, preto ? 0.2 : 0.12] : [preto ? 0.14 : 0, 0.09]) }),
+  libre(x, y, w) {
+    const p = $('#panel').getBoundingClientRect(), t = $('#tarxeta')
+    if (y < 84 || y > p.top - 6 || (x + w / 2 > innerWidth - (MOB ? 86 : 140) && y < (MOB ? 170 : 240))) return false
+    if (!t.classList.contains('aberta')) return true
+    const r = t.getBoundingClientRect()
+    return x - w / 2 > r.right + 8 || y < r.top - 6
+  },
+  avance: (v) => $('#avance')?.setAttribute('width', v * 1000),
+  pronto: () => { $('#escena').classList.add('pronto'); setTimeout(chegar, 350) },
+  fallo: async () => {
+    $('#escena').remove(); $('#plano').style.display = 'block'
+    try { const ir = await plano($('#plano')), vello = voo.pintar; voo.pintar = (v) => { vello(v); const e = estado(v.d); ir(e.x, e.y) }; voo.ir(voo.d); chegar() } catch { $('#carga b').textContent = tr('Non se puido cargar o mapa.', 'No se pudo cargar el mapa.') }
+  },
+})
+</script>
+</body>
+</html>
