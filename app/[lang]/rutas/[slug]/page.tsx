@@ -1,18 +1,26 @@
+import { statSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Metadata } from 'next'
 import { Folla } from '@/components/Folla'
 import { Forma } from '@/components/Forma'
+import { Gardar } from '@/components/Gardar'
 import { Silueta, escala } from '@/components/Perfil'
+import { Plano } from '@/components/Plano'
 import { Rico } from '@/components/Rico'
 import { Tempo } from '@/components/Tempo'
 import { dureza } from '@/lib/dureza'
 import { horas, km, num } from '@/lib/formato'
 import { meta } from '@/lib/meta'
-import { ASPECTOS, distancia, en } from '@/lib/ruta'
+import { sitio } from '@/lib/plano'
+import { ASPECTOS, PASO, distancia, en } from '@/lib/ruta'
 import { lerRuta, todas, type Props } from '@/lib/rutas'
 import { textos } from '@/lib/textos'
 import { textosFicha } from '@/lib/textos-ficha'
+import { textosGardar } from '@/lib/textos-gardar'
 
 const RITMOS = [5, 6, 7]
+/** Bytes that a saved route takes besides its pictures: pages, code and typeface. */
+const BASE = 1.0e6
 const MIDE = ['medio', 'itinerario', 'desprazamento', 'esforzo'] as const
 
 export const dynamicParams = false
@@ -40,6 +48,13 @@ export default async function Page({ params }: Props) {
   const fontes = ruta.puntos.filter((p) => p.tipo === 'auga').map((p) => enKm(p.d))
   const sabido = (a: (typeof ASPECTOS)[number]) => ruta.practico?.[a]?.[lang] ?? (a === 'auga' ? (fontes.length ? t.fontes(fontes.join(' · ')) : t.senFontes) : undefined)
   const senConfirmar = ASPECTOS.filter((a) => !sabido(a))
+  const tg = textosGardar[lang]
+  const { ancho, alto } = ruta.plano
+  const [liña, historias] = [ruta.mostras.map(([a, b]) => sitio(ruta.plano, a, b)), ruta.puntos.filter((p) => p.tipo === 'historia')]
+  const en100 = ([a, b]: readonly [number, number]) => ({ left: `${((a / ancho) * 100).toFixed(2)}%`, top: `${((b / alto) * 100).toFixed(2)}%` })
+  const kms = Array.from({ length: Math.floor(x.fin / 1000) }, (_, i) => i + 1)
+  const imaxes = ['plano', ...historias.filter((p) => p.imaxe).map((p) => p.id)]
+  const ocupa = imaxes.reduce((n, i) => n + statSync(join(process.cwd(), 'public', 'rutas', ruta.slug, `${i}.webp`)).size, BASE)
   const parte = (m: number) => `${(m / x.fin) * 100}%`
   return (
     <Folla lang={lang} camiño={`rutas/${ruta.slug}`}>
@@ -69,6 +84,29 @@ export default async function Page({ params }: Props) {
         </div>
         <figcaption>{t.lenda}</figcaption>
       </figure>
+
+      <section className="bloque mapa-ficha">
+        <h2>{tg.mapa}</h2>
+        <div>
+          <Plano lang={lang} nome={ruta.nome[lang]} ancho={ancho} alto={alto} saida={[liña[0][0] / ancho, liña[0][1] / alto]}>
+            <img src={`/rutas/${ruta.slug}/plano.webp`} alt="" width={ancho} height={alto} loading="lazy" draggable={false} />
+            <svg viewBox={`0 0 ${ancho} ${alto}`} aria-hidden>
+              {['bordo', 'camiño'].map((c) => <polyline key={c} className={c} points={liña.filter((_, i) => i % 2 === 0 || i === liña.length - 1).map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' ')} />)}
+            </svg>
+            {kms.map((k) => <b key={k} className={k % 5 ? 'km-mapa menor' : 'km-mapa'} style={en100(liña[(k * 1000) / PASO])}><span className="oculto">{tg.km(k)}</span><i aria-hidden>{k}</i></b>)}
+            {ruta.puntos.map((p) => (
+              <b key={p.id} className={`punto ${p.tipo}`} style={en100(sitio(ruta.plano, p.lon, p.lat))}>{p.tipo === 'historia' ? <span>{p.nome[lang]}</span> : <span className="oculto">{tg.auga}</span>}</b>
+            ))}
+            <b className="punto saida" style={en100(liña[0])}><span>{tg.saida}</span></b>
+            {!circular && <b className="punto saida" style={en100(liña.at(-1)!)}><span>{tg.meta}</span></b>}
+          </Plano>
+          <div>
+            {ruta.provisional && <p className="nota"><b>{tg.provisional}</b></p>}
+            <p className="nota">{tg.orixe} <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> <a href="https://www.ign.es">ign.es</a></p>
+            <Gardar lang={lang} slug={ruta.slug} nome={ruta.nome} ocupa={num(ocupa / 1e6)} />
+          </div>
+        </div>
+      </section>
 
       <div className="duas">
         <section>
@@ -149,7 +187,7 @@ export default async function Page({ params }: Props) {
       <section className="bloque">
         <h2>{t.historia}</h2>
         <div className="historias">
-          {ruta.puntos.filter((p) => p.tipo === 'historia').map((p) => (
+          {historias.map((p) => (
             <article key={p.id}>
               {p.imaxe && <img src={`/rutas/${ruta.slug}/${p.id}.webp`} alt="" width="784" height="356" loading="lazy" />}
               <h3>{p.nome[lang]} <small>km {enKm(p.d)}</small></h3>
