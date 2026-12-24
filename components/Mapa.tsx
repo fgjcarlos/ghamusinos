@@ -2,6 +2,7 @@
 
 import { MapLibreMap, Marker, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Forma } from './Forma'
 import { camara } from '@/lib/camara'
 import { PASO, en, type Lingua, type Ruta } from '@/lib/ruta'
 import type { textos } from '@/lib/textos'
@@ -42,27 +43,53 @@ const estilo = (ruta: Ruta): StyleSpecification => ({
   },
   terrain: { source: 'relevo', exaggeration: 1.25 },
   sky: {
-    'sky-color': '#7fa9bd',
-    'horizon-color': '#d5e0dc',
-    'fog-color': '#c3d2cf',
+    'sky-color': '#8fb0b8',
+    'horizon-color': '#d9ddd0',
+    'fog-color': '#c9d2c8',
     'sky-horizon-blend': 0.6,
     'horizon-fog-blend': 0.7,
     'fog-ground-blend': 0.75,
   },
   layers: [
     { id: 'pnoa', type: 'raster', source: 'pnoa', paint: { 'raster-saturation': 0.12, 'raster-contrast': 0.08 } },
-    { id: 'todo', type: 'line', source: 'todo', paint: { 'line-color': '#fff', 'line-width': 2.5, 'line-opacity': 0.75 } },
-    { id: 'brillo', type: 'line', source: 'feito', paint: { 'line-color': '#ffc400', 'line-width': 18, 'line-blur': 16, 'line-opacity': 0.8 } },
-    { id: 'feito', type: 'line', source: 'feito', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffe34d', 'line-width': 5 } },
+    { id: 'todo', type: 'line', source: 'todo', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#f0f1ec', 'line-width': 3, 'line-opacity': 0.85 } },
+    { id: 'bordo', type: 'line', source: 'feito', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#161c1a', 'line-width': 9, 'line-opacity': 0.45 } },
+    { id: 'feito', type: 'line', source: 'feito', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#e3b431', 'line-width': 5.5 } },
   ],
 })
+
+/** The marker: the symbol on a disc, standing on the exact point. */
+function ghamusino() {
+  const el = etiqueta('eu', '')
+  const disco = document.createElement('i')
+  disco.append(Object.assign(new Image(34, 34), { src: '/marca/simbolo-tinta.svg', alt: '' }))
+  el.append(disco)
+  return el
+}
 
 function etiqueta(clase: string, texto: string, detalle?: string) {
   const el = document.createElement('div')
   el.className = clase
-  el.textContent = texto
+  if (texto) el.append(Object.assign(document.createElement('span'), { textContent: texto }))
   if (detalle) el.append(Object.assign(document.createElement('small'), { textContent: detalle }))
   return el
+}
+
+/** Labels in order of importance. One that would cover another, the marker or the header is hidden. */
+function colocar(m: MapLibreMap, eu: Marker, etiquetas: Marker[]) {
+  const caixa = (x: Marker, ancho: number, alto: number) => {
+    const p = m.project(x.getLngLat())
+    return [p.x - ancho / 2, p.y - alto, p.x + ancho / 2, p.y]
+  }
+  const cabeceira = [-1e5, -1e5, 1e5, 78]
+  const postas = [cabeceira, caixa(eu, 50, 66)]
+  for (const x of etiquetas) {
+    const el = x.getElement()
+    const a = caixa(x, el.offsetWidth + 6, el.offsetHeight + 4)
+    const choca = postas.some((b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3])
+    el.classList.toggle('sen-sitio', choca)
+    if (!choca) postas.push(a)
+  }
 }
 
 type Props = {
@@ -72,15 +99,18 @@ type Props = {
   d: number
   seguindo: boolean
   voando: boolean
+  /** Pixels of the map that the panel and the card cover. */
+  tapado: () => { abaixo: number; esquerda: number }
   onSoltar: () => void
 }
 
-export function Mapa({ ruta, lang, t, d, seguindo, voando, onSoltar }: Props) {
+export function Mapa({ ruta, lang, t, d, seguindo, voando, tapado, onSoltar }: Props) {
   const caixa = useRef<HTMLDivElement>(null)
   const mapa = useRef<MapLibreMap>(null)
   const eu = useRef<Marker>(null)
   const pintado = useRef(-Infinity)
-  const entrada = useRef<{ t0: number; lon: number; lat: number; zoom: number; pitch: number; rumbo: number; abaixo: number }>(null)
+  const entrada = useRef<{ t0: number; lon: number; lat: number; zoom: number; pitch: number; rumbo: number }>(null)
+  const recheo = useRef({ abaixo: 0, esquerda: 0 })
   const soltar = useRef(onSoltar)
   const [listo, setListo] = useState(false)
   const [fallo, setFallo] = useState<'senMapa' | 'falloMapa'>()
@@ -98,9 +128,9 @@ export function Mapa({ ruta, lang, t, d, seguindo, voando, onSoltar }: Props) {
         container: caixa.current!,
         style: estilo(ruta),
         bounds: [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)],
-        fitBoundsOptions: { padding: 40, pitch: 50, bearing: 165 },
+        fitBoundsOptions: { padding: { top: 90, left: 40, right: 40, bottom: tapado().abaixo + 40 }, pitch: 50, bearing: 165 },
         maxPitch: 75,
-        attributionControl: { compact: false },
+        attributionControl: { compact: innerWidth <= 760 },
       })
     } catch {
       setFallo('senMapa')
@@ -110,34 +140,42 @@ export function Mapa({ ruta, lang, t, d, seguindo, voando, onSoltar }: Props) {
     m.getCanvas().setAttribute('aria-label', t.mapa)
     m.on('load', () => setListo(true))
     m.on('error', () => setFallo('falloMapa'))
-    m.on('idle', () => setFallo(undefined))
+    // Tiles that fail also count as loaded, so only a photo that arrives clears the warning.
+    m.on('sourcedata', (e) => {
+      if (e.sourceId === 'pnoa' && e.tile?.state === 'loaded') setFallo(undefined)
+    })
     m.on('movestart', (e) => {
       if (e.originalEvent) soltar.current()
     })
+    const cimas: Marker[] = []
+    const historia: Marker[] = []
+    const auga: Marker[] = []
     for (const c of ruta.cimas) {
-      new Marker({ element: etiqueta('cima', c.nome, `${c.alt} m`), anchor: 'bottom', opacityWhenCovered: '0' })
+      cimas.push(new Marker({ element: etiqueta('cima-monte', c.nome, `${c.alt} m`), anchor: 'bottom', opacityWhenCovered: '0' })
         .setLngLat([c.lon, c.lat])
-        .addTo(m)
+        .addTo(m))
     }
     for (const p of ruta.puntos) {
-      new Marker({
+      (p.tipo === 'historia' ? historia : auga).push(new Marker({
         element: etiqueta(`punto ${p.tipo}`, p.tipo === 'historia' ? p.nome[lang] : ''),
         anchor: 'bottom',
         opacityWhenCovered: '0.25',
       })
         .setLngLat([p.lon, p.lat])
-        .addTo(m)
+        .addTo(m))
     }
-    eu.current = new Marker({ element: etiqueta('eu', ''), opacityWhenCovered: '0.6' })
+    const marca = new Marker({ element: ghamusino(), opacityWhenCovered: '0.6' })
       .setLngLat([lons[0], lats[0]])
       .addTo(m)
+    eu.current = marca
+    m.on('render', () => colocar(m, marca, [...historia, ...cimas, ...auga]))
     return () => {
       m.remove()
       mapa.current = null
       pintado.current = -Infinity
       setListo(false)
     }
-  }, [ruta, lang, t])
+  }, [ruta, lang, t, tapado])
 
   // Taking off glides from wherever the camera is. Paused jumps have no frames to glide on, so they cut.
   useEffect(() => {
@@ -145,7 +183,7 @@ export function Mapa({ ruta, lang, t, d, seguindo, voando, onSoltar }: Props) {
     entrada.current = null
     if (!m || !seguindo || !voando) return
     const { lng, lat } = m.getCenter()
-    entrada.current = { t0: performance.now(), lon: lng, lat, zoom: m.getZoom(), pitch: m.getPitch(), rumbo: m.getBearing(), abaixo: m.getPadding().bottom ?? 0 }
+    entrada.current = { t0: performance.now(), lon: lng, lat, zoom: m.getZoom(), pitch: m.getPitch(), rumbo: m.getBearing() }
   }, [seguindo, voando])
 
   useEffect(() => {
@@ -162,13 +200,16 @@ export function Mapa({ ruta, lang, t, d, seguindo, voando, onSoltar }: Props) {
 
     const { centro, rumbo } = vista(d)
     const e = entrada.current
-    // On small screens the card covers the lower part of the map: keep the marker above it.
-    const marco = m.getContainer()
-    const abaixo = marco.clientWidth <= 860 ? marco.clientHeight * 0.4 : 0
+    // Keep the marker in the part that stays visible. In flight it moves there little by little.
+    const quere = tapado()
+    const paso = voando ? 0.07 : 1
+    recheo.current.abaixo += (quere.abaixo - recheo.current.abaixo) * paso
+    recheo.current.esquerda += (quere.esquerda - recheo.current.esquerda) * paso
+    const padding = { top: 0, left: recheo.current.esquerda, right: 0, bottom: recheo.current.abaixo }
     const x = e ? Math.min(1, (performance.now() - e.t0) / 2200) : 1
     if (!e || x === 1) {
       entrada.current = null
-      m.jumpTo({ center: centro, bearing: rumbo, pitch: 66, zoom: 14.6, padding: { top: 0, left: 0, right: 0, bottom: abaixo } })
+      m.jumpTo({ center: centro, bearing: rumbo, pitch: 66, zoom: 14.6, padding })
       return
     }
     const k = x * x * (3 - 2 * x)
@@ -179,14 +220,20 @@ export function Mapa({ ruta, lang, t, d, seguindo, voando, onSoltar }: Props) {
       bearing: e.rumbo + xiro * k,
       pitch: entre(e.pitch, 66),
       zoom: entre(e.zoom, 14.6),
-      padding: { top: 0, left: 0, right: 0, bottom: entre(e.abaixo, abaixo) },
+      padding,
     })
-  }, [d, seguindo, listo, ruta, vista])
+  }, [d, seguindo, voando, listo, ruta, vista, tapado])
 
   return (
-    <>
-      <div ref={caixa} className="lenzo" />
-      {fallo && <p className="fallo" role="status">{t[fallo]}</p>}
-    </>
+    <section className="mapa" aria-label={t.mapa}>
+      <div ref={caixa} className={listo ? 'lenzo listo' : 'lenzo'} />
+      {!listo && (
+        <div className="agarda">
+          <Forma ruta={ruta} d={d} />
+          <p role="status">{fallo ? t[fallo] : t.cargando}</p>
+        </div>
+      )}
+      {listo && fallo && <p className="fallo" role="status">{t[fallo]}</p>}
+    </section>
   )
 }

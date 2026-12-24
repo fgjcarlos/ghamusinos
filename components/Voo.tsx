@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Forma } from './Forma'
 import { Mapa } from './Mapa'
 import { Perfil } from './Perfil'
 import { PASO, estado, lonxitude, metrosEquivalentes, minutosAndando, type Lingua, type Modo, type Ruta } from '@/lib/ruta'
@@ -20,6 +21,8 @@ export function Voo({ ruta, lang }: { ruta: Ruta; lang: Lingua }) {
   const [rapidez, setRapidez] = useState(1)
   const [modo, setModo] = useState<Modo>('andar')
   const [ritmo, setRitmo] = useState(6)
+  const [aberto, setAberto] = useState(false)
+  const [pechada, setPechada] = useState<string>()
 
   useEffect(() => {
     if (!voando) return
@@ -66,102 +69,150 @@ export function Voo({ ruta, lang }: { ruta: Ruta; lang: Lingua }) {
   }
   const accion = voando ? t.pausa : d >= fin ? t.repetir : d > 0 ? t.seguir : t.voar
 
+  const ir = (x: number) => {
+    setVoando(false)
+    setPechada(undefined)
+    mover(x)
+  }
+  // Without history nearby there is nothing to keep closed.
+  if (!s.preto && pechada) setPechada(undefined)
+  const sitio = s.preto?.id === pechada ? undefined : s.preto
+
+  // Shortcuts for the whole page; a focused control keeps its own keys.
+  const teclas = useRef<(e: KeyboardEvent) => void>(null)
+  useEffect(() => {
+    teclas.current = (e) => {
+      if (e.key === 'Escape') setPechada(s.preto?.id)
+      if (e.target !== document.body || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key === ' ') alternar()
+      else if (e.key === 'ArrowRight') mover(Math.min(fin, d + 200))
+      else if (e.key === 'ArrowLeft') mover(Math.max(0, d - 200))
+      else return
+      e.preventDefault()
+    }
+  })
+  useEffect(() => {
+    const escoitar = (e: KeyboardEvent) => teclas.current?.(e)
+    addEventListener('keydown', escoitar)
+    return () => removeEventListener('keydown', escoitar)
+  }, [])
+
+  // The card and the map credits sit on top of the panel, whatever its height.
+  const panel = useRef<HTMLElement>(null)
+  const tarxeta = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const o = new ResizeObserver(() => document.documentElement.style.setProperty('--alto', `${panel.current?.offsetHeight ?? 0}px`))
+    o.observe(panel.current!)
+    return () => o.disconnect()
+  }, [])
+  const tapado = useCallback(() => {
+    const movil = innerWidth <= 760
+    const ficha = tarxeta.current?.offsetHeight ?? 0
+    return { abaixo: (panel.current?.offsetHeight ?? 0) + (movil ? ficha : 0), esquerda: !movil && ficha ? 200 : 0 }
+  }, [])
+
+  const pendente = `${s.pendente > 0.5 ? '+' : s.pendente < -0.5 ? '−' : ''}${num(Math.abs(s.pendente))} %`
+  const metros = (m: number) => (m < 1000 ? `${num(m)} m` : km(m))
+  const datos: [string, string][] = [
+    [t.altitude, `${num(s.altitude)} m`],
+    [t.pendente, pendente],
+    [t.subido, `${num(s.sobe)} m`],
+    [t.porSubir, `${num(s.porSubir)} m`],
+    [t.baixado, `${num(s.baixa)} m`],
+    [t.auga, s.auga ? metros(s.auga.d - d) : t.senAuga],
+    [t.quedan, horas(minutos(fin) - minutos(d))],
+    [t.tecnica, t.senAvaliar],
+  ]
+
   return (
     <main className="voo">
-      <section className="mapa" aria-label={t.mapa}>
-        <Mapa ruta={ruta} lang={lang} t={t} d={d} seguindo={seguindo} voando={voando} onSoltar={() => { setSeguindo(false); setVoando(false) }} />
-        {s.preto && (
-          <article className="ficha" key={s.preto.id}>
-            <h2>{s.preto.nome[lang]}</h2>
-            <p>{s.preto.texto![lang]}</p>
-            <p className="orixe">
-              {t.estados[s.preto.estado!]}. {t.fonte}: <a href={s.preto.fonte!.url}>{s.preto.fonte!.nome}</a>
-            </p>
+      <Mapa ruta={ruta} lang={lang} t={t} d={d} seguindo={seguindo} voando={voando} tapado={tapado} onSoltar={() => { setSeguindo(false); setVoando(false) }} />
+      <div className="veo" />
+
+      <header className="cima">
+        <span className="redondo"><img src="/marca/simbolo-escuro.svg" alt="ghamusinos" width="34" height="34" /></span>
+        <h1>
+          {ruta.nome[lang]}
+          <small>Baiona{ruta.provisional && ` · ${t.provisional.toLowerCase()}`}</small>
+        </h1>
+        <nav className="par" aria-label={t.idioma}>
+          {(['gl', 'es'] as const).map((l) => (
+            <a key={l} href={`/${l}/rutas/${ruta.slug}`} lang={l} hrefLang={l} aria-label={l === 'gl' ? 'Galego' : 'Castellano'} aria-current={l === lang ? 'page' : undefined}>
+              {l.toUpperCase()}
+            </a>
+          ))}
+        </nav>
+      </header>
+      <Forma ruta={ruta} d={d} />
+
+      <div aria-live="polite">
+        {sitio && (
+          <article className="tarxeta" key={sitio.id} ref={tarxeta}>
+            {sitio.imaxe && <img src={`/rutas/${ruta.slug}/${sitio.id}.webp`} alt="" width="784" height="356" />}
+            <button type="button" className="redondo pechar" aria-label={t.pechar} onClick={() => setPechada(sitio.id)}>
+              <svg viewBox="0 0 24 24" className="trazo" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+            <div>
+              <h2>{sitio.nome[lang]}</h2>
+              <p>{sitio.texto![lang]}</p>
+              <p className="orixe">{t.estados[sitio.estado!]} · <a href={sitio.fonte!.url}>{sitio.fonte!.nome}</a></p>
+            </div>
           </article>
         )}
-      </section>
+      </div>
 
-      <section className="mando">
-        <button type="button" className="voar" onClick={alternar}>
-          <svg viewBox="0 0 24 24" aria-hidden>
-            <path d={voando ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l13 8-13 8z'} />
-          </svg>
-          {accion}
-        </button>
-        <Perfil ruta={ruta} d={d} etiqueta={t.perfil} valor={`${km(d)}, ${num(s.altitude)} m`} onMover={mover} />
-        <fieldset className="opcions rapidez">
-          <legend className="oculto">{t.velocidade}</legend>
-          {[1, 2, 4].map((v) => (
-            <label key={v}>
-              <input type="radio" name="rapidez" checked={rapidez === v} onChange={() => setRapidez(v)} />
-              {v}×
-            </label>
-          ))}
-        </fieldset>
-      </section>
-
-      <aside className="datos" aria-label={t.datos}>
-        <header>
-          <nav>
-            <b>Ghamusinos</b>
-            {(['gl', 'es'] as const).map((l) => (
-              <a key={l} href={`/${l}/rutas/${ruta.slug}`} lang={l} aria-current={l === lang ? 'page' : undefined}>
-                {l === 'gl' ? 'Galego' : 'Castellano'}
-              </a>
-            ))}
-          </nav>
-          <h1>{ruta.nome[lang]}</h1>
-        </header>
-
-        <dl className="vivo">
-          <div className="principal">
-            <dt>{t.distancia}</dt>
-            <dd>{num(d / 1000, 1)} <small>{t.de} {km(fin)}</small></dd>
+      <section className="panel" ref={panel} aria-label={t.datos}>
+        <div className="fila">
+          <button type="button" className="voar" aria-label={accion} title={accion} onClick={alternar}>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              <path d={voando ? 'M7 4.5h3.2v15H7ZM13.8 4.5H17v15h-3.2Z' : 'M7 4.3c0-1 1-1.5 1.8-1l11 7c.8.5.8 1.6 0 2.1l-11 7c-.8.5-1.8 0-1.8-1Z'} />
+            </svg>
+          </button>
+          <div className="onde">
+            <p className="km">{num(d / 1000, 1)}<small> / {km(fin)}</small></p>
+            <p className="chan"><i className={s.tramo} />{t.tramos[s.tramo]}</p>
           </div>
-          <div><dt>{t.altitude}</dt><dd>{num(s.altitude)} <small>m</small></dd></div>
-          <div><dt>{t.pendente}</dt><dd>{num(s.pendente)} <small>%</small></dd></div>
-          <div><dt>{t.subido}</dt><dd>{num(s.sobe)} <small>m</small></dd></div>
-          <div><dt>{t.porSubir}</dt><dd>{num(s.porSubir)} <small>m</small></dd></div>
-        </dl>
+          <Perfil ruta={ruta} lang={lang} d={d} etiqueta={t.perfil} valor={`${km(d)}, ${num(s.altitude)} m`} onMover={(x) => { setPechada(undefined); mover(x) }} onIr={ir} />
+          <dl className="rapido">
+            <div><dt>{t.altitude}</dt><dd>{num(s.altitude)} m</dd></div>
+            <div><dt>{t.pendente}</dt><dd>{pendente}</dd></div>
+          </dl>
+          <div className="botons">
+            <button type="button" className="pastilla" aria-label={`${t.velocidade}: ${rapidez}×`} onClick={() => setRapidez(rapidez === 4 ? 1 : rapidez * 2)}>{rapidez}×</button>
+            <button type="button" className="pastilla" aria-label={t.mais} aria-expanded={aberto} aria-controls="mais" onClick={() => setAberto(!aberto)}>
+              <svg viewBox="0 0 24 24" className="trazo" aria-hidden><path d="M5 15l7-7 7 7" /></svg>
+            </button>
+          </div>
+        </div>
 
-        <dl className="lista">
-          <div><dt>{t.terreo}</dt><dd><i className={`mostra ${s.tramo}`} />{t.tramos[s.tramo]}</dd></div>
-          <div><dt>{t.tecnica}</dt><dd>{t.senAvaliar}</dd></div>
-          <div><dt>{t.baixado}</dt><dd>{num(s.baixa)} m</dd></div>
-          <div><dt>{t.auga}</dt><dd>{s.auga ? `${t.en} ${km(s.auga.d - d)}` : t.senAuga}</dd></div>
-          <div><dt>{t.tempo}</dt><dd>{horas(minutos(d))} {t.de} {horas(minutos(fin))}</dd></div>
-        </dl>
-
-        <fieldset className="opcions">
-          <legend className="oculto">{t.modo}</legend>
-          {(['andar', 'correr'] as const).map((m) => (
-            <label key={m}>
-              <input type="radio" name="modo" checked={modo === m} onChange={() => setModo(m)} />
-              {t[m]}
-            </label>
-          ))}
-        </fieldset>
-        {modo === 'correr' && (
-          <label className="ritmo">
-            <span>{t.ritmo}</span>
-            <output>{Math.floor(ritmo)}:{String((ritmo % 1) * 60).padStart(2, '0')} min/km</output>
-            <input type="range" min={3.5} max={9} step={0.25} value={ritmo} onChange={(e) => setRitmo(Number(e.target.value))} />
-          </label>
-        )}
-
-        <h2>{t.historia}</h2>
-        <ul>
-          {ruta.puntos.filter((p) => p.tipo === 'historia').map((p) => (
-            <li key={p.id}>
-              <button type="button" aria-current={s.preto?.id === p.id || undefined} onClick={() => { setVoando(false); mover(p.d) }}>
-                {p.nome[lang]} <span>km {num(p.d / 1000, 1)}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        {ruta.provisional && <p className="provisional"><b>{t.provisional}.</b> {t.provisionalDetalle}</p>}
-      </aside>
+        <div id="mais" className={aberto ? 'mais aberto' : 'mais'}>
+          <div>
+            <dl>{datos.map(([nome, valor]) => <div key={nome}><dt>{nome}</dt><dd>{valor}</dd></div>)}</dl>
+            <div className="tempo">
+              <fieldset className="par">
+                <legend className="oculto">{t.modo}</legend>
+                {(['andar', 'correr'] as const).map((m) => (
+                  <label key={m}>
+                    <input type="radio" name="modo" checked={modo === m} onChange={() => setModo(m)} />
+                    {t[m]}
+                  </label>
+                ))}
+              </fieldset>
+              {modo === 'correr' && (
+                <label className="ritmo">
+                  <span className="oculto">{t.ritmo}</span>
+                  <output>{Math.floor(ritmo)}:{String((ritmo % 1) * 60).padStart(2, '0')} min/km</output>
+                  <input type="range" min={3.5} max={9} step={0.25} value={ritmo} onChange={(e) => setRitmo(Number(e.target.value))} />
+                </label>
+              )}
+              <p className="creditos">
+                {ruta.provisional && <><b>{t.provisional}.</b> {t.provisionalDetalle} </>}
+                {t.creditos}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   )
 }

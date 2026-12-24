@@ -20,7 +20,7 @@ async function ler(params: Props['params']) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, ruta } = await ler(params)
   return {
-    title: `${ruta.nome[lang]} · Ghamusinos`,
+    title: `${ruta.nome[lang]} · ghamusinos`,
     description: textos[lang].descricion,
     alternates: { languages: Object.fromEntries(LINGUAS.map((l) => [l, `/${l}/rutas/${ruta.slug}`])) },
   }

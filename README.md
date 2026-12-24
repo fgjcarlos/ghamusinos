@@ -28,6 +28,10 @@ Altitude comes from the Mapterhorn terrain model, not from the GPS, and is smoot
 
 Map data: PNOA (CC-BY 4.0 scne.es), Mapterhorn, OpenStreetMap contributors (ODbL).
 
+## Design
+
+`design/sistema.md` has the rules for every screen. `app/globals.css` implements them. The boards they come from are in `design/baiona/`.
+
 ## Deploy
 
 `scripts/deploy.sh` builds and installs the app on this host as the user service `ghamusinos-rutas`, listening only on its Tailscale address, port 8781. The script asks Tailscale for the address and prints the URL. Plain HTTP, already encrypted by Tailscale.
