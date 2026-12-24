@@ -103,7 +103,7 @@ export default async function Page({ params }: Props) {
 
         <section className="contas" data-barra="papel">
           <Contas ruta={ruta} lang={lang} cume={cume * PASO} />
-          {ruta.provisional && <p className="aviso"><b>{textos[lang].provisional}.</b> {textos[lang].provisionalDetalle}</p>}
+          <p className="aviso">{ruta.provisional && <><b>{textos[lang].provisional}.</b> {textos[lang].provisionalDetalle} </>}{textos[lang].porTuaConta}</p>
           <p><a className="ligazon" href={ficha}>{t.completa}</a></p>
         </section>
 

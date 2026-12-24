@@ -2,7 +2,7 @@ import titular from '../data/titular.json' with { type: 'json' }
 import type { Lingua } from './ruta.ts'
 
 /** Pages of notices, in the order of the footer. Their address is the same in both languages. */
-export const PAXINAS = ['seguridade', 'legal', 'privacidade', 'creditos'] as const
+export const PAXINAS = ['seguridade', 'coidado', 'legal', 'privacidade', 'creditos'] as const
 export type Paxina = (typeof PAXINAS)[number]
 /** [title, paragraphs]. A paragraph takes [text](address) links; a list is an array of them. */
 export type Seccion = [string, (string | string[])[]]
@@ -21,6 +21,9 @@ const CHAMADA_112 = 'https://www.axega112.gal/gl/content/chamada-ao-112'
 const LUMES = 'https://www.xunta.gal/dog/Publicados/2026/20260629/AnuncioG0426-230626-0004_es.html'
 const CAZA = 'https://www.xunta.gal/notas-de-prensa/-/nova/024625/tempada-xeral-caza-comezara-18-outubro-estenderase-ata-6-xaneiro-2027'
 const LEI_CAZA = 'https://www.boe.es/buscar/act.php?id=BOE-A-2014-887'
+const FAUNA = 'https://www.xunta.gal/gl/notas-de-prensa/-/nova/021930/xunta-destaca-papel-dos-centros-galegos-recuperacion-fauna-silvestre-atencion'
+const LEI_NATUREZA = 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-21490'
+const LEI_PATRIMONIO = 'https://www.boe.es/buscar/act.php?id=BOE-A-2016-5942'
 const CCBY = 'https://creativecommons.org/licenses/by/4.0/deed'
 
 const gl: Textos = {
@@ -29,6 +32,10 @@ const gl: Textos = {
     descricion: 'Emerxencias, tempo, risco de incendio e batidas: o que hai que mirar antes de facer unha ruta en Baiona.',
     entrada: 'Cinco minutos de comprobacións antes de saír. Se algo non cadra, o monte segue aí mañá.',
     seccions: [
+      ['Vas pola túa conta', [
+        'Estas rutas non son oficiais nin están homologadas, e ninguén as vixía nin as mantén para ti. Facelas non che dá ningún seguro.',
+        'Un camiño cambia: o que hoxe está limpo mañá pode estar cortado, cuberto de maleza ou caído. Ti decides se saes, por onde e cando dar a volta, e cada persoa responde de si mesma e do que fai.',
+      ]],
       ['Se pasa algo', [
         `Chama ao **112**. [É gratuíto e atende as 24 horas](${CHAMADA_112}).`,
         'Di que pasou, cantas persoas sodes, o nome da ruta e o quilómetro ou o último sitio polo que pasaches. Se podes, le as coordenadas que dá o teléfono.',
@@ -61,8 +68,40 @@ const gl: Textos = {
       ]],
       ['No camiño', [
         'Unha ruta desta web non é un permiso de paso. Respecta os peches, os sinais e as fincas, e deixa as cancelas como estaban.',
-        'Non pises nin toques os petróglifos, e non te achegues ao gando nin aos cabalos soltos.',
+        'Non te achegues ao gando nin aos cabalos soltos, e menos se hai crías. [Así se coida o monte](/gl/coidado).',
         'O que lés aquí pode ter cambiado. Se o monte di outra cousa, faille caso ao monte.',
+      ]],
+    ],
+  },
+  coidado: {
+    titulo: 'Coidar o monte',
+    descricion: 'Como pasar polo monte de Baiona sen deixar pegada: lixo, animais, plantas, petróglifos e veciñanza.',
+    entrada: 'Que ninguén note que pasaches. E se pode quedar mellor do que o atopaches, mellor.',
+    seccions: [
+      ['O lixo volve contigo', [
+        'Todo o que sobe, baixa: tamén as mondas, os panos de papel, as cabichas e os envoltorios dos xeles. No monte non hai quen os recolla.',
+        'Leva unha bolsa de máis e recolle o que atopes no camiño. Cristais rotos, bidóns ou xiringas non os toques: apunta onde están e avisa ao Concello.',
+        'Se tes que facer as túas necesidades, afástate do camiño e da auga, entérraas e leva o papel contigo.',
+      ]],
+      ['Os animais', [
+        `Míraos de lonxe, sen berros nin música, e non lles deas de comer. Molestar aos animais silvestres á mantenta [está prohibido](${LEI_NATUREZA}), e tamén tocar os niños, aínda que estean baleiros.`,
+        'Leva o can atado: espanta as crías, o gando e os cabalos que andan soltos.',
+        `Se atopas un animal silvestre ferido, [non o toques e chama ao 112](${FAUNA}).`,
+      ]],
+      ['O camiño e as plantas', [
+        'Vai polo camiño, aínda que haxa lama. Os atallos abren regos que a chuvia fai máis grandes.',
+        'Non arrinques plantas, non graves nas árbores e deixa as pedras onde están. Tampouco fagas montes de pedras: despistan a quen vén detrás e deixan sen abrigo a quen vive debaixo.',
+        'Non fagas lume en ningunha época do ano.',
+      ]],
+      ['O patrimonio', [
+        `Os petróglifos levan uns 4.000 anos aí. Non os pises, non os toques, non os marques con xiz nin os molles para velos mellor: vense mellor co sol baixo. A lei protexe [todos os lugares con arte rupestre](${LEI_PATRIMONIO}).`,
+        'Non te subas aos cruceiros nin aos muros vellos, nin movas as súas pedras.',
+        `Se atopas algo que parece antigo, déixao onde está e avisa axiña á Xunta: [a lei obriga a comunicalo](${LEI_PATRIMONIO}). Non publiques o sitio exacto.`,
+      ]],
+      ['A xente de aquí', [
+        'Moito monte ten dono, e boa parte é das comunidades veciñais. Deixa as cancelas como as atopaches e non entres nas fincas.',
+        'Aparca sen tapar pistas nin entradas: por aí pasan os tractores e os bombeiros.',
+        'Se vas correndo, baixa o ritmo e saúda ao cruzarte con quen camiña ou vai a cabalo.',
       ]],
     ],
   },
@@ -76,10 +115,19 @@ const gl: Textos = {
         `Contacto: ${onde('pendente de completar')}.`,
         'Esta web non ten publicidade nin vende nada.',
       ]],
-      ['Para que serve a información', [
-        'As rutas, os tempos e as notas de dificultade son orientativos. Cada páxina di o que está sen comprobar.',
-        'Un camiño pode estar cortado, cambiar ou estropearse despois de publicado. Non podemos garantir que estea aberto nin en bo estado.',
-        'Antes de saír, le [o que hai que comprobar](/gl/seguridade). A decisión de ir, seguir ou dar a volta é túa.',
+      ['Non son rutas oficiais', [
+        'ghamusinos non é un organismo público, nin unha federación, nin unha empresa de guías. As rutas que publicamos non están homologadas nin as sinalizamos nin as mantemos nós.',
+        'Isto non é unha actividade organizada: ninguén te acompaña nin te espera, e a web non inclúe ningún seguro de accidentes, de rescate nin de responsabilidade civil. Se queres ir con seguro, tes que contratalo ti.',
+      ]],
+      ['Cada persoa responde de si mesma', [
+        'Se fas unha ruta, vas baixo a túa responsabilidade. Decides ti se estás en condicións, se o tempo acompaña, que material levas e cando dar a volta. Se vas con menores ou con outra xente ao teu cargo, tamén respondes de decidir por eles.',
+        'Tamén respondes dos danos que causes a outras persoas, a animais, a fincas ou ao patrimonio.',
+        'Na medida en que a lei o permite, ghamusinos non responde dos accidentes, das perdas nin dos danos que poidan ocorrer ao facer unha ruta ou por fiarse do que se publica aquí.',
+        'Antes de saír, le [o que hai que comprobar](/gl/seguridade).',
+      ]],
+      ['O camiño cambia', [
+        'A información é orientativa e vale para o día en que se recolleu. Cada páxina di o que está sen comprobar.',
+        'Despois, un camiño pode cortarse, pecharse, cubrirse de maleza, caer nun temporal ou cambiar de dono. Non garantimos que estea aberto, que sexa seguro nin que siga como o contamos, nin nos comprometemos a actualizalo.',
         'Un trazado marcado como provisional non serve para orientarse.',
       ]],
       ['Uso dos contidos', [
@@ -149,6 +197,10 @@ const es: Textos = {
     descricion: 'Emergencias, tiempo, riesgo de incendio y batidas: lo que hay que mirar antes de hacer una ruta en Baiona.',
     entrada: 'Cinco minutos de comprobaciones antes de salir. Si algo no cuadra, el monte sigue ahí mañana.',
     seccions: [
+      ['Vas por tu cuenta', [
+        'Estas rutas no son oficiales ni están homologadas, y nadie las vigila ni las mantiene para ti. Hacerlas no te da ningún seguro.',
+        'Un camino cambia: lo que hoy está limpio mañana puede estar cortado, cubierto de maleza o caído. Tú decides si sales, por dónde y cuándo dar la vuelta, y cada persona responde de sí misma y de lo que hace.',
+      ]],
       ['Si pasa algo', [
         `Llama al **112**. [Es gratuito y atiende las 24 horas](${CHAMADA_112}).`,
         'Di qué ha pasado, cuántas personas sois, el nombre de la ruta y el kilómetro o el último sitio por el que pasaste. Si puedes, lee las coordenadas que da el teléfono.',
@@ -181,8 +233,40 @@ const es: Textos = {
       ]],
       ['En el camino', [
         'Una ruta de esta web no es un permiso de paso. Respeta los cierres, las señales y las fincas, y deja las cancelas como estaban.',
-        'No pises ni toques los petroglifos, y no te acerques al ganado ni a los caballos sueltos.',
+        'No te acerques al ganado ni a los caballos sueltos, y menos si hay crías. [Así se cuida el monte](/es/coidado).',
         'Lo que lees aquí puede haber cambiado. Si el monte dice otra cosa, hazle caso al monte.',
+      ]],
+    ],
+  },
+  coidado: {
+    titulo: 'Cuidar el monte',
+    descricion: 'Cómo pasar por el monte de Baiona sin dejar huella: basura, animales, plantas, petroglifos y vecindario.',
+    entrada: 'Que nadie note que has pasado. Y si puede quedar mejor de lo que lo encontraste, mejor.',
+    seccions: [
+      ['La basura vuelve contigo', [
+        'Todo lo que sube, baja: también las mondas, los pañuelos de papel, las colillas y los envoltorios de los geles. En el monte no hay quien los recoja.',
+        'Lleva una bolsa de más y recoge lo que encuentres en el camino. Cristales rotos, bidones o jeringuillas no los toques: apunta dónde están y avisa al Ayuntamiento.',
+        'Si tienes que hacer tus necesidades, aléjate del camino y del agua, entiérralas y llévate el papel.',
+      ]],
+      ['Los animales', [
+        `Míralos de lejos, sin gritos ni música, y no les des de comer. Molestar a los animales silvestres a propósito [está prohibido](${LEI_NATUREZA}), y también tocar los nidos, aunque estén vacíos.`,
+        'Lleva el perro atado: espanta a las crías, al ganado y a los caballos que andan sueltos.',
+        `Si encuentras un animal silvestre herido, [no lo toques y llama al 112](${FAUNA}).`,
+      ]],
+      ['El camino y las plantas', [
+        'Ve por el camino, aunque haya barro. Los atajos abren surcos que la lluvia hace más grandes.',
+        'No arranques plantas, no grabes en los árboles y deja las piedras donde están. Tampoco hagas montones de piedras: despistan a quien viene detrás y dejan sin refugio a quien vive debajo.',
+        'No hagas fuego en ninguna época del año.',
+      ]],
+      ['El patrimonio', [
+        `Los petroglifos llevan unos 4.000 años ahí. No los pises, no los toques, no los marques con tiza ni los mojes para verlos mejor: se ven mejor con el sol bajo. La ley protege [todos los lugares con arte rupestre](${LEI_PATRIMONIO}).`,
+        'No te subas a los cruceros ni a los muros viejos, ni muevas sus piedras.',
+        `Si encuentras algo que parece antiguo, déjalo donde está y avisa enseguida a la Xunta: [la ley obliga a comunicarlo](${LEI_PATRIMONIO}). No publiques el sitio exacto.`,
+      ]],
+      ['La gente de aquí', [
+        'Mucho monte tiene dueño, y buena parte es de las comunidades vecinales. Deja las cancelas como las encontraste y no entres en las fincas.',
+        'Aparca sin tapar pistas ni entradas: por ahí pasan los tractores y los bomberos.',
+        'Si vas corriendo, baja el ritmo y saluda al cruzarte con quien camina o va a caballo.',
       ]],
     ],
   },
@@ -196,10 +280,19 @@ const es: Textos = {
         `Contacto: ${onde('pendiente de completar')}.`,
         'Esta web no tiene publicidad ni vende nada.',
       ]],
-      ['Para qué sirve la información', [
-        'Las rutas, los tiempos y las notas de dificultad son orientativos. Cada página dice lo que está sin comprobar.',
-        'Un camino puede estar cortado, cambiar o estropearse después de publicado. No podemos garantizar que esté abierto ni en buen estado.',
-        'Antes de salir, lee [lo que hay que comprobar](/es/seguridade). La decisión de ir, seguir o dar la vuelta es tuya.',
+      ['No son rutas oficiales', [
+        'ghamusinos no es un organismo público, ni una federación, ni una empresa de guías. Las rutas que publicamos no están homologadas ni las señalizamos ni las mantenemos nosotros.',
+        'Esto no es una actividad organizada: nadie te acompaña ni te espera, y la web no incluye ningún seguro de accidentes, de rescate ni de responsabilidad civil. Si quieres ir con seguro, tienes que contratarlo tú.',
+      ]],
+      ['Cada persona responde de sí misma', [
+        'Si haces una ruta, la haces bajo tu responsabilidad. Decides tú si estás en condiciones, si el tiempo acompaña, qué material llevas y cuándo dar la vuelta. Si vas con menores o con otra gente a tu cargo, también respondes de decidir por ellos.',
+        'También respondes de los daños que causes a otras personas, a animales, a fincas o al patrimonio.',
+        'En la medida en que la ley lo permite, ghamusinos no responde de los accidentes, las pérdidas ni los daños que puedan ocurrir al hacer una ruta o por fiarse de lo que se publica aquí.',
+        'Antes de salir, lee [lo que hay que comprobar](/es/seguridade).',
+      ]],
+      ['El camino cambia', [
+        'La información es orientativa y vale para el día en que se recogió. Cada página dice lo que está sin comprobar.',
+        'Después, un camino puede cortarse, cerrarse, cubrirse de maleza, caer en un temporal o cambiar de dueño. No garantizamos que esté abierto, que sea seguro ni que siga como lo contamos, ni nos comprometemos a actualizarlo.',
         'Un trazado marcado como provisional no sirve para orientarse.',
       ]],
       ['Uso de los contenidos', [

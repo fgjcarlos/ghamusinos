@@ -122,6 +122,14 @@ export default async function Page({ params }: Props) {
             <dd>{t.seguridadeDetalle} <Rico texto={t.emerxencia} /><br /><a href={`/${lang}/seguridade`}>{t.seguridadeMais}</a></dd>
           </div>
           <div>
+            <dt>{t.responsabilidade}</dt>
+            <dd>{t.responsabilidadeDetalle}<br /><a href={`/${lang}/legal`}>{t.responsabilidadeMais}</a></dd>
+          </div>
+          <div>
+            <dt>{t.coidado}</dt>
+            <dd>{t.coidadoDetalle}<br /><a href={`/${lang}/coidado`}>{t.coidadoMais}</a></dd>
+          </div>
+          <div>
             <dt>{t.saida}</dt>
             <dd><a href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`}>{t.verSaida}</a></dd>
           </div>
