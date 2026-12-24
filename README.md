@@ -67,6 +67,10 @@ Then run `pnpm fondo <slug>` if the route covers another area. PNOA has no photo
 "practico": { "cans": { "gl": "Si, atados no monte veciñal.", "es": "Sí, atados en el monte vecinal." } }
 ```
 
+### Weather
+
+`"concello": { "id": 36003, "nome": "Baiona" }` in `ficha.json` says whose weather to show: the INE code, and the name as written in AEMET's address. `/tempo/<slug>` asks AEMET (forecast) and MeteoGalicia (warnings) from the server, at most every 20 minutes and without keys. If one fails, its last answer is used for a while (6 hours the forecast, 1 hour the warnings); after that the page says it is missing and the rest keeps working. The temperature at the top is our estimate and the page says so.
+
 ### How hard a route is
 
 `mide` in `ficha.json` holds `medio` and `itinerario`, 1 to 5, rated on the hill. `/<lang>/rutas/<slug>` shows how hard the route is and `/<lang>/como-medimos` explains every figure to the reader. Everything is calculated in `lib/dureza.ts` from `ruta.json`, except the two parts of MIDE in `ficha.json`. The page reads its limits from the code, so changing a constant changes the explanation too.

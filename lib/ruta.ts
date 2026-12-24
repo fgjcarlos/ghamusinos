@@ -40,6 +40,8 @@ export type Ruta = {
   slug: string
   nome: Texto
   provisional: boolean
+  /** Whose weather to ask for: INE code, and the name as in AEMET's address. */
+  concello: { id: number; nome: string }
   puntos: (Punto & { d: number })[]
   cimas: { nome: string; alt: number; lat: number; lon: number }[]
   tramos: Tramo[]

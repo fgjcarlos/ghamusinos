@@ -236,6 +236,16 @@ body:has(.folla) { background: var(--pedra); color: var(--tinta); color-scheme: 
 .bloque { margin-top: 64px; }
 .bloque .mide { max-width: 720px; }
 .bloque .mide a { display: inline-block; margin: -12px 0; padding: 12px 0; }
+/* Room for the forecast while it loads, so that the page does not jump. */
+.prevision > [aria-busy=true] { min-height: 480px; }
+.prevision .mide + .nota { margin-top: 14px; }
+.prevision .nota + .nota { margin-top: 8px; }
+.alerta { max-width: 720px !important; margin-bottom: 10px; padding: 12px 16px; border-radius: 14px; background: var(--toxo); }
+.alerta b { display: block; font-size: 18px; font-weight: 650; }
+.nivel2 { background: #ee9040; }
+.nivel3 { background: #a3201a; color: var(--pedra); }
+.prevision .fontes { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 4px; }
+.fontes a { display: inline-block; padding: 12px 0; }
 .historias { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 40px 32px; margin-top: 20px; }
 .historias img { display: block; width: 100%; height: auto; border-radius: 20px; }
 .historias h3 { margin: 14px 0 6px; font-size: 22px; font-weight: 700; font-stretch: 78%; line-height: 1.1; }
