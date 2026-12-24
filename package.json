@@ -4,14 +4,15 @@
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "scripts": {
-    "dev": "pnpm maplibre && next dev",
-    "build": "pnpm maplibre && next build && cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/",
+    "dev": "pnpm maplibre && pnpm portada && next dev",
+    "build": "pnpm maplibre && pnpm portada && next build && cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/",
     "start": "node .next/standalone/server.js",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test 'lib/*.test.ts'",
     "ruta": "node scripts/build-route.ts",
     "fondo": "node scripts/build-fondo.ts",
-    "maplibre": "mkdir -p public/maplibre && cp node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs node_modules/maplibre-gl/dist/maplibre-gl-shared.mjs public/maplibre/"
+    "maplibre": "mkdir -p public/maplibre && cp node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs node_modules/maplibre-gl/dist/maplibre-gl-shared.mjs public/maplibre/",
+    "portada": "mkdir -p public/portada && cp design/baiona/img/ilus/*.webp design/baiona/img/voo.webp public/portada/"
   },
   "dependencies": {
     "maplibre-gl": "^6.23.1",

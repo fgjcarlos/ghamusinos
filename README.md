@@ -11,6 +11,20 @@ pnpm typecheck
 
 Pull requests to `main` must pass the tests, type check and build (`.github/workflows/ci.yml`).
 
+## Home
+
+`/<lang>` is the drawn poster, a walk along the real profile moved by scrolling, the window to the flight and the figures. Its pictures are painted by `design/baiona/ilustracion/render.mjs`; `pnpm portada` copies them to `public/portada/`, which is not in git.
+
+| File in `data/portada/` | Content |
+| --- | --- |
+| `perfil.json` | Heights the walk was painted with. `lib/paseo.ts` places the pictures with them, so they change together or not at all. |
+| `social.jpg` | The poster without words, ground of the picture that shared links show. |
+| `archivo-*.ttf` | Archivo (OFL) at two fixed weights, for that picture. |
+
+When the first route gets a new track, the walk keeps the old profile until somebody paints it again: update `design/baiona/kit/datos.js`, run `render.mjs` and copy the heights to `perfil.json`.
+
+Each route gets its picture for shared links during the build (`app/[lang]/compartir`). `SITE_URL` is the public address written in links for search engines, `https://ghamusinos.es` by default; set it when building.
+
 ## Routes
 
 Each route has a page to read, `/<lang>/rutas/<slug>`, which does not load the map, and its flight, `/<lang>/rutas/<slug>/voo`. The data lives in `data/rutas/<slug>/`:
