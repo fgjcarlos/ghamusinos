@@ -210,7 +210,7 @@ export function Voo({ ruta, lang }: { ruta: Ruta; lang: Lingua }) {
               <a className="pastilla" href={`/${lang}/rutas/${ruta.slug}`}>{t.ficha}</a>
               <p className="creditos">
                 {ruta.provisional && <><b>{t.provisional}.</b> {t.provisionalDetalle} </>}
-                {t.creditos} <a href={`/${lang}/creditos`}>{t.masCreditos}</a> · <a href={`/${lang}/seguridade`}>{t.antesDeSair}</a>
+                {t.porTuaConta} {t.creditos} <a href={`/${lang}/creditos`}>{t.masCreditos}</a> · <a href={`/${lang}/seguridade`}>{t.antesDeSair}</a>
               </p>
             </div>
           </div>

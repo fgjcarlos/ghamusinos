@@ -11,6 +11,8 @@ A site that sends people to the hills has to be clear about the risks.
 - [x] T2 · S2 · `legal` and `privacidade` · parent
 - [ ] T3 · S2 · Name and contact in `data/titular.json`, from the user
 - [x] T4 · S3 · `creditos`, with the sources Mapterhorn uses here · parent
+- [x] T5 · User, 2026-12-24 · Not an official route, no insurance, everybody answers for themselves: `legal`, `seguridade`, home, every route and its flight · parent
+- [x] T6 · User, 2026-12-24 · `coidado`: litter, wildlife, plants, heritage and neighbours · parent
 
 ## Log
 - L1: Safety advice comes from 112 Galicia, Xunta, AEMET and the hunting law, with links, read on 2026-12-24. No public map of hunts was found, and the page says so.
