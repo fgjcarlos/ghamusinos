@@ -81,6 +81,10 @@ History points go in `puntos`; stories of the area without a spot on the route g
 
 "Gardar no móbil" on a route downloads its page in both languages, the safety page and the map into the browser (`lib/gardar.ts`), and only then installs `public/sw.js`, which serves them when there is no network or it takes more than 3 seconds. `/<lang>/gardadas` shows what is saved and how much room it takes. A saved route updates itself when its page is opened with coverage. Browsers only allow all this over HTTPS or on localhost.
 
+### Downloads
+
+A route with `"provisional": false` can be downloaded as GPX, TCX, KML and GeoJSON from `/<lang>/rutas/<slug>/descarga/<slug>.<format>`. The files are written during the build by `lib/descargas.ts`, with altitude, places, the safety warning and the credits inside. A provisional route has none: the page says why and the addresses answer 404. The credits are in `lib/textos-descargas.ts`: change them if the altitude or the fountains come from somewhere else.
+
 ### How hard a route is
 
 `mide` in `ficha.json` holds `medio` and `itinerario`, 1 to 5, rated on the hill. `/<lang>/rutas/<slug>` shows how hard the route is and `/<lang>/como-medimos` explains every figure to the reader. Everything is calculated in `lib/dureza.ts` from `ruta.json`, except the two parts of MIDE in `ficha.json`. The page reads its limits from the code, so changing a constant changes the explanation too.
