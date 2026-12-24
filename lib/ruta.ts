@@ -2,7 +2,15 @@ import type { Fondo } from './foto.ts'
 
 export type Lingua = 'gl' | 'es'
 export type Texto = Record<Lingua, string>
-export type TipoTramo = 'sendeiro' | 'pista' | 'urbano' | 'escaleiras'
+export const TIPOS = ['sendeiro', 'pista', 'empedrado', 'urbano', 'escaleiras'] as const
+export type TipoTramo = (typeof TIPOS)[number]
+
+/** Difficulty of the ground, 1 to 5: the "desplazamiento" scale of MIDE. */
+export const NIVEIS = [1, 2, 3, 4, 5] as const
+export type Dificultade = (typeof NIVEIS)[number]
+
+/** Up to metre `ata`. Without `dificultade` nobody has rated it yet. */
+export type Tramo = { ata: number; tipo: TipoTramo; dificultade?: Dificultade }
 export type Modo = 'andar' | 'correr'
 
 /** [lon, lat, altitude, accumulated ascent, accumulated descent], one every PASO metres */
@@ -27,7 +35,7 @@ export type Ruta = {
   provisional: boolean
   puntos: (Punto & { d: number })[]
   cimas: { nome: string; alt: number; lat: number; lon: number }[]
-  tramos: { ata: number; tipo: TipoTramo }[]
+  tramos: Tramo[]
   mostras: Mostra[]
   fondo: Fondo
 }
@@ -80,6 +88,19 @@ export function conDesnivel(puntos: [number, number][], altitudes: number[]): Mo
   })
 }
 
+/** What is wrong in a tramos.json written by hand, for a route of `fin` metres. */
+export function errosTramos(tramos: Tramo[], fin: number) {
+  const erros = tramos.flatMap(({ ata, tipo, dificultade, ...resto }, i) => [
+    ata > (tramos[i - 1]?.ata ?? 0) ? '' : `ata ${ata} is not after the one before`,
+    TIPOS.includes(tipo) ? '' : `unknown tipo "${tipo}"`,
+    dificultade === undefined || NIVEIS.includes(dificultade) ? '' : `dificultade ${dificultade} is not 1 to 5`,
+    ...Object.keys(resto).map((k) => `unknown field "${k}"`),
+  ].filter(Boolean).map((e) => `section ${i + 1}: ${e}`))
+  const ultimo = tramos.at(-1)?.ata ?? 0
+  if (Math.abs(ultimo - fin) > 100) erros.push(`the last section ends at ${ultimo} m and the route at ${fin} m`)
+  return erros
+}
+
 export const lonxitude = (r: Ruta) => (r.mostras.length - 1) * PASO
 
 export function en(mostras: Mostra[], d: number): Mostra {
@@ -121,6 +142,7 @@ export function metrosEquivalentes(mostras: Mostra[]) {
 }
 
 export function estado(r: Ruta, d: number) {
+  const tramo = r.tramos.find((t) => d < t.ata) ?? r.tramos.at(-1)!
   const [lon, lat, altitude, sobe, baixa] = en(r.mostras, d)
   const seguinte = (tipo: Punto['tipo']) =>
     r.puntos.filter((p) => p.tipo === tipo && p.d >= d).sort((a, b) => a.d - b.d)[0]
@@ -132,7 +154,8 @@ export function estado(r: Ruta, d: number) {
     baixa,
     porSubir: r.mostras.at(-1)![3] - sobe,
     pendente: pendente(r.mostras, d),
-    tramo: (r.tramos.find((t) => d < t.ata) ?? r.tramos.at(-1)!).tipo,
+    tramo: tramo.tipo,
+    dificultade: tramo.dificultade,
     auga: seguinte('auga'),
     historia: seguinte('historia'),
     preto: r.puntos.find((p) => p.tipo === 'historia' && Math.abs(p.d - d) <= 150),
