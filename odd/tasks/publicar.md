@@ -13,7 +13,7 @@ From the private network to the internet, without losing anything on the way.
 - [x] T2 · S4 · `vixiar.yml`: watch from outside the server and tell through an issue · parent
 - [ ] T3 · S1 · What to do with the old app · user
 - [ ] T4 · S2 · The move, below · user says when
-- [ ] T6 · S2 · Own 404 page, in both languages · parent
+- [x] T6 · S2 · Own 404 page, `app/global-not-found.tsx`, in both languages at once · parent
 - [ ] T5 · S4 · Set the variable `SITIO` after the move, and try it once · parent
 
 ## The move
@@ -22,7 +22,7 @@ From the private network to the internet, without losing anything on the way.
 3. The proxy sends the domain to the new server instead of the old one. No access log, or the privacy page changes.
 4. Check from outside: HTTPS, both languages, flight, saving offline, the picture of a shared link, `sitemap.xml`.
 5. If anything fails, put the proxy's settings back: the old app stays on until everything is right.
-6. Old addresses: whoever saved one gets a 404. Today it is the plain English page of Next.js; it needs its own, with a way home.
+6. Old addresses: whoever saved one gets the 404 page, with a way home.
 
 ## Log
 - L1: T1 was tried on 2026-12-24 on a separate service: first version broken, crash at start, files missing, broken unit, good deploy and going back by hand.
