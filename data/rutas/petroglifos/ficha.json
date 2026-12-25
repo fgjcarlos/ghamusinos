@@ -2,6 +2,9 @@
   "slug": "petroglifos",
   "nome": { "gl": "Monte e petróglifos", "es": "Monte y petroglifos" },
   "provisional": true,
+  "para": ["senderismo", "trail"],
+  "temas": ["monte", "historia", "petroglifos", "miradoiro"],
+  "destacado": "outeiro-dos-lameiros",
   "concello": { "id": 36003, "nome": "Baiona" },
   "puntos": [
     {

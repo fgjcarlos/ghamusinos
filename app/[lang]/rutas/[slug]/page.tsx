@@ -7,13 +7,15 @@ import { Gardar } from '@/components/Gardar'
 import { Silueta, escala } from '@/components/Perfil'
 import { Plano } from '@/components/Plano'
 import { Rico } from '@/components/Rico'
+import { Etiquetas } from '@/components/Ruta'
 import { Tempo } from '@/components/Tempo'
+import { eCircular } from '@/lib/clasificacion'
 import { FORMATOS, descargable, type Formato } from '@/lib/descargas'
 import { dureza } from '@/lib/dureza'
 import { horas, km, num } from '@/lib/formato'
 import { meta } from '@/lib/meta'
 import { sitio } from '@/lib/plano'
-import { ASPECTOS, PASO, distancia, en } from '@/lib/ruta'
+import { ASPECTOS, PASO, en } from '@/lib/ruta'
 import { lerRuta, todas, type Props } from '@/lib/rutas'
 import { textos } from '@/lib/textos'
 import { textosFicha } from '@/lib/textos-ficha'
@@ -46,7 +48,7 @@ export default async function Page({ params }: Props) {
   const niveis = { ...t.niveis, desprazamento: textos[lang].niveis }
   const enKm = (m: number) => num(m / 1000, 1)
   const [lon, lat] = ruta.mostras[0]
-  const circular = distancia(ruta.mostras[0], ruta.mostras.at(-1)!) < 200
+  const circular = eCircular(ruta)
   const fontes = ruta.puntos.filter((p) => p.tipo === 'auga').map((p) => enKm(p.d))
   const sabido = (a: (typeof ASPECTOS)[number]) => ruta.practico?.[a]?.[lang] ?? (a === 'auga' ? (fontes.length ? t.fontes(fontes.join(' · ')) : t.senFontes) : undefined)
   const senConfirmar = ASPECTOS.filter((a) => !sabido(a))
@@ -63,6 +65,7 @@ export default async function Page({ params }: Props) {
       <div className="portada">
         <h1>{ruta.nome[lang]}</h1>
         <p className="entrada">{circular ? t.circular : t.lineal}</p>
+        <Etiquetas lang={lang} temas={ruta.temas} para={ruta.para} />
         {ruta.provisional && <p className="aviso">{t.provisional}</p>}
         <a className="accion" href={`/${lang}/rutas/${ruta.slug}/voo`}>{t.voar}</a>
         <Forma ruta={ruta} d={0} />

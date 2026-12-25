@@ -17,6 +17,12 @@ export type Mide = Partial<Record<'medio' | 'itinerario', Dificultade>>
 export const ASPECTOS = ['acceso', 'aparcamento', 'auga', 'cobertura', 'cans', 'nenos', 'epoca'] as const
 export type Practico = Partial<Record<(typeof ASPECTOS)[number], Texto>>
 
+/** What a route is good for and what it is about. Written by hand in ficha.json; figures are never tags. */
+export const PARA = ['senderismo', 'trail'] as const
+export const TEMAS = ['monte', 'costa', 'historia', 'petroglifos', 'miradoiro'] as const
+export type Para = (typeof PARA)[number]
+export type Tema = (typeof TEMAS)[number]
+
 /** Up to metre `ata`. Without `dificultade` nobody has rated it yet. */
 export type Tramo = { ata: number; tipo: TipoTramo; dificultade?: Dificultade }
 export type Modo = 'andar' | 'correr'
@@ -48,6 +54,10 @@ export type Ruta = {
   slug: string
   nome: Texto
   provisional: boolean
+  para: Para[]
+  temas: Tema[]
+  /** The history point, with a drawing, that stands for the route in lists. */
+  destacado: string
   /** Whose weather to ask for: INE code, and the name as in AEMET's address. */
   concello: { id: number; nome: string }
   puntos: (Punto & { d: number })[]
@@ -136,6 +146,12 @@ export const errosFicha = ({ mide = {}, practico = {} }: Pick<Ruta, 'mide' | 'pr
   ...Object.entries(mide).filter(([k, v]) => !['medio', 'itinerario'].includes(k) || !NIVEIS.includes(v)).map(([k, v]) => `mide.${k}: ${v} (medio and itinerario, 1 to 5)`),
   ...Object.entries(practico).filter(([k, v]) => !(ASPECTOS as readonly string[]).includes(k) || !v.gl || !v.es).map(([k]) => `practico.${k}: ${ASPECTOS.join(', ')}, each with gl and es`),
 ]
+
+export const errosEtiquetas = ({ para = [], temas = [], destacado, puntos }: Partial<Pick<Ruta, 'para' | 'temas' | 'destacado'>> & { puntos: Punto[] }) => [
+  para.length && para.every((p) => PARA.includes(p)) ? '' : `para: one or more of ${PARA.join(', ')}`,
+  temas.length && temas.every((t) => TEMAS.includes(t)) ? '' : `temas: one or more of ${TEMAS.join(', ')}`,
+  puntos.some((p) => p.id === destacado && p.tipo === 'historia' && p.imaxe) ? '' : 'destacado: the id of a history point on the route with "imaxe": true',
+].filter(Boolean)
 
 export const lonxitude = (r: Ruta) => (r.mostras.length - 1) * PASO
 

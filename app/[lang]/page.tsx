@@ -3,20 +3,19 @@ import { notFound } from 'next/navigation'
 import '../inicio.css'
 import { Animar } from '@/components/Animar'
 import { Cartaz, Peche } from '@/components/Cartaz'
-import { Contas } from '@/components/Contas'
 import { Paseo } from '@/components/Paseo'
 import { Pe } from '@/components/Pe'
+import { Seguintes, TarxetaRuta } from '@/components/Ruta'
+import { resumir } from '@/lib/clasificacion'
 import { km, num } from '@/lib/formato'
 import { meta } from '@/lib/meta'
-import { PASO, lonxitude, type Lingua, type Ruta } from '@/lib/ruta'
-import { rutas } from '@/lib/rutas'
+import { PASO, TEMAS, lonxitude, type Lingua, type Ruta } from '@/lib/ruta'
+import { rutas, seguintes } from '@/lib/rutas'
 import { LINGUAS, textos } from '@/lib/textos'
 import { textosInicio } from '@/lib/textos-inicio'
+import { textosRutas } from '@/lib/textos-rutas'
 
 type Props = { params: Promise<{ lang: string }> }
-
-/** Routes with no track yet: only their names. */
-const SEGUINTES = ['Paseo do Monte Boi', 'Virxe da Rocha', 'Baredo e Silleiro', 'Groba e Mougás']
 
 export const dynamicParams = false
 export const generateStaticParams = () => LINGUAS.map((lang) => ({ lang }))
@@ -55,12 +54,13 @@ function Sitio({ ruta, id, lang }: { ruta: Ruta; id: string; lang: Lingua }) {
 
 export default async function Page({ params }: Props) {
   const { lang, t } = await ler(params)
+  const tr = textosRutas[lang]
+  const temas = TEMAS.filter((x) => [...rutas, ...seguintes].some((r) => r.temas.includes(x)))
   // The drawn walk is of this route: see data/portada.
   const ruta = rutas[0]
-  const ficha = `/${lang}/rutas/${ruta.slug}`
   const fin = lonxitude(ruta)
   const cume = ruta.mostras.reduce((a, m, i) => (m[2] > ruta.mostras[a][2] ? i : a), 0)
-  const [ti, cumeTexto] = [t.ti, t.cume(num(ruta.mostras[cume][2]), km(fin - cume * PASO), num(ruta.mostras.at(-1)![3] - ruta.mostras[cume][3]))]
+  const [ti, cumeTexto] = [t.ti(ruta.nome[lang]), t.cume(num(ruta.mostras[cume][2]), km(fin - cume * PASO), num(ruta.mostras.at(-1)![3] - ruta.mostras[cume][3]))]
   return (
     <div className="inicio">
       <Animar />
@@ -70,6 +70,7 @@ export default async function Page({ params }: Props) {
           <img className="de-noite" src="/marca/simbolo-escuro.svg" alt="" width="38" height="38" />
           ghamusinos
         </a>
+        <a className="a-rutas" href={`/${lang}/rutas`}>{tr.titulo}</a>
         <nav aria-label={textos[lang].idioma}>
           {LINGUAS.map((l) => <a key={l} href={`/${l}`} lang={l} hrefLang={l} aria-label={l === 'gl' ? 'Galego' : 'Castellano'} aria-current={l === lang ? 'page' : undefined}>{l.toUpperCase()}</a>)}
         </nav>
@@ -80,8 +81,18 @@ export default async function Page({ params }: Props) {
           <div className="titular">
             <h1>{t.titular.map((l, i) => <span key={l}>{i > 0 && ' '}{l}</span>)}</h1>
             <p>{t.entrada}</p>
-            <div className="accions"><Boton href={`${ficha}/voo`}>{textos[lang].voar}</Boton><a className="ligazon" href="#paseo">{t.camiñala}</a></div>
+            <div className="accions"><Boton href="#rutas">{t.rutas[0]}</Boton><a className="ligazon" href="#paseo">{t.camiñala}</a></div>
           </div>
+        </section>
+
+        <section className="todas" id="rutas" data-barra="papel">
+          <div className="texto"><h2>{t.rutas[1]}</h2><p>{t.rutas[2]}</p></div>
+          <nav className="temas" aria-label={tr.filtros.tema}>{temas.map((x) => <a key={x} href={`/${lang}/rutas?tema=${x}`}>{tr.temas[x]}</a>)}</nav>
+          {rutas.map((r) => <TarxetaRuta key={r.slug} lang={lang} ruta={resumir(r)} />)}
+          <h3 className="logo">{tr.preparacion}</h3>
+          <Seguintes lang={lang} seguintes={seguintes} />
+          <p><a className="ligazon" href={`/${lang}/rutas`}>{t.filtrar}</a></p>
+          <p className="aviso">{textos[lang].porTuaConta}</p>
         </section>
 
         <Paseo lang={lang} tramos={ruta.tramos} etiqueta={t.paseo}>
@@ -94,27 +105,16 @@ export default async function Page({ params }: Props) {
 
         <section className="real" data-barra="noite">
           <div className="texto"><h2>{t.real[0]}</h2><p>{t.real[1]}</p></div>
-          <a className="fiestra" href={`${ficha}/voo`} aria-label={`${textos[lang].voar}: ${ruta.nome[lang]}`}>
+          <a className="fiestra" href={`/${lang}/rutas/${ruta.slug}/voo`} aria-label={`${textos[lang].voar}: ${ruta.nome[lang]}`}>
             <img src="/portada/voo.webp" width="2000" height="1125" alt="" loading="lazy" />
             <span className="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M6 3.8c0-1 1.1-1.6 2-1.1l12 7.2c.9.5.9 1.7 0 2.2L8 19.3c-.9.5-2-.1-2-1.1Z" /></svg></span>
             <span className="lenda"><b>{ruta.nome[lang]}</b><span>{t.foto}</span></span>
           </a>
         </section>
 
-        <section className="contas" data-barra="papel">
-          <Contas ruta={ruta} lang={lang} cume={cume * PASO} />
-          <p className="aviso">{ruta.provisional && <><b>{textos[lang].provisional}.</b> {textos[lang].provisionalDetalle} </>}{textos[lang].porTuaConta}</p>
-          <p><a className="ligazon" href={ficha}>{t.completa}</a></p>
-        </section>
-
-        <section className="seguintes" data-barra="papel">
-          <h2>{t.seguintes}</h2>
-          <ul>{SEGUINTES.map((n) => <li key={n}>{n}<span>{t.preparacion}</span></li>)}</ul>
-        </section>
-
         <section className="peche" data-barra="noite">
           <Peche descricion={t.pecheDebuxo} />
-          <div className="contido"><h2>{t.peche[0]}</h2><p>{t.peche[1]}</p><Boton href={`${ficha}/voo`}>{textos[lang].voar}</Boton></div>
+          <div className="contido"><h2>{t.peche[0]}</h2><p>{t.peche[1]}</p><Boton href={`/${lang}/rutas`}>{t.rutas[0]}</Boton></div>
         </section>
       </main>
       <Pe lang={lang}><p>{t.vistos}</p></Pe>

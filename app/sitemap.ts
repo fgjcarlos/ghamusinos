@@ -5,6 +5,6 @@ import { LINGUAS } from '@/lib/textos'
 import { PAXINAS } from '@/lib/textos-avisos'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const camiños = ['', ...rutas.flatMap(({ slug }) => [`/rutas/${slug}`, `/rutas/${slug}/voo`]), '/como-medimos', ...PAXINAS.map((p) => `/${p}`)]
+  const camiños = ['', '/rutas', ...rutas.flatMap(({ slug }) => [`/rutas/${slug}`, `/rutas/${slug}/voo`]), '/como-medimos', ...PAXINAS.map((p) => `/${p}`)]
   return camiños.flatMap((c) => LINGUAS.map((l) => ({ url: `${SITIO}/${l}${c}`, alternates: { languages: linguas(c) } })))
 }
