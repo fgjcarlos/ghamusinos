@@ -12,6 +12,7 @@
     "ruta": "node scripts/build-route.ts",
     "fondo": "node scripts/build-fondo.ts",
     "plano": "node scripts/build-plano.ts",
+    "video": "node --no-warnings scripts/build-video.ts",
     "maplibre": "mkdir -p public/maplibre && cp node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs node_modules/maplibre-gl/dist/maplibre-gl-shared.mjs public/maplibre/",
     "portada": "mkdir -p public/portada && cp design/baiona/img/ilus/*.webp design/baiona/img/voo.webp public/portada/"
   },

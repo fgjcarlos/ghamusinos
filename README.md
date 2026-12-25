@@ -79,6 +79,8 @@ History points go in `puntos`; stories of the area without a spot on the route g
 
 `pnpm plano <slug>` cuts IGN's topographic map (MTN, CC BY 4.0 ign.es) around the route into `public/rutas/<slug>/plano.webp`. Run it again whenever the track changes.
 
+`pnpm video <slug> <gl|es> <out.mp4> [from] [to]` draws the flight as a vertical video for social media: 1080 × 1920, 42 seconds, no sound. It is made frame by frame on the computer that runs it, so it is always smooth; without a graphics card it takes about half an hour. `from` and `to`, in seconds, draw only a piece. It needs `ffmpeg`, and `PLAYWRIGHT_CORE` and `CHROME` with the paths of `playwright-core` and of a headless Chromium. The page it films is `scripts/video/`. Videos do not go in git.
+
 "Gardar no móbil" on a route downloads its page in both languages, the safety page and the map into the browser (`lib/gardar.ts`), and only then installs `public/sw.js`, which serves them when there is no network or it takes more than 3 seconds. `/<lang>/gardadas` shows what is saved and how much room it takes. A saved route updates itself when its page is opened with coverage. Browsers only allow all this over HTTPS or on localhost.
 
 ### Downloads

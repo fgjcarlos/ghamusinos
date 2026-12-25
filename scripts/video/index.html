@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<script>
+  addEventListener('error', (e) => { window.fallo ??= e.message || `Not loaded: ${e.target.src}` }, true)
+  addEventListener('unhandledrejection', (e) => { window.fallo ??= String(e.reason) })
+</script>
+<link rel="stylesheet" href="/maplibre/maplibre-gl.css">
+<script type="importmap">{ "imports": { "maplibre-gl": "/maplibre/maplibre-gl.mjs" } }</script>
+<style>
+  @font-face { font-family: Archivo; src: url(/letra.woff2); font-weight: 100 900; font-stretch: 62% 125%; }
+  * { box-sizing: border-box; margin: 0; }
+  :root { --pedra: #f0f1ec; --tinta: #202722; --toxo: #e3b431; }
+  /* 1080 × 1920 at twice the size. Phones cover the top and the bottom with their own buttons: nothing important there. */
+  body { width: 540px; height: 960px; overflow: hidden; position: relative; background: #c9d2c8; color: var(--pedra); font-family: Archivo; font-weight: 500; font-variant-numeric: tabular-nums; }
+  #mapa { position: absolute; inset: 0; }
+  .maplibregl-control-container { display: none; }
+  .veo { position: absolute; inset: 0; background: linear-gradient(rgba(16, 22, 20, .72), rgba(16, 22, 20, 0) 34%); }
+  .titulo { position: absolute; left: 34px; right: 34px; top: 126px; }
+  .titulo h1 { font-size: 66px; font-weight: 750; font-stretch: 76%; line-height: .96; letter-spacing: -.01em; text-wrap: balance; }
+  .titulo p { margin-top: 14px; font-size: 25px; font-weight: 600; }
+  .pequeno { position: absolute; left: 34px; right: 34px; top: 118px; display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 700; font-stretch: 78%; }
+  .pequeno img { width: 44px; }
+  .pequeno small { display: block; margin-top: 1px; font-size: 16px; font-weight: 550; font-stretch: 100%; }
+  .sitio { position: absolute; left: 0; right: 0; bottom: 392px; text-align: center; }
+  .sitio b { display: inline-block; padding: 10px 22px 12px; border-radius: 99px; background: var(--toxo); color: var(--tinta); font-size: 23px; font-weight: 650; }
+  .panel { position: absolute; left: 20px; right: 20px; bottom: 176px; padding: 20px 24px 14px; border-radius: 28px; background: #161c1a; }
+  .datos { display: flex; justify-content: space-between; align-items: baseline; }
+  .datos b { font-size: 46px; font-weight: 700; font-stretch: 78%; line-height: 1; }
+  .datos small { font-size: 20px; font-weight: 550; }
+  svg { display: block; width: 100%; height: 74px; margin-top: 10px; fill: #3b4340; overflow: visible; }
+  #feito { fill: var(--toxo); }
+  .creditos { margin-top: 10px; font-size: 12.5px; line-height: 1.3; color: rgba(240, 241, 236, .78); }
+  .eu { width: 0; height: 0; }
+  .eu i { position: absolute; left: -30px; top: -80px; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--toxo); box-shadow: 0 8px 22px rgba(10, 16, 14, .45); }
+  .eu i::after { content: ''; position: absolute; left: 50%; top: 100%; width: 3px; height: 20px; margin-left: -1.5px; background: var(--toxo); }
+  .eu img { width: 44px; }
+</style>
+<div id="mapa"></div>
+<div class="veo"></div>
+<div class="titulo"><h1></h1><p></p></div>
+<div class="pequeno"><img src="/marca/simbolo-escuro.svg" alt=""><div><span></span><small></small></div></div>
+<div class="sitio"><b></b></div>
+<div class="panel">
+  <div class="datos"><p><b id="km"></b> <small id="total"></small></p><p><b id="alt"></b> <small>m</small></p></div>
+  <svg preserveAspectRatio="none"><polygon id="todo"/><polygon id="feito"/></svg>
+  <p class="creditos"></p>
+</div>
+<script type="module" src="/scripts/video/cadro.ts"></script>

@@ -7,3 +7,4 @@ next-env.d.ts
 public/maplibre/
 public/portada/
 design/baiona/mapa/
+*.mp4
