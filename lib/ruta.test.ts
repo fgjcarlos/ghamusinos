@@ -158,6 +158,15 @@ test('petroglifos: real data is coherent and the camera never jerks', () => {
   }
 })
 
+test('the camera of the video turns less than the one of the flight', () => {
+  const { mostras } = JSON.parse(readFileSync(new URL('../data/rutas/petroglifos/ruta.json', import.meta.url), 'utf8')) as Ruta
+  const xiro = (amplo: number) => {
+    const vista = camara(mostras, amplo)
+    return Math.max(...mostras.slice(1).map((_, i) => Math.abs(vista((i + 1) * PASO).rumbo - vista(i * PASO).rumbo)))
+  }
+  assert.ok(xiro(3) < xiro(1) / 3)
+})
+
 test('the drawn walk matches its pictures', () => {
   const G = xeometria(JSON.parse(readFileSync(new URL('../data/portada/perfil.json', import.meta.url), 'utf8')))
   const pintadas = readdirSync(new URL('../design/baiona/img/ilus/', import.meta.url)).filter((f) => f.startsWith('chan-'))

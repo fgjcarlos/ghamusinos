@@ -1,61 +1,16 @@
 'use client'
 
-import { MapLibreMap, Marker, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl'
+import { MapLibreMap, Marker, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Forma } from './Forma'
 import { camara } from '@/lib/camara'
-import { NEBOA, prepararFoto } from '@/lib/foto'
+import { estilo, liña } from '@/lib/estilo'
+import { prepararFoto } from '@/lib/foto'
 import { PASO, en, type Lingua, type Ruta } from '@/lib/ruta'
 import type { textos } from '@/lib/textos'
 
 // Turbopack does not emit MapLibre's module worker; `pnpm maplibre` copies it to public/.
 setWorkerUrl('/maplibre/maplibre-gl-worker.mjs')
-
-const liña = (coordinates: number[][]) =>
-  ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates } }) as const
-
-const estilo = (ruta: Ruta): StyleSpecification => ({
-  version: 8,
-  sources: {
-    pnoa: {
-      type: 'raster',
-      tiles: ['foto://{z}/{x}/{y}'],
-      // Half the real size: under zoom 14 there is no photo, so ask for one level more.
-      tileSize: 128,
-      maxzoom: 18,
-      attribution: 'PNOA CC-BY 4.0 <a href="https://www.scne.es">scne.es</a>',
-    },
-    relevo: {
-      type: 'raster-dem',
-      tiles: ['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],
-      encoding: 'terrarium',
-      tileSize: 512,
-      maxzoom: 14,
-      attribution: '<a href="https://mapterhorn.com/attribution">© Mapterhorn</a>',
-    },
-    todo: {
-      type: 'geojson',
-      data: liña(ruta.mostras.map(([lon, lat]) => [lon, lat])),
-      attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>',
-    },
-    feito: { type: 'geojson', data: liña([]) },
-  },
-  terrain: { source: 'relevo', exaggeration: 1.25 },
-  sky: {
-    'sky-color': '#8fb0b8',
-    'horizon-color': '#d9ddd0',
-    'fog-color': NEBOA,
-    'sky-horizon-blend': 0.6,
-    'horizon-fog-blend': 0.7,
-    'fog-ground-blend': 0.75,
-  },
-  layers: [
-    { id: 'pnoa', type: 'raster', source: 'pnoa', paint: { 'raster-saturation': 0.12, 'raster-contrast': 0.08 } },
-    { id: 'todo', type: 'line', source: 'todo', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#f0f1ec', 'line-width': 3, 'line-opacity': 0.85 } },
-    { id: 'bordo', type: 'line', source: 'feito', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#161c1a', 'line-width': 9, 'line-opacity': 0.45 } },
-    { id: 'feito', type: 'line', source: 'feito', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#e3b431', 'line-width': 5.5 } },
-  ],
-})
 
 /** The marker: the symbol on a disc, standing on the exact point. */
 function ghamusino() {
