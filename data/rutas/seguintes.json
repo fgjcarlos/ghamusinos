@@ -1,0 +1,6 @@
+[
+  { "id": "monte-boi", "nome": "Paseo do Monte Boi", "temas": ["costa", "historia"] },
+  { "id": "virxe-da-rocha", "nome": "Virxe da Rocha", "temas": ["historia", "miradoiro"] },
+  { "id": "baredo-silleiro", "nome": "Baredo e Silleiro", "temas": ["costa", "historia"] },
+  { "id": "groba-mougas", "nome": "Groba e Mougás", "temas": ["monte"] }
+]

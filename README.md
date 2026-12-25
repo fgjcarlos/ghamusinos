@@ -13,7 +13,7 @@ Pull requests to `main` must pass the tests, type check and build (`.github/work
 
 ## Home
 
-`/<lang>` is the drawn poster, a walk along the real profile moved by scrolling, the window to the flight and the figures. Its pictures are painted by `design/baiona/ilustracion/render.mjs`; `pnpm portada` copies them to `public/portada/`, which is not in git.
+`/<lang>` is about all the routes: the drawn poster, the list of routes with their tags, a walk along the real profile of one of them moved by scrolling, and the window to the flight. Its pictures are painted by `design/baiona/ilustracion/render.mjs`; `pnpm portada` copies them to `public/portada/`, which is not in git.
 
 | File in `data/portada/` | Content |
 | --- | --- |
@@ -26,6 +26,8 @@ When the first route gets a new track, the walk keeps the old profile until some
 Each route gets its picture for shared links during the build (`app/[lang]/compartir`). `SITE_URL` is the public address written in links for search engines, `https://ghamusinos.es` by default; set it when building.
 
 ## Routes
+
+`/<lang>/rutas` lists every route with its filters. The choice is kept in the address (`?tema=costa,historia&distancia=curta`), so it can be shared. Values of the same filter add up; different filters narrow down.
 
 Each route has a page to read, `/<lang>/rutas/<slug>`, which does not load the map, and its flight, `/<lang>/rutas/<slug>/voo`. The data lives in `data/rutas/<slug>/`:
 
@@ -40,6 +42,20 @@ Each route has a page to read, `/<lang>/rutas/<slug>`, which does not load the m
 To replace a track, overwrite `track.gpx`, update `tramos.json` to its distances, set `provisional` to `false` in `ficha.json` and run `pnpm ruta <slug>`. Points more than 120 m from the track are skipped with a warning.
 
 Then run `pnpm fondo <slug>` if the route covers another area. PNOA has no photo far away, at sea or over Portugal; this prepares what the map shows there.
+
+### Tags
+
+In `ficha.json`, by hand. `pnpm ruta` stops if one is missing or unknown.
+
+| Field | Content |
+| --- | --- |
+| `temas` | What the route is about: `monte`, `costa`, `historia`, `petroglifos`, `miradoiro`. |
+| `para` | Who it is for: `senderismo`, `trail`. |
+| `destacado` | Id of the history point, with a drawing, that stands for the route in lists. |
+
+Distance, ascent, effort and whether it is circular are never written: `lib/clasificacion.ts` works them out from the track, and has the limits of each band. The difficulty of the ground is not a filter until the sections are rated. To add a theme, add it to `TEMAS` in `lib/ruta.ts` and name it in `lib/textos-rutas.ts`.
+
+A new route also goes in `lib/rutas.ts`. Routes without a track are in `data/rutas/seguintes.json`, with only a name and themes: delete them there when they get their own folder.
 
 ### Difficulty of a section
 

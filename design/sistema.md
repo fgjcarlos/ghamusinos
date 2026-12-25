@@ -34,6 +34,9 @@ Archivo, one family. Headings and the big figure: weight 650 to 700, width 78 %,
 | `.tarxeta` | Light card with drawing, title, text and source |
 | `.panel` | The instrument: one per screen, the rest opens on demand |
 | `Pe` | The footer: notices, credits. On every page except the flight, which links to them from its panel |
+| `TarxetaRuta` | A route in a list: drawing of its best place, figures, tags. No box around it |
+| `.etiquetas` | Tags: underlined links to the routes that share them. Never pills, which are for choosing |
+| `.filtros` | Options that add up, as checkboxes with the look of a pill. Ink when chosen, not gorse |
 | `Folla` | A light page to read: header, language, footer, 1080 px wide. Two columns when there is room, separated by space |
 | `inicio.css` | The home page: the only one with the drawing full screen. `.boton` is its main button, and its night and ink are those of the drawing |
 | `Plano` | The topographic map in a window. The route in violet `#4a2fbd` over white: no colour of the MTN is like it |

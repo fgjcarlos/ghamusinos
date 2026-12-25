@@ -1,7 +1,7 @@
 // Usage: pnpm ruta <slug>. Reads track.gpx, tramos.json and ficha.json; writes ruta.json.
 import { readFile, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
-import { PASO, conDesnivel, distancia, errosFicha, errosHistoria, errosTramos, minutosAndando, remostrar, type Punto } from '../lib/ruta.ts'
+import { PASO, conDesnivel, distancia, errosEtiquetas, errosFicha, errosHistoria, errosTramos, minutosAndando, remostrar, type Punto } from '../lib/ruta.ts'
 
 const slug = process.argv[2]
 if (!slug) throw new Error('Usage: pnpm ruta <slug>')
@@ -53,7 +53,7 @@ const situadas = (marcas as Punto[]).flatMap((p) => {
 
 const tramos = JSON.parse(await ler('tramos.json'))
 const erros = errosTramos(tramos, (puntos.length - 1) * PASO)
-const mal = [...errosFicha(ficha), ...errosHistoria([...(marcas as Punto[]).filter((p) => p.tipo === 'historia'), ...(ficha.arredor ?? [])])]
+const mal = [...errosFicha(ficha), ...errosEtiquetas({ ...ficha, puntos: situadas }), ...errosHistoria([...(marcas as Punto[]).filter((p) => p.tipo === 'historia'), ...(ficha.arredor ?? [])])]
 if (mal.length) throw new Error(`ficha.json:\n  ${mal.join('\n  ')}`)
 if (erros.length) throw new Error(`tramos.json:\n  ${erros.join('\n  ')}`)
 
